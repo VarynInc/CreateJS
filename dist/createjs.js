@@ -1,5 +1,20 @@
+'use strict';
+
 /*!
-* CreateJS
+* @license CreateJS
+* Visit http://createjs.com/ for documentation, updates and examples.
+*
+* @copyright (c) 2011-2015 gskinner.com, inc.
+*
+* Distributed under the terms of the MIT license.
+* http://www.opensource.org/licenses/mit-license.html
+*
+* This notice shall be included in all copies or substantial portions of the Software.
+*/
+this.createjs=this.createjs||{};
+
+/*!
+* EaselJS
 * Visit http://createjs.com/ for documentation, updates and examples.
 *
 * Copyright (c) 2010 gskinner.com, inc.
@@ -26,12 +41,70 @@
 * OTHER DEALINGS IN THE SOFTWARE.
 */
 
+
+//##############################################################################
+// properties.js
+//##############################################################################
+
 this.createjs = this.createjs||{};
 
+/**
+ * Adjust for a scaled stage to respect devicePixelRatio.
+ *
+ * @property {boolean} stageTransformable
+ */
+createjs.stageTransformable = true;
+
+/**
+ * Additional options when requesting 2D getContext.
+ *
+ * @property {Object} canvas2DOptions
+ */
+createjs.canvas2DOptions = {
+    willReadFrequently: true
+};
+
+/**
+ * Return the 2d drawing context with the gloabl options. Override `createjs.canvas2DOptions`
+ * to customize the context options. See https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext.
+ *
+ * @method get2DContext
+ * @param {HTMLCanvasElement} canvas A canvas element. If null, a new canvas is created.
+ * @return {RenderingContext} A 2d rendering context.
+ */
+createjs.get2DContext = function (canvas) {
+    if (!canvas) {
+        canvas = this._canvas || createjs.createCanvas ? createjs.createCanvas() : document.createElement("canvas");
+        this._canvas = canvas;
+    }
+    if (canvas) {
+        return canvas.getContext("2d", createjs.canvas2DOptions);
+    }
+    return null;
+};
+
+/**
+ * Return the ratio between system pixel and logical pixel depth to account for high-resolution
+ * screens (e.g. retina).
+ * @method getDevicePixelRatio
+ * @protected
+ * @return {Number} The pixcel ratio.
+ */
+createjs.getDevicePixelRatio = function() {
+    // To account for zoom, change to use deviceXDPI instead of systemXDPI
+    if (window.screen.systemXDPI != null && window.screen.logicalXDPI != null && window.screen.systemXDPI > window.screen.logicalXDPI) {
+        return window.screen.systemXDPI / window.screen.logicalXDPI;
+    } else if (window.devicePixelRatio != null) {
+        return window.devicePixelRatio;
+    }
+    return 1;
+};
 
 //##############################################################################
 // extend.js
 //##############################################################################
+
+this.createjs = this.createjs||{};
 
 /**
  * @class Utility Methods
@@ -48,7 +121,7 @@ this.createjs = this.createjs||{};
  *
  * 	var foo = new MySubClass();
  * 	console.log(foo instanceof MySuperClass); // true
- * 	console.log(foo.prototype.constructor === MySubClass); // true
+ * 	console.log(Object.getPrototypeOf(foo).constructor === MySubClass); // true
  *
  * @method extend
  * @param {Function} subclass The subclass.
@@ -56,7 +129,6 @@ this.createjs = this.createjs||{};
  * @return {Function} Returns the subclass's new prototype.
  */
 createjs.extend = function(subclass, superclass) {
-	"use strict";
 
 	function o() { this.constructor = subclass; }
 	o.prototype = superclass.prototype;
@@ -66,6 +138,8 @@ createjs.extend = function(subclass, superclass) {
 //##############################################################################
 // promote.js
 //##############################################################################
+
+this.createjs = this.createjs||{};
 
 /**
  * @class Utility Methods
@@ -109,7 +183,6 @@ createjs.extend = function(subclass, superclass) {
  * @return {Function} Returns the subclass.
  */
 createjs.promote = function(subclass, prefix) {
-	"use strict";
 
 	var subP = subclass.prototype, supP = (Object.getPrototypeOf&&Object.getPrototypeOf(subP))||subP.__proto__;
 	if (supP) {
@@ -124,6 +197,8 @@ createjs.promote = function(subclass, prefix) {
 //##############################################################################
 // indexOf.js
 //##############################################################################
+
+this.createjs = this.createjs||{};
 
 /**
  * @class Utility Methods
@@ -141,7 +216,6 @@ createjs.promote = function(subclass, prefix) {
  * @return {Number} The first index of searchElement in array.
  */
 createjs.indexOf = function (array, searchElement){
-	"use strict";
 
 	for (var i = 0,l=array.length; i < l; i++) {
 		if (searchElement === array[i]) {
@@ -155,8 +229,9 @@ createjs.indexOf = function (array, searchElement){
 // UID.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -199,6 +274,8 @@ createjs.indexOf = function (array, searchElement){
 // deprecate.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 /**
  * @class Utility Methods
  */
@@ -227,7 +304,6 @@ createjs.indexOf = function (array, searchElement){
  * logging the warning in the console.
  */
 createjs.deprecate = function(fallbackMethod, name) {
-	"use strict";
 	return function() {
 		var msg = "Deprecated property or method '"+name+"'. See docs for info.";
 		console && (console.warn ? console.warn(msg) : console.log(msg));
@@ -239,25 +315,26 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Event.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 // constructor:
 	/**
 	 * Contains properties and methods shared by all events for use with
 	 * {{#crossLink "EventDispatcher"}}{{/crossLink}}.
-	 *
+	 * 
 	 * Note that Event objects are often reused, so you should never
 	 * rely on an event object's state outside of the call stack it was received in.
 	 * @class Event
 	 * @param {String} type The event type.
-	 * @param {Boolean} bubbles Indicates whether the event will bubble through the display list.
-	 * @param {Boolean} cancelable Indicates whether the default behaviour of this event can be cancelled.
+	 * @param {Boolean} [bubbles=false] Indicates whether the event will bubble through the display list.
+	 * @param {Boolean} [cancelable=false] Indicates whether the default behaviour of this event can be cancelled.
 	 * @constructor
 	 **/
 	function Event(type, bubbles, cancelable) {
-
-
+		
+	
 	// public properties:
 		/**
 		 * The type of event.
@@ -265,7 +342,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type String
 		 **/
 		this.type = type;
-
+	
 		/**
 		 * The object that generated an event.
 		 * @property target
@@ -274,7 +351,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.target = null;
-
+	
 		/**
 		 * The current target that a bubbling event is being dispatched from. For non-bubbling events, this will
 		 * always be the same as target. For example, if childObj.parent = parentObj, and a bubbling event
@@ -286,7 +363,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.currentTarget = null;
-
+	
 		/**
 		 * For bubbling events, this indicates the current event phase:<OL>
 		 * 	<LI> capture phase: starting from the top parent to the target</LI>
@@ -299,7 +376,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.eventPhase = 0;
-
+	
 		/**
 		 * Indicates whether the event will bubble through the display list.
 		 * @property bubbles
@@ -308,7 +385,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.bubbles = !!bubbles;
-
+	
 		/**
 		 * Indicates whether the default behaviour of this event can be cancelled via
 		 * {{#crossLink "Event/preventDefault"}}{{/crossLink}}. This is set via the Event constructor.
@@ -318,7 +395,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.cancelable = !!cancelable;
-
+	
 		/**
 		 * The epoch time at which this event was created.
 		 * @property timeStamp
@@ -327,7 +404,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.timeStamp = (new Date()).getTime();
-
+	
 		/**
 		 * Indicates if {{#crossLink "Event/preventDefault"}}{{/crossLink}} has been called
 		 * on this event.
@@ -337,7 +414,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.defaultPrevented = false;
-
+	
 		/**
 		 * Indicates if {{#crossLink "Event/stopPropagation"}}{{/crossLink}} or
 		 * {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called on this event.
@@ -347,7 +424,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.propagationStopped = false;
-
+	
 		/**
 		 * Indicates if {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called
 		 * on this event.
@@ -357,7 +434,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		*/
 		this.immediatePropagationStopped = false;
-
+		
 		/**
 		 * Indicates if {{#crossLink "Event/remove"}}{{/crossLink}} has been called on this event.
 		 * @property removed
@@ -371,7 +448,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 // public methods:
 	/**
-	 * Sets {{#crossLink "Event/defaultPrevented"}}{{/crossLink}} to true if the event is cancelable.
+	 * Sets {{#crossLink "Event/defaultPrevented:property"}}{{/crossLink}} to true if the event is cancelable.
 	 * Mirrors the DOM level 2 event standard. In general, cancelable events that have `preventDefault()` called will
 	 * cancel the default behaviour associated with the event.
 	 * @method preventDefault
@@ -381,7 +458,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 	/**
-	 * Sets {{#crossLink "Event/propagationStopped"}}{{/crossLink}} to true.
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} to true.
 	 * Mirrors the DOM event standard.
 	 * @method stopPropagation
 	 **/
@@ -390,29 +467,29 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 	/**
-	 * Sets {{#crossLink "Event/propagationStopped"}}{{/crossLink}} and
-	 * {{#crossLink "Event/immediatePropagationStopped"}}{{/crossLink}} to true.
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} and
+	 * {{#crossLink "Event/immediatePropagationStopped:property"}}{{/crossLink}} to true.
 	 * Mirrors the DOM event standard.
 	 * @method stopImmediatePropagation
 	 **/
 	p.stopImmediatePropagation = function() {
 		this.immediatePropagationStopped = this.propagationStopped = true;
 	};
-
+	
 	/**
 	 * Causes the active listener to be removed via removeEventListener();
-	 *
+	 * 
 	 * 		myBtn.addEventListener("click", function(evt) {
 	 * 			// do stuff...
 	 * 			evt.remove(); // removes this listener.
 	 * 		});
-	 *
+	 * 
 	 * @method remove
 	 **/
 	p.remove = function() {
 		this.removed = true;
 	};
-
+	
 	/**
 	 * Returns a clone of the Event instance.
 	 * @method clone
@@ -421,7 +498,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.clone = function() {
 		return new Event(this.type, this.bubbles, this.cancelable);
 	};
-
+	
 	/**
 	 * Provides a chainable shortcut method for setting a number of properties on the instance.
 	 *
@@ -451,8 +528,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // EventDispatcher.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -461,18 +539,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 * You can either extend EventDispatcher or mix its methods into an existing prototype or instance by using the
 	 * EventDispatcher {{#crossLink "EventDispatcher/initialize"}}{{/crossLink}} method.
-	 *
+	 * 
 	 * Together with the CreateJS Event class, EventDispatcher provides an extended event model that is based on the
 	 * DOM Level 2 event model, including addEventListener, removeEventListener, and dispatchEvent. It supports
 	 * bubbling / capture, preventDefault, stopPropagation, stopImmediatePropagation, and handleEvent.
-	 *
+	 * 
 	 * EventDispatcher also exposes a {{#crossLink "EventDispatcher/on"}}{{/crossLink}} method, which makes it easier
-	 * to create scoped listeners, listeners that only run once, and listeners with associated arbitrary data. The
+	 * to create scoped listeners, listeners that only run once, and listeners with associated arbitrary data. The 
 	 * {{#crossLink "EventDispatcher/off"}}{{/crossLink}} method is merely an alias to
 	 * {{#crossLink "EventDispatcher/removeEventListener"}}{{/crossLink}}.
-	 *
+	 * 
 	 * Another addition to the DOM Level 2 model is the {{#crossLink "EventDispatcher/removeAllEventListeners"}}{{/crossLink}}
-	 * method, which can be used to listeners for all events, or listeners for a specific event. The Event object also
+	 * method, which can be used to listeners for all events, or listeners for a specific event. The Event object also 
 	 * includes a {{#crossLink "Event/remove"}}{{/crossLink}} method which removes the active listener.
 	 *
 	 * <h4>Example</h4>
@@ -494,25 +572,25 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *      instance.addEventListener("click", function(event) {
 	 *          console.log(instance == this); // false, scope is ambiguous.
 	 *      });
-	 *
+	 *      
 	 *      instance.on("click", function(event) {
 	 *          console.log(instance == this); // true, "on" uses dispatcher scope by default.
 	 *      });
-	 *
+	 * 
 	 * If you want to use addEventListener instead, you may want to use function.bind() or a similar proxy to manage
 	 * scope.
 	 *
 	 * <b>Browser support</b>
 	 * The event model in CreateJS can be used separately from the suite in any project, however the inheritance model
 	 * requires modern browsers (IE9+).
-	 *
+	 *      
 	 *
 	 * @class EventDispatcher
 	 * @constructor
 	 **/
 	function EventDispatcher() {
-
-
+	
+	
 	// private properties:
 		/**
 		 * @protected
@@ -520,7 +598,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Object
 		 **/
 		this._listeners = null;
-
+		
 		/**
 		 * @protected
 		 * @property _captureListeners
@@ -533,10 +611,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 // static public methods:
 	/**
 	 * Static initializer to mix EventDispatcher methods into a target object or prototype.
-	 *
+	 * 
 	 * 		EventDispatcher.initialize(MyClass.prototype); // add to the prototype of the class
 	 * 		EventDispatcher.initialize(myObject); // add to a specific instance
-	 *
+	 * 
 	 * @method initialize
 	 * @static
 	 * @param {Object} target The target object to inject EventDispatcher methods into. This can be an instance or a
@@ -552,7 +630,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		target._dispatchEvent = p._dispatchEvent;
 		target.willTrigger = p.willTrigger;
 	};
-
+	
 
 // public methods:
 	/**
@@ -587,20 +665,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 		else { arr.push(listener); }
 		return listener;
 	};
-
+	
 	/**
 	 * A shortcut method for using addEventListener that makes it easier to specify an execution scope, have a listener
 	 * only run once, associate arbitrary data with the listener, and remove the listener.
-	 *
+	 * 
 	 * This method works by creating an anonymous wrapper function and subscribing it with addEventListener.
 	 * The wrapper function is returned for use with `removeEventListener` (or `off`).
-	 *
+	 * 
 	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener, or use
 	 * {{#crossLink "Event/remove"}}{{/crossLink}}. Likewise, each time you call `on` a NEW wrapper function is subscribed, so multiple calls
 	 * to `on` with the same params will create multiple listeners.
-	 *
+	 * 
 	 * <h4>Example</h4>
-	 *
+	 * 
 	 * 		var listener = myBtn.on("click", handleClick, null, false, {count:3});
 	 * 		function handleClick(evt, data) {
 	 * 			data.count -= 1;
@@ -611,7 +689,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * 				// alternately: evt.remove();
 	 * 			}
 	 * 		}
-	 *
+	 * 
 	 * @method on
 	 * @param {String} type The string type of the event.
 	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
@@ -663,12 +741,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 			}
 		}
 	};
-
+	
 	/**
 	 * A shortcut to the removeEventListener method, with the same parameters and return value. This is a companion to the
 	 * .on method.
-	 *
-	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener. See
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener. See 
 	 * {{#crossLink "EventDispatcher/on"}}{{/crossLink}} for an example.
 	 *
 	 * @method off
@@ -731,7 +809,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			// redispatching an active event object, so clone it:
 			eventObj = eventObj.clone();
 		}
-
+		
 		// TODO: it would be nice to eliminate this. Maybe in favour of evtObj instanceof Event? Or !!evtObj.createEvent
 		try { eventObj.target = this; } catch (e) {} // try/catch allows redispatching of native events
 
@@ -764,12 +842,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var listeners = this._listeners, captureListeners = this._captureListeners;
 		return !!((listeners && listeners[type]) || (captureListeners && captureListeners[type]));
 	};
-
+	
 	/**
 	 * Indicates whether there is at least one listener for the specified event type on this object or any of its
 	 * ancestors (parent, parent's parent, etc). A return value of true indicates that if a bubbling event of the
 	 * specified type is dispatched from this object, it will trigger at least one listener.
-	 *
+	 * 
 	 * This is similar to {{#crossLink "EventDispatcher/hasEventListener"}}{{/crossLink}}, but it searches the entire
 	 * event flow for a listener, not just this object.
 	 * @method willTrigger
@@ -807,7 +885,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			try { eventObj.currentTarget = this; } catch (e) {}
 			try { eventObj.eventPhase = eventPhase|0; } catch (e) {}
 			eventObj.removed = false;
-
+			
 			arr = arr.slice(); // to avoid issues with items being removed or added during the dispatch
 			for (var i=0; i<l && !eventObj.immediatePropagationStopped; i++) {
 				var o = arr[i];
@@ -830,8 +908,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Ticker.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -954,10 +1033,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * based animations and systems to prevent issues caused by large time gaps caused by background tabs, system sleep,
 	 * alert dialogs, or other blocking routines. Double the expected frame duration is often an effective value
 	 * (ex. maxDelta=50 when running at 40fps).
-	 *
+	 * 
 	 * This does not impact any other values (ex. time, runTime, etc), so you may experience issues if you enable maxDelta
 	 * when using both delta and other values.
-	 *
+	 * 
 	 * If 0, there is no maximum.
 	 * @property maxDelta
 	 * @static
@@ -965,7 +1044,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @default 0
 	 */
 	Ticker.maxDelta = 0;
-
+	
 	/**
 	 * When the ticker is paused, all listeners will still receive a tick event, but the <code>paused</code> property
 	 * of the event will be `true`. Also, while paused the `runTime` will not increase. See {{#crossLink "Ticker/tick:event"}}{{/crossLink}},
@@ -1088,7 +1167,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @private
 	 **/
 	Ticker._timerId = null;
-
+	
 	/**
 	 * True if currently using requestAnimationFrame, false if using setTimeout. This may be different than timingMode
 	 * if that property changed and a tick hasn't fired.
@@ -1098,7 +1177,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @private
 	 **/
 	Ticker._raf = true;
-
+	
 
 // static getter / setters:
 	/**
@@ -1113,6 +1192,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (!Ticker._inited) { return; }
 		Ticker._setupTick();
 	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/interval:property"}}{{/crossLink}} property instead.
+	 * @method setInterval
+	 * @deprecated
+	 */
 	// Ticker.setInterval is @deprecated. Remove for 1.1+
 	Ticker.setInterval = createjs.deprecate(Ticker._setInterval, "Ticker.setInterval");
 
@@ -1126,6 +1211,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	Ticker._getInterval = function() {
 		return Ticker._interval;
 	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/interval:property"}}{{/crossLink}} property instead.
+	 * @method getInterval
+	 * @deprecated
+	 */
 	// Ticker.getInterval is @deprecated. Remove for 1.1+
 	Ticker.getInterval = createjs.deprecate(Ticker._getInterval, "Ticker.getInterval");
 
@@ -1139,6 +1230,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	Ticker._setFPS = function(value) {
 		Ticker._setInterval(1000/value);
 	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} property instead.
+	 * @method setFPS
+	 * @deprecated
+	 */
 	// Ticker.setFPS is @deprecated. Remove for 1.1+
 	Ticker.setFPS = createjs.deprecate(Ticker._setFPS, "Ticker.setFPS");
 
@@ -1152,6 +1249,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	Ticker._getFPS = function() {
 		return 1000/Ticker._interval;
 	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} property instead.
+	 * @method getFPS
+	 * @deprecated
+	 */
 	// Ticker.getFPS is @deprecated. Remove for 1.1+
 	Ticker.getFPS = createjs.deprecate(Ticker._getFPS, "Ticker.getFPS");
 
@@ -1163,7 +1266,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @static
 	 * @type {Number}
 	 **/
-
+	 
 	/**
 	 * Indicates the target frame rate in frames per second (FPS). Effectively just a shortcut to `interval`, where
 	 * `framerate == 1000/interval`.
@@ -1194,7 +1297,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		Ticker._times.push(Ticker._lastTime = 0);
 		Ticker.interval = Ticker._interval;
 	};
-
+	
 	/**
 	 * Stops the Ticker and removes all listeners. Use init() to restart the Ticker.
 	 * @method reset
@@ -1215,10 +1318,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * Returns the average time spent within a tick. This can vary significantly from the value provided by getMeasuredFPS
-	 * because it only measures the time spent within the tick execution stack.
-	 *
-	 * Example 1: With a target FPS of 20, getMeasuredFPS() returns 20fps, which indicates an average of 50ms between
-	 * the end of one tick and the end of the next. However, getMeasuredTickTime() returns 15ms. This indicates that
+	 * because it only measures the time spent within the tick execution stack. 
+	 * 
+	 * Example 1: With a target FPS of 20, getMeasuredFPS() returns 20fps, which indicates an average of 50ms between 
+	 * the end of one tick and the end of the next. However, getMeasuredTickTime() returns 15ms. This indicates that 
 	 * there may be up to 35ms of "idle" time between the end of one tick and the start of the next.
 	 *
 	 * Example 2: With a target FPS of 30, {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} returns 10fps, which
@@ -1279,12 +1382,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method getEventTime
 	 * @static
 	 * @param runTime {Boolean} [runTime=false] If true, the runTime property will be returned instead of time.
-	 * @returns {number} The time or runTime property from the most recent tick event or -1.
+	 * @return {number} The time or runTime property from the most recent tick event or -1.
 	 */
 	Ticker.getEventTime = function(runTime) {
 		return Ticker._startTime ? (Ticker._lastTime || Ticker._startTime) - (runTime ? Ticker._pausedTime : 0) : -1;
 	};
-
+	
 	/**
 	 * Returns the number of ticks that have been broadcast by Ticker.
 	 * @method getTicks
@@ -1370,12 +1473,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var elapsedTime = time-Ticker._lastTime;
 		Ticker._lastTime = time;
 		Ticker._ticks++;
-
+		
 		if (paused) {
 			Ticker._pausedTicks++;
 			Ticker._pausedTime += elapsedTime;
 		}
-
+		
 		if (Ticker.hasEventListener("tick")) {
 			var event = new createjs.Event("tick");
 			var maxDelta = Ticker.maxDelta;
@@ -1385,7 +1488,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			event.runTime = time-Ticker._pausedTime;
 			Ticker.dispatchEvent(event);
 		}
-
+		
 		Ticker._tickTimes.unshift(Ticker._getTime()-time);
 		while (Ticker._tickTimes.length > 100) { Ticker._tickTimes.pop(); }
 
@@ -1411,8 +1514,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // VideoBuffer.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -1422,7 +1526,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * this issue by drawing each frame to an off-screen canvas and preserving the prior frame during a seek.
 	 *
 	 * 	var myBuffer = new createjs.VideoBuffer(myVideo);
-	 * 	var myBitmap = new Bitmap(myBuffer);
+	 * 	var myBitmap = new createjs.Bitmap(myBuffer);
 	 *
 	 * @class VideoBuffer
 	 * @param {HTMLVideoElement} video The HTML video element to buffer.
@@ -1484,7 +1588,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			canvas.height = video.videoHeight;
 		}
 		if (video.readyState >= 2 && video.currentTime !== this._lastTime) {
-			var ctx = canvas.getContext("2d");
+			var ctx = createjs.get2DContext(canvas);
 			ctx.clearRect(0,0,canvas.width,canvas.height);
 			ctx.drawImage(video,0,0,canvas.width,canvas.height);
 			this._lastTime = video.currentTime;
@@ -1509,8 +1613,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // MouseEvent.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -1534,8 +1639,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function MouseEvent(type, bubbles, cancelable, stageX, stageY, nativeEvent, pointerID, primary, rawX, rawY, relatedTarget) {
 		this.Event_constructor(type, bubbles, cancelable);
-
-
+		
+		
 	// public properties:
 		/**
 		 * The normalized x position on the stage. This will always be within the range 0 to stage width.
@@ -1543,14 +1648,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Number
 		*/
 		this.stageX = stageX;
-
+	
 		/**
 		 * The normalized y position on the stage. This will always be within the range 0 to stage height.
 		 * @property stageY
 		 * @type Number
 		 **/
 		this.stageY = stageY;
-
+	
 		/**
 		 * The raw x position relative to the stage. Normally this will be the same as the stageX value, unless
 		 * stage.mouseMoveOutside is true and the pointer is outside of the stage bounds.
@@ -1558,7 +1663,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Number
 		*/
 		this.rawX = (rawX==null)?stageX:rawX;
-
+	
 		/**
 		 * The raw y position relative to the stage. Normally this will be the same as the stageY value, unless
 		 * stage.mouseMoveOutside is true and the pointer is outside of the stage bounds.
@@ -1566,7 +1671,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Number
 		*/
 		this.rawY = (rawY==null)?stageY:rawY;
-
+	
 		/**
 		 * The native MouseEvent generated by the browser. The properties and API for this
 		 * event may differ between browsers. This property will be null if the
@@ -1576,7 +1681,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default null
 		 **/
 		this.nativeEvent = nativeEvent;
-
+	
 		/**
 		 * The unique id for the pointer (touch point or cursor). This will be either -1 for the mouse, or the system
 		 * supplied id value.
@@ -1584,7 +1689,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type {Number}
 		 */
 		this.pointerID = pointerID;
-
+	
 		/**
 		 * Indicates whether this is the primary pointer in a multitouch environment. This will always be true for the mouse.
 		 * For touch pointers, the first pointer in the current stack will be considered the primary pointer.
@@ -1592,12 +1697,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type {Boolean}
 		 */
 		this.primary = !!primary;
-
+		
 		/**
-		 * The secondary target for the event, if applicable. This is used for mouseout/rollout
-		 * events to indicate the object that the mouse entered from, mouseover/rollover for the object the mouse exited,
-		 * and stagemousedown/stagemouseup events for the object that was the under the cursor, if any.
-		 *
+		 * The secondary target for the event, if applicable. This is used for {{#crossLink "DisplayObject/mouseout:event"}}{{/crossLink}}/
+		 * {{#crossLink "DisplayObject/rollout:event"}}{{/crossLink}}
+		 * events to indicate the object that the mouse entered from, {{#crossLink "DisplayObject/rollover:event"}}{{/crossLink}}/
+		 * {{#crossLink "DisplayObject/rollover:event"}}{{/crossLink}} for the object the mouse exited,
+		 * and {{#crossLink "Stage/stagemousedown:event"}}{{/crossLink}}/{{#crossLink "Stage/stagemouseup:event"}}{{/crossLink}}
+		 * events for the object that was the under the cursor, if any.
+		 * 
 		 * Only valid interaction targets will be returned (ie. objects with mouse listeners or a cursor set).
 		 * @property relatedTarget
 		 * @type {DisplayObject}
@@ -1608,8 +1716,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	// TODO: deprecated
 	// p.initialize = function() {}; // searchable for devs wondering where it is. REMOVED. See docs for details.
-
-
+	
+	
 // getter / setters:
 	/**
 	 * Returns the x position of the mouse in the local coordinate system of the current target (ie. the dispatcher).
@@ -1620,7 +1728,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._get_localX = function() {
 		return this.currentTarget.globalToLocal(this.rawX, this.rawY).x;
 	};
-
+	
 	/**
 	 * Returns the y position of the mouse in the local coordinate system of the current target (ie. the dispatcher).
 	 * @property localY
@@ -1630,7 +1738,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._get_localY = function() {
 		return this.currentTarget.globalToLocal(this.rawX, this.rawY).y;
 	};
-
+	
 	/**
 	 * Indicates whether the event was generated by a touch input (versus a mouse input).
 	 * @property isTouch
@@ -1640,8 +1748,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._get_isTouch = function() {
 		return this.pointerID !== -1;
 	};
-
-
+	
+	
 	try {
 		Object.defineProperties(p, {
 			localX: { get: p._get_localX },
@@ -1678,8 +1786,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Matrix2D.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -1705,7 +1814,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function Matrix2D(a, b, c, d, tx, ty) {
 		this.setValues(a,b,c,d,tx,ty);
-
+		
 	// public properties:
 		// assigned in the setValues method.
 		/**
@@ -1713,31 +1822,31 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @property a
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Position (0, 1) in a 3x3 affine transformation matrix.
 		 * @property b
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Position (1, 0) in a 3x3 affine transformation matrix.
 		 * @property c
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Position (1, 1) in a 3x3 affine transformation matrix.
 		 * @property d
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Position (2, 0) in a 3x3 affine transformation matrix.
 		 * @property tx
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Position (2, 1) in a 3x3 affine transformation matrix.
 		 * @property ty
@@ -1767,11 +1876,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @readonly
 	 **/
 	Matrix2D.identity = null; // set at bottom of class definition.
-
+	
 
 // public methods:
 	/**
-	 * Sets the specified values on this instance.
+	 * Sets the specified values on this instance. 
 	 * @method setValues
 	 * @param {Number} [a=1] Specifies the a property for the new matrix.
 	 * @param {Number} [b=0] Specifies the b property for the new matrix.
@@ -1862,7 +1971,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Prepends the specified matrix to this matrix.
 	 * This is the equivalent of multiplying `(specified matrix) * (this matrix)`.
 	 * For example, you could calculate the combined transformation for a child object using:
-	 *
+	 * 
 	 * 	var o = myDisplayObject;
 	 * 	var mtx = o.getMatrix();
 	 * 	while (o = o.parent) {
@@ -1880,7 +1989,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * Generates matrix properties from the specified display object transform properties, and appends them to this matrix.
 	 * For example, you can use this to generate a matrix representing the transformations of a display object:
-	 *
+	 * 
 	 * 	var mtx = new createjs.Matrix2D();
 	 * 	mtx.appendTransform(o.x, o.y, o.scaleX, o.scaleY, o.rotation);
 	 * @method appendTransform
@@ -1914,10 +2023,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} else {
 			this.append(cos*scaleX, sin*scaleX, -sin*scaleY, cos*scaleY, x, y);
 		}
-
+		
 		if (regX || regY) {
 			// append the registration offset:
-			this.tx -= regX*this.a+regY*this.c;
+			this.tx -= regX*this.a+regY*this.c; 
 			this.ty -= regX*this.b+regY*this.d;
 		}
 		return this;
@@ -1926,14 +2035,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * Generates matrix properties from the specified display object transform properties, and prepends them to this matrix.
 	 * For example, you could calculate the combined transformation for a child object using:
-	 *
+	 * 
 	 * 	var o = myDisplayObject;
 	 * 	var mtx = new createjs.Matrix2D();
 	 * 	do  {
 	 * 		// prepend each parent's transformation in turn:
 	 * 		mtx.prependTransform(o.x, o.y, o.scaleX, o.scaleY, o.rotation, o.skewX, o.skewY, o.regX, o.regY);
 	 * 	} while (o = o.parent);
-	 *
+	 * 	
 	 * 	Note that the above example would not account for {{#crossLink "DisplayObject/transformMatrix:property"}}{{/crossLink}}
 	 * 	values. See {{#crossLink "Matrix2D/prependMatrix"}}{{/crossLink}} for an example that does.
 	 * @method prependTransform
@@ -1977,7 +2086,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * Applies a clockwise rotation transformation to the matrix.
 	 * @method rotate
-	 * @param {Number} angle The angle to rotate by, in degrees. To use a value in radians, multiply it by `180/Math.PI`.
+	 * @param {Number} angle The angle to rotate by, in degrees. To use a value in radians, multiply it by `Math.PI/180`.
 	 * @return {Matrix2D} This matrix. Useful for chaining method calls.
 	 **/
 	p.rotate = function(angle) {
@@ -1998,7 +2107,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * Applies a skew transformation to the matrix.
 	 * @method skew
-	 * @param {Number} skewX The amount to skew horizontally in degrees. To use a value in radians, multiply it by `180/Math.PI`.
+	 * @param {Number} skewX The amount to skew horizontally in degrees. To use a value in radians, multiply it by `Math.PI/180`.
 	 * @param {Number} skewY The amount to skew vertically in degrees.
 	 * @return {Matrix2D} This matrix. Useful for chaining method calls.
 	*/
@@ -2080,7 +2189,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.isIdentity = function() {
 		return this.tx === 0 && this.ty === 0 && this.a === 1 && this.b === 0 && this.c === 0 && this.d === 1;
 	};
-
+	
 	/**
 	 * Returns true if this matrix is equal to the specified matrix (all property values are equal).
 	 * @method equals
@@ -2138,7 +2247,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		return target;
 	};
-
+	
 	/**
 	 * Copies all properties from the specified matrix to this matrix.
 	 * @method copy
@@ -2178,8 +2287,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // DisplayProps.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 	/**
 	 * Used for calculating and encapsulating display related properties.
@@ -2193,7 +2303,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function DisplayProps(visible, alpha, shadow, compositeOperation, matrix) {
 		this.setValues(visible, alpha, shadow, compositeOperation, matrix);
-
+		
 	// public properties:
 		// assigned in the setValues method.
 		/**
@@ -2201,13 +2311,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @property alpha
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Property representing the shadow that will be applied to a display object.
 		 * @property shadow
 		 * @type Shadow
 		 **/
-
+	
 		/**
 		 * Property representing the compositeOperation that will be applied to a display object.
 		 * You can find a list of valid composite operations at:
@@ -2215,13 +2325,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @property compositeOperation
 		 * @type String
 		 **/
-
+		
 		/**
 		 * Property representing the value for visible that will be applied to a display object.
 		 * @property visible
 		 * @type Boolean
 		 **/
-
+		
 		/**
 		 * The transformation matrix that will be applied to a display object.
 		 * @property matrix
@@ -2271,18 +2381,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 		matrix&&this.matrix.appendMatrix(matrix);
 		return this;
 	};
-
+	
 	/**
 	 * Prepends the specified display properties. This is generally used to apply a parent's properties to a child's.
 	 * For example, to get the combined display properties that would be applied to a child, you could use:
-	 *
+	 * 
 	 * 	var o = myDisplayObject;
 	 * 	var props = new createjs.DisplayProps();
 	 * 	do {
 	 * 		// prepend each parent's props in turn:
 	 * 		props.prepend(o.visible, o.alpha, o.shadow, o.compositeOperation, o.getMatrix());
 	 * 	} while (o = o.parent);
-	 *
+	 * 	
 	 * @method prepend
 	 * @param {Boolean} visible desired visible value
 	 * @param {Number} alpha desired alpha value
@@ -2300,7 +2410,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		matrix&&this.matrix.prependMatrix(matrix);
 		return this;
 	};
-
+	
 	/**
 	 * Resets this instance and its matrix to default values.
 	 * @method identity
@@ -2314,7 +2424,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.matrix.identity();
 		return this;
 	};
-
+	
 	/**
 	 * Returns a clone of the DisplayProps instance. Clones the associated matrix.
 	 * @method clone
@@ -2333,8 +2443,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Point.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -2342,9 +2453,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Represents a point on a 2 dimensional x / y coordinate system.
 	 *
 	 * <h4>Example</h4>
-	 *
+	 * 
 	 *      var point = new createjs.Point(0, 100);
-	 *
+	 * 
 	 * @class Point
 	 * @param {Number} [x=0] X position.
 	 * @param {Number} [y=0] Y position.
@@ -2352,26 +2463,28 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function Point(x, y) {
 	 	this.setValues(x, y);
-
-
+	 	
+	 	
 	// public properties:
 		// assigned in the setValues method.
 		/**
 		 * X position.
 		 * @property x
 		 * @type Number
+		 * @default 0
 		 **/
-
+	
 		/**
 		 * Y position.
 		 * @property y
 		 * @type Number
+		 * @default 0
 		 **/
 	}
 	var p = Point.prototype;
-
+	
 // public methods:
-	/**
+	/** 
 	 * Sets the specified values on this instance.
 	 * @method setValues
 	 * @param {Number} [x=0] X position.
@@ -2384,7 +2497,70 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.y = y||0;
 		return this;
 	};
+	
+	/** 
+	 * Offsets the Point object by the specified amount.
+	 * <ul>
+	 *     <li>The value of `dx` is added to the original value of `x` to create the new `x` value</li>
+	 *     <li>The value of `dy` is added to the original value of `y` to create the new `y` value</li>
+	 * </ul>
+	 * @method offset
+	 * @param {Number} dx The amount by which to offset the horizontal coordinate, `x`.
+	 * @param {Number} dy The amount by which to offset the vertical coordinate, `y`.
+	 * @return {Point} This instance. Useful for chaining method calls.
+	 * @chainable
+	*/
+	p.offset = function(dx, dy) {
+		this.x += dx;
+		this.y += dy;
+		return this;
+	};
 
+	/** 
+	 * Converts a pair of polar coordinates to a Cartesian point coordinate.
+	 * @method polar
+	 * @param {Number} len The length coordinate of the polar pair.
+	 * @param {Number} angle The angle, in radians, of the polar pair.
+	 * @param {Point | Object} [pt] An object to copy the result into. If omitted a new {{#crossLink "Point"}}{{/crossLink}}
+	 * will be returned.
+	 * @return {Point} The new, interpolated point.
+	 * @static
+	*/
+	Point.polar = function(len, angle, pt) {
+		pt = pt||new Point();
+		pt.x = len * Math.cos(angle);
+		pt.y = len * Math.sin(angle);
+		return pt;
+	};
+
+	/**
+	 * Determine a point between two specified points.
+	 *
+	 * The parameter `f` determines where the new interpolated point is located relative to the two end points specified
+	 * by parameters `pt1` and `pt2`:
+	 * <ul>
+	 *     <li>The closer the value of the parameter `f` is to 1.0, the closer the interpolated point is to the first
+	 *     point (parameter `pt1`).</li>
+	 *     <li>The closer the value of the parameter `f` is to 0, the closer the interpolated point is to the second
+	 *     point (parameter `pt2`).</li>
+	 * </ul>
+	 * @method interpolate
+	 * @param {Point | Object} pt1 The first point as a Point or generic object.
+	 * @param {Point | Object} pt2 The second point as a Point or generic object.
+	 * @param {Number} f The level of interpolation between the two points. Indicates where the new point will be, along
+	 * the line between `pt1` and `pt2`. If `f=1`, `pt1` is returned; if `f=0`, `pt2` is returned.
+	 * @param {Point | Object} [pt] An object to copy the result into. If omitted, a new {{#crossLink "Point"}}{{/crossLink}}
+	 * will be returned.
+	 * @return {Point} A new interpolated Point, or the `pt` passed in the 4th parameter with the interpolated values.
+	 * @static
+	*/
+	Point.interpolate = function(pt1, pt2, f, pt) {
+		pt = pt || new Point();
+		pt.x = pt2.x + f * (pt1.x - pt2.x);
+		pt.y = pt2.y + f * (pt1.y - pt2.y);
+		return pt;
+	};
+	
 	/**
 	 * Copies all properties from the specified point to this point.
 	 * @method copy
@@ -2397,7 +2573,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.y = point.y;
 		return this;
 	};
-
+	
 	/**
 	 * Returns a clone of the Point instance.
 	 * @method clone
@@ -2415,8 +2591,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.toString = function() {
 		return "[Point (x="+this.x+" y="+this.y+")]";
 	};
-
-
+	
+	
 	createjs.Point = Point;
 }());
 
@@ -2424,8 +2600,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Rectangle.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -2445,8 +2622,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function Rectangle(x, y, width, height) {
 		this.setValues(x, y, width, height);
-
-
+		
+		
 	// public properties:
 		// assigned in the setValues method.
 		/**
@@ -2454,19 +2631,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @property x
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Y position.
 		 * @property y
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Width.
 		 * @property width
 		 * @type Number
 		 **/
-
+	
 		/**
 		 * Height.
 		 * @property height
@@ -2476,7 +2653,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	var p = Rectangle.prototype;
 
 // public methods:
-	/**
+	/** 
 	 * Sets the specified values on this instance.
 	 * @method setValues
 	 * @param {Number} [x=0] X position.
@@ -2494,8 +2671,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.height = height||0;
 		return this;
 	};
-
-	/**
+	
+	/** 
 	 * Extends the rectangle's bounds to include the described point or rectangle.
 	 * @method extend
 	 * @param {Number} x X position of the point or rectangle.
@@ -2514,8 +2691,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (y < this.y) { this.height += this.y-y; this.y = y; }
 		return this;
 	};
-
-	/**
+	
+	/** 
 	 * Adds the specified padding to the rectangle's bounds.
 	 * @method pad
 	 * @param {Number} top
@@ -2532,7 +2709,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.height += top+bottom;
 		return this;
 	};
-
+	
 	/**
 	 * Copies all properties from the specified rectangle to this rectangle.
 	 * @method copy
@@ -2543,8 +2720,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.copy = function(rectangle) {
 		return this.setValues(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
 	};
-
-	/**
+	
+	/** 
 	 * Returns true if this rectangle fully encloses the described point or rectangle.
 	 * @method contains
 	 * @param {Number} x X position of the point or rectangle.
@@ -2558,8 +2735,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		height = height||0;
 		return (x >= this.x && x+width <= this.x+this.width && y >= this.y && y+height <= this.y+this.height);
 	};
-
-	/**
+	
+	/** 
 	 * Returns a new rectangle which contains this rectangle and the specified rectangle.
 	 * @method union
 	 * @param {Rectangle} rect The rectangle to calculate a union with.
@@ -2568,8 +2745,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.union = function(rect) {
 		return this.clone().extend(rect.x, rect.y, rect.width, rect.height);
 	};
-
-	/**
+	
+	/** 
 	 * Returns a new rectangle which describes the intersection (overlap) of this rectangle and the specified rectangle,
 	 * or null if they do not intersect.
 	 * @method intersection
@@ -2584,8 +2761,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (this.y + this.height < y2) { y2 = this.y + this.height; }
 		return (x2 <= x1 || y2 <= y1) ? null : new Rectangle(x1, y1, x2-x1, y2-y1);
 	};
-
-	/**
+	
+	/** 
 	 * Returns true if the specified rectangle intersects (has any overlap) with this rectangle.
 	 * @method intersects
 	 * @param {Rectangle} rect The rectangle to compare.
@@ -2594,8 +2771,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.intersects = function(rect) {
 		return (rect.x <= this.x+this.width && this.x <= rect.x+rect.width && rect.y <= this.y+this.height && this.y <= rect.y + rect.height);
 	};
-
-	/**
+	
+	/** 
 	 * Returns true if the width or height are equal or less than 0.
 	 * @method isEmpty
 	 * @return {Boolean} True if the rectangle is empty.
@@ -2603,7 +2780,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.isEmpty = function() {
 		return this.width <= 0 || this.height <= 0;
 	};
-
+	
 	/**
 	 * Returns a clone of the Rectangle instance.
 	 * @method clone
@@ -2621,8 +2798,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.toString = function() {
 		return "[Rectangle (x="+this.x+" y="+this.y+" width="+this.width+" height="+this.height+")]";
 	};
-
-
+	
+	
 	createjs.Rectangle = Rectangle;
 }());
 
@@ -2630,8 +2807,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // ButtonHelper.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -2643,7 +2821,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 * The ButtonHelper instance does not need to be added to the stage, but a reference should be maintained to prevent
 	 * garbage collection.
-	 *
+	 * 
 	 * Note that over states will not work unless you call {{#crossLink "Stage/enableMouseOver"}}{{/crossLink}}.
 	 *
 	 * <h4>Example</h4>
@@ -2670,8 +2848,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	function ButtonHelper(target, outLabel, overLabel, downLabel, play, hitArea, hitLabel) {
 		if (!target.addEventListener) { return; }
-
-
+	
+	
 	// public properties:
 		/**
 		 * The target for this button helper.
@@ -2680,28 +2858,28 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 **/
 		this.target = target;
-
+	
 		/**
 		 * The label name or frame number to display when the user mouses out of the target. Defaults to "over".
 		 * @property overLabel
 		 * @type String | Number
 		 **/
 		this.overLabel = overLabel == null ? "over" : overLabel;
-
+	
 		/**
 		 * The label name or frame number to display when the user mouses over the target. Defaults to "out".
 		 * @property outLabel
 		 * @type String | Number
 		 **/
 		this.outLabel = outLabel == null ? "out" : outLabel;
-
+	
 		/**
 		 * The label name or frame number to display when the user presses on the target. Defaults to "down".
 		 * @property downLabel
 		 * @type String | Number
 		 **/
 		this.downLabel = downLabel == null ? "down" : downLabel;
-
+	
 		/**
 		 * If true, then ButtonHelper will call gotoAndPlay, if false, it will use gotoAndStop. Default is false.
 		 * @property play
@@ -2709,8 +2887,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Boolean
 		 **/
 		this.play = play;
-
-
+		
+		
 	//  private properties
 		/**
 		 * @property _isPressed
@@ -2718,21 +2896,21 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 **/
 		this._isPressed = false;
-
+	
 		/**
 		 * @property _isOver
 		 * @type Boolean
 		 * @protected
 		 **/
 		this._isOver = false;
-
+	
 		/**
 		 * @property _enabled
 		 * @type Boolean
 		 * @protected
 		 **/
 		this._enabled = false;
-
+		
 	// setup:
 		target.mouseChildren = false; // prevents issues when children are removed from the display list when state changes.
 		this.enabled = true;
@@ -2746,7 +2924,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 	}
 	var p = ButtonHelper.prototype;
-
+	
 // getter / setters:
 	/**
 	 * Use the {{#crossLink "ButtonHelper/enabled:property"}}{{/crossLink}} property instead.
@@ -2775,6 +2953,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 			if (o.__reset) { o._reset = o.__reset; delete(o.__reset); }
 		}
 	};
+
+	/**
+	 * Use the {{#crossLink "ButtonHelper/enabled:property"}}{{/crossLink}} property instead.
+	 * @method setEnabled
+	 * @deprecated
+	 */
 	// ButtonHelper.setEnabled is @deprecated. Remove for 1.1+
 	p.setEnabled = createjs.deprecate(p._setEnabled, "ButtonHelper.setEnabled");
 
@@ -2787,6 +2971,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._getEnabled = function() {
 		return this._enabled;
 	};
+
+	/**
+	 * Use the {{#crossLink "ButtonHelper/enabled:property"}}{{/crossLink}} property instead.
+	 * @method getEnabled
+	 * @deprecated
+	 */
 	// ButtonHelper.getEnabled is @deprecated. Remove for 1.1+
 	p.getEnabled = createjs.deprecate(p._getEnabled, "ButtonHelper.getEnabled");
 
@@ -2840,7 +3030,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			t.gotoAndStop&&t.gotoAndStop(label);
 		}
 	};
-
+	
 	/**
 	 * Injected into target. Preserves the paused state through a reset.
 	 * @method _reset
@@ -2861,8 +3051,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Shadow.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -2882,31 +3073,31 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {Number} blur The size of the blurring effect.
 	 **/
 	function Shadow(color, offsetX, offsetY, blur) {
-
-
+		
+		
 	// public properties:
-		/**
+		/** 
 		 * The color of the shadow. This can be any valid CSS color value.
 		 * @property color
 		 * @type String
 		 * @default null
 		 */
 		this.color = color||"black";
-
+	
 		/** The x offset of the shadow.
 		 * @property offsetX
 		 * @type Number
 		 * @default 0
 		 */
 		this.offsetX = offsetX||0;
-
+	
 		/** The y offset of the shadow.
 		 * @property offsetY
 		 * @type Number
 		 * @default 0
 		 */
 		this.offsetY = offsetY||0;
-
+	
 		/** The blur of the shadow.
 		 * @property blur
 		 * @type Number
@@ -2946,7 +3137,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.clone = function() {
 		return new Shadow(this.color, this.offsetX, this.offsetY, this.blur);
 	};
-
+	
 
 	createjs.Shadow = Shadow;
 }());
@@ -2955,8 +3146,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // SpriteSheet.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -3115,7 +3307,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * You can get around this by setting `crossOrigin` property on your images before passing them to EaselJS, or
 	 * setting the `crossOrigin` property on PreloadJS' LoadQueue or LoadItems.
 	 *
-	 * 		var image = new Image();
+	 * 		var img = new Image();
 	 * 		img.crossOrigin="Anonymous";
 	 * 		img.src = "http://server-with-CORS-support.com/path/to/image.jpg";
 	 *
@@ -3291,6 +3483,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._getAnimations = function() {
 		return this._animations.slice();
 	};
+
+	/**
+	 * Use the {{#crossLink "SpriteSheet/animations:property"}}{{/crossLink}} property instead.
+	 * @method getAnimations
+	 * @deprecated
+	 */
 	// SpriteSheet.getAnimations is @deprecated. Remove for 1.1+
 	p.getAnimations = createjs.deprecate(p._getAnimations, "SpriteSheet.getAnimations");
 
@@ -3418,15 +3616,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 				if (!img.getContext && !img.naturalWidth) {
 					this._loadCount++;
 					this.complete = false;
-					(function(o, src) { img.onload = function() { o._handleImageLoad(src); } })(this, src);
-					(function(o, src) { img.onerror = function() { o._handleImageError(src); } })(this, src);
+					(function(o, src) { img.onload = function() { o._handleImageLoad(src); }; })(this, src);
+					(function(o, src) { img.onerror = function() { o._handleImageError(src); }; })(this, src);
 				}
 			}
 		}
 
 		// parse frames:
-		if (data.frames == null) { // nothing
-		} else if (Array.isArray(data.frames)) {
+		if (data.frames == null) ; else if (Array.isArray(data.frames)) {
 			this._frames = [];
 			a = data.frames;
 			for (i=0,l=a.length;i<l;i++) {
@@ -3519,7 +3716,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var maxFrames = this._numFrames || 100000; // if we go over this, something is wrong.
 		var frameCount = 0, frameWidth = this._frameWidth, frameHeight = this._frameHeight;
 		var spacing = this._spacing, margin = this._margin;
-
+		
 		imgLoop:
 		for (var i=0, imgs=this._images; i<imgs.length; i++) {
 			var img = imgs[i], imgW = (img.width||img.naturalWidth), imgH = (img.height||img.naturalHeight);
@@ -3552,8 +3749,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Graphics.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -3642,6 +3840,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *     <tr><td>dc</td><td>{{#crossLink "Graphics/drawCircle"}}{{/crossLink}} </td>
 	 *     <td>de</td><td>{{#crossLink "Graphics/drawEllipse"}}{{/crossLink}} </td></tr>
 	 *     <tr><td>dp</td><td>{{#crossLink "Graphics/drawPolyStar"}}{{/crossLink}} </td>
+	 *     <tr><td>dp</td><td>{{#crossLink "Graphics/drawPolygon"}}{{/crossLink}} </td>
 	 *     <td>p</td><td>{{#crossLink "Graphics/decodePath"}}{{/crossLink}} </td></tr>
 	 * </table>
 	 *
@@ -3831,7 +4030,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 // static properties:
 	/**
-	 * A reusable instance of {{#crossLink "Graphics/BeginPath"}}{{/crossLink}} to avoid
+	 * A reusable instance of {{#crossLink "Graphics.BeginPath"}}{{/crossLink}} to avoid
 	 * unnecessary instantiation.
 	 * @property beginCmd
 	 * @type {Graphics.BeginPath}
@@ -3889,7 +4088,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	var canvas = (createjs.createCanvas?createjs.createCanvas():document.createElement("canvas"));
 	if (canvas.getContext) {
-		Graphics._ctx = canvas.getContext("2d");
+		Graphics._ctx = createjs.get2DContext(canvas);
 		canvas.width = canvas.height = 1;
 	}
 
@@ -3905,6 +4104,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._updateInstructions();
 		return this._instructions;
 	};
+
+	/**
+	 * Use the {{#crossLink "Graphics/instructions:property"}}{{/crossLink}} property instead.
+	 * @method getInstructions
+	 * @deprecated
+	 */
 	// Graphics.getInstructions is @deprecated. Remove for 1.1+
 	p.getInstructions = createjs.deprecate(p._getInstructions, "Graphics.getInstructions");
 
@@ -4488,6 +4693,25 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 	/**
+	* Draws a polygon from array of point arrays.
+	*
+	*      myGraphics.beginFill("#FF0").drawPolygon([100, 100], [150, 50], [200,100], [200,200], [100,200]);
+	*      // makes a house shape
+	*
+	* A tiny API method "pg" also exists.
+	*
+	* @method drawPolygon
+	* @param {Array} points An array of [x,y] points.
+	* @param {Boolean} close Whether to close the polygon - default is true.
+	* @return {Graphics} The Graphics instance the method is called on (useful for chaining calls.)
+	* @chainable
+	**/
+
+	p.drawPolygon = function(points, close) { // Dan Zen 4/2/21
+		return this.append(new G.Polygon(points, close));
+	};
+
+	/**
 	 * Appends a graphics command object to the graphics queue. Command objects expose an "exec" method
 	 * that accepts two parameters: the Context2D to operate on, and an arbitrary data object passed into
 	 * {{#crossLink "Graphics/draw"}}{{/crossLink}}. The latter will usually be the Shape instance that called draw.
@@ -5054,6 +5278,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p.dp = p.drawPolyStar;
 
+	 /**
+	 * Shortcut to drawPolygon.
+	 * @method pg
+	 * @param {Array} points An array of [x,y] points.
+	 * @param {Boolean} close Whether to close the polygon - default is true.
+	 * @return {Graphics} The Graphics instance the method is called on (useful for chaining calls.)
+	 * @chainable
+	 * @protected
+	 **/
+	p.pg = p.drawPolygon;
+
+
 	/**
 	 * Shortcut to decodePath.
 	 * @method p
@@ -5491,9 +5727,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method bitmap
 	 * @param {HTMLImageElement | HTMLCanvasElement | HTMLVideoElement} image  Must be loaded prior to creating a bitmap fill, or the fill will be empty.
 	 * @param {String} [repetition] One of: repeat, repeat-x, repeat-y, or no-repeat.
+	 * @param {Matrix2D} [matrix] Optional. Specifies a transformation matrix for the bitmap fill. This transformation will be applied relative to the parent transform.
 	 * @return {Fill} Returns this Fill object for chaining or assignment.
 	 */
-	p.bitmap = function(image, repetition) {
+	p.bitmap = function(image, repetition, matrix) {
+		if (matrix) this.matrix = matrix; // Dan Zen 2020
 		if (image.naturalWidth || image.getContext || image.readyState >= 2) {
 			var o = this.style = Graphics._ctx.createPattern(image, repetition || "");
 			o.props = {image: image, repetition: repetition, type: "bitmap"};
@@ -5718,7 +5956,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.radiusTL = radiusTL; this.radiusTR = radiusTR;
 		this.radiusBR = radiusBR; this.radiusBL = radiusBL;
 	}).prototype.exec = function(ctx) {
-		var max = (w<h?w:h)/2;
+		var max = (this.w<this.h?this.w:this.h)/2;
 		var mTL=0, mTR=0, mBR=0, mBL=0;
 		var x = this.x, y = this.y, w = this.w, h = this.h;
 		var rTL = this.radiusTL, rTR = this.radiusTR, rBR = this.radiusBR, rBL = this.radiusBL;
@@ -5880,15 +6118,61 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var a = Math.PI/sides;
 
 		ctx.moveTo(x+Math.cos(angle)*radius, y+Math.sin(angle)*radius);
-		for (var i=0; i<sides; i++) {
+		// Adjusted by DAN ZEN 3/27/21 to continue around to next point
+        	// so last connection gets consistent bevel or miter
+       		for (var i=0; i<sides+1; i++) {
 			angle += a;
 			if (ps != 1) {
 				ctx.lineTo(x+Math.cos(angle)*radius*ps, y+Math.sin(angle)*radius*ps);
+				if (i==sides) break; // DAN ZEN 3/27/21
 			}
 			angle += a;
 			ctx.lineTo(x+Math.cos(angle)*radius, y+Math.sin(angle)*radius);
 		}
 		ctx.closePath();
+	};
+
+	/**
+     	* Graphics command object. See {{#crossLink "Graphics/drawPolygon"}}{{/crossLink}} and {{#crossLink "Graphics/append"}}{{/crossLink}} for more information.
+     	* @class Polygon
+     	* @constructor
+     	* @param {Array} points
+     	* @param {Boolean} close
+     	**/
+    	/**
+     	* @property points
+     	* @type Array
+     	*/
+   	/**
+     	* @property close
+     	* @type Boolean
+     	*/
+    	/**
+     	* Execute the Graphics command in the provided Canvas context.
+     	* @method exec
+     	* @param {CanvasRenderingContext2D} ctx The canvas rendering context
+     	*/
+	(G.Polygon = function(points, close) { // Dan Zen 4/2/21
+		this.points = points;
+		if (close==null) close=true;
+		this.close = close;
+	}).prototype.exec = function(ctx) {
+		var points = this.points, close = this.close;
+
+		var p, fp, sp;
+		fp = points[0];
+		ctx.moveTo(fp[0], fp[1]);
+		for (var i=1; i<points.length; i++) {
+			p = points[i];
+			if (i==1) sp = [p[0], p[1]];
+			ctx.lineTo(p[0], p[1]);
+		}
+		if (close) {
+			ctx.lineTo(fp[0], fp[1]);
+			ctx.lineTo(sp[0], sp[1]); // go around to second point to get correct end bevel/miter
+			ctx.closePath();
+		}
+
 	};
 
 	// docced above.
@@ -5902,8 +6186,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // DisplayObject.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -5934,7 +6219,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * If a cache is active, this returns the canvas that holds the image of this display object. See {{#crossLink "DisplayObject/cache:method"}}{{/crossLink}}
 		 * for more information. Use this to display the result of a cache. This will be a HTMLCanvasElement unless special cache rules have been deliberately enabled for this cache.
 		 * @property cacheCanvas
-		 * @type {HTMLCanvasElement | Object}
+		 * @type {HTMLCanvasElement | WebGLTexture | Object}
 		 * @default null
 		 * @readonly
 		 **/
@@ -6077,7 +6362,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		/**
 		 * Indicates whether this display object should be rendered to the canvas and included when running the Stage
-		 * {{#crossLink "Stage/getObjectsUnderPoint"}}{{/crossLink}} method.
+		 * {{#crossLink "Container/getObjectsUnderPoint"}}{{/crossLink}} method.
 		 * @property visible
 		 * @type {Boolean}
 		 * @default true
@@ -6092,7 +6377,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 **/
 		this.x = 0;
 
-		/** The y (vertical) position of the display object, relative to its parent.
+		/**
+		 * The y (vertical) position of the display object, relative to its parent.
 		 * @property y
 		 * @type {Number}
 		 * @default 0
@@ -6122,7 +6408,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		/**
 		 * Indicates whether the display object should be drawn to a whole pixel when
-		 * {{#crossLink "Stage/snapToPixelEnabled"}}{{/crossLink}} is true. To enable/disable snapping on whole
+		 * {{#crossLink "Stage/snapToPixelEnabled:property"}}{{/crossLink}} is true. To enable/disable snapping on whole
 		 * categories of display objects, set this value on the prototype (Ex. Text.prototype.snapToPixel = true).
 		 * @property snapToPixel
 		 * @type {Boolean}
@@ -6238,6 +6524,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 */
 		this._webGLRenderStyle = DisplayObject._StageGL_NONE;
+
+		/**
+		 * Storage for the calculated position of an object in StageGL. If not using StageGL, you can null it to save memory.
+		 * @property _glMtx
+		 * @protected
+		 * @type {Matrix2D}
+		 * @default null
+		 */
+		this._glMtx = new createjs.Matrix2D();
 	}
 	var p = createjs.extend(DisplayObject, createjs.EventDispatcher);
 
@@ -6312,7 +6607,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	var canvas = createjs.createCanvas?createjs.createCanvas():document.createElement("canvas"); // prevent errors on load in browsers without canvas.
 	if (canvas.getContext) {
 		DisplayObject._hitTestCanvas = canvas;
-		DisplayObject._hitTestContext = canvas.getContext("2d");
+		DisplayObject._hitTestContext = createjs.get2DContext(canvas);
 		canvas.width = canvas.height = 1;
 	}
 
@@ -6361,9 +6656,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 * For example, myContainer contains two overlapping children: shapeA and shapeB. The user moves their mouse over
 	 * shapeA and then directly on to shapeB. With a listener for {{#crossLink "mouseover:event"}}{{/crossLink}} on
-	 * myContainer, two events would be received, each targeting a child element:<OL>
-	 * <LI>when the mouse enters shapeA (target=shapeA)</LI>
-	 * <LI>when the mouse enters shapeB (target=shapeB)</LI>
+	 * myContainer, two events would be received, each targeting a child element:
+	 * <OL>
+	 * 		<LI>when the mouse enters shapeA (target=shapeA)</LI>
+	 * 		<LI>when the mouse enters shapeB (target=shapeB)</LI>
 	 * </OL>
 	 * However, with a listener for "rollover" instead, only a single event is received when the mouse first enters
 	 * the aggregate myContainer content (target=myContainer).
@@ -6381,9 +6677,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 * For example, myContainer contains two overlapping children: shapeA and shapeB. The user moves their mouse over
 	 * shapeA, then directly on to shapeB, then off both. With a listener for {{#crossLink "mouseout:event"}}{{/crossLink}}
-	 * on myContainer, two events would be received, each targeting a child element:<OL>
-	 * <LI>when the mouse leaves shapeA (target=shapeA)</LI>
-	 * <LI>when the mouse leaves shapeB (target=shapeB)</LI>
+	 * on myContainer, two events would be received, each targeting a child element:
+	 * <OL>
+	 * 		<LI>when the mouse leaves shapeA (target=shapeA)</LI>
+	 * 		<LI>when the mouse leaves shapeB (target=shapeB)</LI>
 	 * </OL>
 	 * However, with a listener for "rollout" instead, only a single event is received when the mouse leaves
 	 * the aggregate myContainer content (target=myContainer).
@@ -6463,6 +6760,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (o instanceof _Stage) { return o; }
 		return null;
 	};
+
+	/**
+	 * Use the {{#crossLink "DisplayObject/stage:property"}}{{/crossLink}} property instead.
+	 * @method getStage
+	 * @deprecated
+	 */
 	// DisplayObject.getStage is @deprecated. Remove for 1.1+
 	p.getStage = createjs.deprecate(p._getStage, "DisplayObject.getStage");
 
@@ -6484,10 +6787,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 
 	/**
-	 * Set both the {{#crossLink "DisplayObject/scaleX:property"}}{{/crossLink}} and the {{#crossLink "DisplayObject/scaleY"}}{{/crossLink}}
+	 * Set both the {{#crossLink "DisplayObject/scaleX:property"}}{{/crossLink}} and the {{#crossLink "DisplayObject/scaleY:property"}}{{/crossLink}}
 	 * property to the same value. Note that when you get the value, if the `scaleX` and `scaleY` are different values,
 	 * it will return only the `scaleX`.
-	 * @property scaleX
+	 * @property scale
 	 * @type {Number}
 	 * @default 1
 	 */
@@ -6496,11 +6799,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 			stage: { get: p._getStage },
 			cacheID: {
 				get: function(){ return this.bitmapCache && this.bitmapCache.cacheID },
-				set: function(a){ this.bitmapCache && (this.bitmapCache.cacheID = a) }
+				set: function(a){ this.bitmapCache && (this.bitmapCache.cacheID = a); }
 			},
 			scale: {
 				get: function() { return this.scaleX; },
-				set: function(scale) { this.scaleX = this.scaleY = scale; },
+				set: function(scale) { this.scaleX = this.scaleY = scale; }
 			}
 		});
 	} catch (e) {}
@@ -6521,7 +6824,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * Draws the display object into the specified context ignoring its visible, alpha, shadow, and transform.
-	 * Returns <code>true</code> if the draw was handled (useful for overriding functionality).
+	 * Returns `true` if the draw was handled (useful for overriding functionality).
 	 *
 	 * NOTE: This method is mainly for internal use, though it may be useful for advanced uses.
 	 * @method draw
@@ -6532,7 +6835,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p.draw = function(ctx, ignoreCache) {
 		var cache = this.bitmapCache;
-		if(cache && !ignoreCache) {
+		if (cache && !ignoreCache) {
 			return cache.draw(ctx);
 		}
 		return false;
@@ -6575,8 +6878,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * that does not change frequently (ex. a Container with many children that do not move, or a complex vector Shape),
 	 * this can provide for much faster rendering because the content does not need to be re-rendered each tick. The
 	 * cached display object can be moved, rotated, faded, etc freely, however if its content changes, you must manually
-	 * update the cache by calling <code>updateCache()</code> again. You must specify the cached area via the x, y, w,
-	 * and h parameters. This defines the rectangle that will be rendered and cached using this display object's coordinates.
+	 * update the cache by calling `updateCache()` again. You must specify the cached area via the x, y, w, and h
+	 * parameters. This defines the rectangle that will be rendered and cached using this display object's coordinates.
 	 *
 	 * <h4>Example</h4>
 	 * For example if you defined a Shape that drew a circle at 0, 0 with a radius of 25:
@@ -6607,8 +6910,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {Object} [options=undefined] Specify additional parameters for the cache logic
 	 **/
 	p.cache = function(x, y, width, height, scale, options) {
-		if(!this.bitmapCache){
+		if (!this.bitmapCache){
 			this.bitmapCache = new createjs.BitmapCache();
+		} else {
+			this.bitmapCache._autoGenerated = false;
 		}
 		this.bitmapCache.define(this, x, y, width, height, scale, options);
 	};
@@ -6636,7 +6941,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * whatwg spec on compositing</a>.
 	 **/
 	p.updateCache = function(compositeOperation) {
-		if(!this.bitmapCache) {
+		if (!this.bitmapCache) {
 			throw "cache() must be called before updateCache()";
 		}
 		this.bitmapCache.update(compositeOperation);
@@ -6647,7 +6952,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method uncache
 	 **/
 	p.uncache = function() {
-		if(this.bitmapCache) {
+		if (this.bitmapCache) {
 			this.bitmapCache.release();
 			this.bitmapCache = undefined;
 		}
@@ -6659,8 +6964,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method getCacheDataURL
 	 * @return {String} The image data url for the cache.
 	 **/
-	p.getCacheDataURL = function() {
-		return this.bitmapCache?this.bitmapCache.getDataURL():null;
+	p.getCacheDataURL = function(type, encoderOptions) {
+		return this.bitmapCache?this.bitmapCache.getCacheDataURL(type, encoderOptions):null;
 	};
 
 	/**
@@ -6685,7 +6990,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * on the stage.
 	 **/
 	p.localToGlobal = function(x, y, pt) {
-		return this.getConcatenatedMatrix(this._props.matrix).transformPoint(x,y, pt||new createjs.Point());
+		let p = this.getConcatenatedMatrix(this._props.matrix).transformPoint(x,y, pt || new createjs.Point());
+		if (this.stage && createjs.stageTransformable) {
+			p = this.stage.getConcatenatedMatrix(this._mtx).invert().transformPoint(p.x, p.y);
+		}
+		return p;
 	};
 
 	/**
@@ -6710,6 +7019,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * display object's coordinate space.
 	 **/
 	p.globalToLocal = function(x, y, pt) {
+		if (this.stage && createjs.stageTransformable) {
+            const p = this.stage.getConcatenatedMatrix(this._mtx).transformPoint(x, y);
+            x = p.x;
+            y = p.y;
+        }
 		return this.getConcatenatedMatrix(this._props.matrix).invert().transformPoint(x,y, pt||new createjs.Point());
 	};
 
@@ -6777,8 +7091,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @return {Matrix2D} A matrix representing this display object's transform.
 	 **/
 	p.getMatrix = function(matrix) {
-		var o = this, mtx = matrix&&matrix.identity() || new createjs.Matrix2D();
-		return o.transformMatrix ?  mtx.copy(o.transformMatrix) : mtx.appendTransform(o.x, o.y, o.scaleX, o.scaleY, o.rotation, o.skewX, o.skewY, o.regX, o.regY);
+		var o = this, mtx = matrix || new createjs.Matrix2D();
+		return o.transformMatrix ?  mtx.copy(o.transformMatrix) :
+			(mtx.identity() && mtx.appendTransform(o.x, o.y, o.scaleX, o.scaleY, o.rotation, o.skewX, o.skewY, o.regX, o.regY));
 	};
 
 	/**
@@ -6841,7 +7156,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.hitTest = function(x, y) {
 		var ctx = DisplayObject._hitTestContext;
 		ctx.setTransform(1, 0, 0, 1, -x, -y);
-		this.draw(ctx);
+		// hit tests occur in a 2D context, so don't attempt to draw a GL only Texture into a 2D context
+		this.draw(ctx, !(this.bitmapCache && !(this.bitmapCache._cacheCanvas instanceof WebGLTexture) ));
 
 		var hit = this._testHit(ctx);
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -6877,26 +7193,27 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 * <table>
 	 * 	<tr><td><b>All</b></td><td>
-	 * 		All display objects support setting bounds manually using setBounds(). Likewise, display objects that
-	 * 		have been cached using cache() will return the bounds of their cache. Manual and cache bounds will override
-	 * 		the automatic calculations listed below.
+	 * 		All display objects support setting bounds manually using setBounds(). Likewise, as of v1.0.2, display
+	 * 		objects that have been cached using cache() will return the bounds of their cache. Manual and cache bounds
+	 * 		will override the automatic calculations listed below.
 	 * 	</td></tr>
 	 * 	<tr><td><b>Bitmap</b></td><td>
-	 * 		Returns the width and height of the sourceRect (if specified) or image, extending from (x=0,y=0).
+	 * 		Returns the width and height of the {{#crossLink "Bitmap/sourceRect"}}{{/crossLink}} (if specified) or image,
+	 * 		extending from (x=0,y=0).
 	 * 	</td></tr>
 	 * 	<tr><td><b>Sprite</b></td><td>
 	 * 		Returns the bounds of the current frame. May have non-zero x/y if a frame registration point was specified
 	 * 		in the spritesheet data. See also {{#crossLink "SpriteSheet/getFrameBounds"}}{{/crossLink}}
 	 * 	</td></tr>
 	 * 	<tr><td><b>Container</b></td><td>
-	 * 		Returns the aggregate (combined) bounds of all children that return a non-null value from getBounds().
+	 * 		Returns the aggregate (combined) bounds of all children that return a non-null value from `getBounds()`.
 	 * 	</td></tr>
 	 * 	<tr><td><b>Shape</b></td><td>
-	 * 		Does not currently support automatic bounds calculations. Use setBounds() to manually define bounds.
+	 * 		Does not currently support automatic bounds calculations. Use `setBounds()` to manually define bounds.
 	 * 	</td></tr>
 	 * 	<tr><td><b>Text</b></td><td>
-	 * 		Returns approximate bounds. Horizontal values (x/width) are quite accurate, but vertical values (y/height) are
-	 * 		not, especially when using textBaseline values other than "top".
+	 * 		Returns approximate bounds. Horizontal values (x/width) are quite accurate, but vertical values (y/height)
+	 * 		are not, especially when using {{#crossLink "Text/textBaseline:property"}}{{/crossLink}} values other than "top".
 	 * 	</td></tr>
 	 * 	<tr><td><b>BitmapText</b></td><td>
 	 * 		Returns approximate bounds. Values will be more accurate if spritesheet frame registration points are close
@@ -6925,10 +7242,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p.getBounds = function() {
 		if (this._bounds) { return this._rectangle.copy(this._bounds); }
-		var cacheCanvas = this.cacheCanvas;
-		if (cacheCanvas) {
-			var scale = this._cacheScale;
-			return this._rectangle.setValues(this._cacheOffsetX, this._cacheOffsetY, cacheCanvas.width/scale, cacheCanvas.height/scale);
+		var cache = this.bitmapCache;
+		if (cache && this.cacheCanvas) {
+			return cache.getBounds();
 		}
 		return null;
 	};
@@ -7001,6 +7317,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * present in a {{#crossLink "StageGL"}}{{/crossLink}} instance.
 	 *
 	 * @method _updateState
+	 * @protected
 	 * @default null
 	 */
 	p._updateState = null;
@@ -7036,6 +7353,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		o.hitArea = this.hitArea;
 		o.cursor = this.cursor;
 		o._bounds = this._bounds;
+		o._webGLRenderStyle = this._webGLRenderStyle;
 		return o;
 	};
 
@@ -7151,8 +7469,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Container.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -7160,12 +7479,11 @@ createjs.deprecate = function(fallbackMethod, name) {
  * A Container is a nestable display list that allows you to work with compound display elements. For  example you could
  * group arm, leg, torso and head {{#crossLink "Bitmap"}}{{/crossLink}} instances together into a Person Container, and
  * transform them as a group, while still being able to move the individual parts relative to each other. Children of
- * containers have their <code>transform</code> and <code>alpha</code> properties concatenated with their parent
- * Container.
+ * containers have their `transform` and `alpha` properties concatenated with their parent Container.
  *
- * For example, a {{#crossLink "Shape"}}{{/crossLink}} with x=100 and alpha=0.5, placed in a Container with <code>x=50</code>
- * and <code>alpha=0.7</code> will be rendered to the canvas at <code>x=150</code> and <code>alpha=0.35</code>.
- * Containers have some overhead, so you generally shouldn't create a Container to hold a single child.
+ * For example, a {{#crossLink "Shape"}}{{/crossLink}} with `x=100` and `alpha=0.5`, placed in a Container with `x=50`
+ * and `alpha=0.7` will be rendered to the canvas at `x=150` and `alpha=0.35`. Containers have some overhead, so you
+ * generally shouldn't create a Container to hold a single child.
  *
  * <h4>Example</h4>
  *
@@ -7225,6 +7543,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._getNumChildren = function() {
 		return this.children.length;
 	};
+
+	/**
+	 * Use the {{#crossLink "Container/numChildren:property"}}{{/crossLink}} property instead.
+	 * @method getNumChildren
+	 * @deprecated
+	 */
 	// Container.getNumChildren is @deprecated. Remove for 1.1+
 	p.getNumChildren = createjs.deprecate(p._getNumChildren, "Container.getNumChildren");
 
@@ -7475,7 +7799,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *      container.sortChildren(sortFunction);
 	 *
 	 * @method sortChildren
-	 * @param {Function} sortFunction the function to use to sort the child list. See JavaScript's <code>Array.sort</code>
+	 * @param {Function} sortFunction the function to use to sort the child list. See JavaScript's `Array.sort`
 	 * documentation for details.
 	 **/
 	p.sortChildren = function(sortFunction) {
@@ -7584,7 +7908,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * list. This routine ignores any display objects with {{#crossLink "DisplayObject/mouseEnabled:property"}}{{/crossLink}}
 	 * set to `false`. The array will be sorted in order of visual depth, with the top-most display object at index 0.
 	 * This uses shape based hit detection, and can be an expensive operation to run, so it is best to use it carefully.
-	 * For example, if testing for objects under the mouse, test on tick (instead of on {{#crossLink "DisplayObject/mousemove:event"}}{{/crossLink}}),
+	 * For example, if testing for objects under the mouse, test on tick (instead of on {{#crossLink "Stage/stagemousemove:event"}}{{/crossLink}}),
 	 * and only if the mouse's position has changed.
 	 *
 	 * <ul>
@@ -7595,7 +7919,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * 	   	listeners or a {{#crossLink "DisplayObject:cursor:property"}}{{/crossLink}} property. That is, only objects
 	 * 	   	that would normally intercept mouse interaction will be included. This can significantly improve performance
 	 * 	   	in some cases by reducing the number of display objects that need to be tested.</li>
-	 * </li>
+	 * </ul>
 	 *
 	 * This method accounts for both {{#crossLink "DisplayObject/hitArea:property"}}{{/crossLink}} and {{#crossLink "DisplayObject/mask:property"}}{{/crossLink}}.
 	 * @method getObjectsUnderPoint
@@ -7613,7 +7937,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * Similar to {{#crossLink "Container/getObjectsUnderPoint"}}{{/crossLink}}, but returns only the top-most display
-	 * object. This runs significantly faster than <code>getObjectsUnderPoint()</code>, but is still potentially an expensive
+	 * object. This runs significantly faster than `getObjectsUnderPoint()`, but is still potentially an expensive
 	 * operation. See {{#crossLink "Container/getObjectsUnderPoint"}}{{/crossLink}} for more information.
 	 * @method getObjectUnderPoint
 	 * @param {Number} x The x position in the container to test.
@@ -7626,17 +7950,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return this._getObjectsUnderPoint(pt.x, pt.y, null, mode>0, mode==1);
 	};
 
-	/**
-	 * Docced in superclass.
-	 */
+	// Docced in superclass
 	p.getBounds = function() {
 		return this._getBounds(null, true);
 	};
 
 
-	/**
-	 * Docced in superclass.
-	 */
+	// Docced in superclass
 	p.getTransformedBounds = function() {
 		return this._getBounds();
 	};
@@ -7717,6 +8037,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * @method _getObjectsUnderPoint
+	 * Dan Zen 2020 - adjust for stage transformation. This is the hitTest for Container that overrides
+	 * hitTest for DisplayObject This needs the adjustment for stage scale. The hitTest for DisplayObject
+	 * handles Shape and Bitmap which do not need the adjustment.
 	 * @param {Number} x
 	 * @param {Number} y
 	 * @param {Array} arr
@@ -7727,29 +8050,41 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 **/
 	p._getObjectsUnderPoint = function(x, y, arr, mouse, activeListener, currentDepth) {
+		let oX;
+		let oY;
+		if (this.stage && createjs.stageTransformable) {
+            oX = x; // we recursively call _getObjectsUnderPoint() so avoid double adjustment
+            oY = y;
+            const p = this.stage.getConcatenatedMatrix(this._mtx).transformPoint(x, y);
+            x = p.x;
+            y = p.y;
+        } else {
+			oX = null;
+			oY = null;
+		}
 		currentDepth = currentDepth || 0;
 		if (!currentDepth && !this._testMask(this, x, y)) { return null; }
-		var mtx, ctx = createjs.DisplayObject._hitTestContext;
+		const ctx = createjs.DisplayObject._hitTestContext;
 		activeListener = activeListener || (mouse&&this._hasMouseEventListener());
 
 		// draw children one at a time, and check if we get a hit:
 		var children = this.children, l = children.length;
-		for (var i=l-1; i>=0; i--) {
-			var child = children[i];
-			var hitArea = child.hitArea;
+		for (let i=l-1; i>=0; i--) {
+			const child = children[i];
+			const hitArea = child.hitArea;
 			if (!child.visible || (!hitArea && !child.isVisible()) || (mouse && !child.mouseEnabled)) { continue; }
 			if (!hitArea && !this._testMask(child, x, y)) { continue; }
 
 			// if a child container has a hitArea then we only need to check its hitAre2a, so we can treat it as a normal DO:
 			if (!hitArea && child instanceof Container) {
-				var result = child._getObjectsUnderPoint(x, y, arr, mouse, activeListener, currentDepth+1);
+				const result = child._getObjectsUnderPoint(oX!=null?oX:x, oY!=null?oY:y, arr, mouse, activeListener, currentDepth+1);
 				if (!arr && result) { return (mouse && !this.mouseChildren) ? this : result; }
 			} else {
 				if (mouse && !activeListener && !child._hasMouseEventListener()) { continue; }
 
 				// TODO: can we pass displayProps forward, to avoid having to calculate this backwards every time? It's kind of a mixed bag. When we're only hunting for DOs with event listeners, it may not make sense.
-				var props = child.getConcatenatedDisplayProps(child._props);
-				mtx = props.matrix;
+				const props = child.getConcatenatedDisplayProps(child._props);
+				const mtx = props.matrix;
 
 				if (hitArea) {
 					mtx.appendMatrix(hitArea.getMatrix(hitArea._props.matrix));
@@ -7833,8 +8168,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Stage.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -8159,7 +8495,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (this.tickOnUpdate) { this.tick(props); }
 		if (this.dispatchEvent("drawstart", false, true) === false) { return; }
 		createjs.DisplayObject._snapToPixelEnabled = this.snapToPixelEnabled;
-		var r = this.drawRect, ctx = this.canvas.getContext("2d");
+		var r = this.drawRect, ctx = createjs.get2DContext(this.canvas);
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		if (this.autoClear) {
 			if (r) { ctx.clearRect(r.x, r.y, r.width, r.height); }
@@ -8175,6 +8511,23 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.draw(ctx, false);
 		ctx.restore();
 		this.dispatchEvent("drawend");
+	};
+
+	/**
+	 * Draws the stage into the specified context ignoring its visible, alpha, shadow, and transform.
+	 * Returns true if the draw was handled (useful for overriding functionality).
+	 *
+	 * NOTE: This method is mainly for internal use, though it may be useful for advanced uses.
+	 * @method draw
+	 * @param {CanvasRenderingContext2D} ctx The canvas 2D context object to draw into.
+	 * @param {Boolean} [ignoreCache=false] Indicates whether the draw operation should ignore any current cache.
+	 * For example, used for drawing the cache (to prevent it from simply drawing an existing cache back
+	 * into itself).
+	 **/
+	p.draw = function(ctx, ignoreCache) {
+		var result = this.Container_draw(ctx, ignoreCache);
+		this.canvas._invalid = true;
+		return result;
 	};
 
 	/**
@@ -8241,7 +8594,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p.clear = function() {
 		if (!this.canvas) { return; }
-		var ctx = this.canvas.getContext("2d");
+		var ctx = createjs.get2DContext(this.canvas);
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		ctx.clearRect(0, 0, this.canvas.width+1, this.canvas.height+1);
 	};
@@ -8254,9 +8607,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * value is allowed. The default value is a transparent background.
 	 * @param {String} [mimeType="image/png"] The MIME type of the image format to be create. The default is "image/png". If an unknown MIME type
 	 * is passed in, or if the browser does not support the specified MIME type, the default value will be used.
+	 * @param {Number} [encoderOptions=0.92] A Number between 0 and 1 indicating the image quality to use for image
+	 * formats that use lossy  compression such as image/jpeg and image/webp.
 	 * @return {String} a Base64 encoded image.
 	 **/
-	p.toDataURL = function(backgroundColor, mimeType) {
+	p.toDataURL = function(backgroundColor, mimeType, encoderOptions) {
 		var data, ctx = this.canvas.getContext('2d'), w = this.canvas.width, h = this.canvas.height;
 
 		if (backgroundColor) {
@@ -8268,7 +8623,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			ctx.fillRect(0, 0, w, h);
 		}
 
-		var dataURL = this.canvas.toDataURL(mimeType||"image/png");
+		var dataURL = this.canvas.toDataURL(mimeType||"image/png", encoderOptions);
 
 		if(backgroundColor) {
 			ctx.putImageData(data, 0, 0);
@@ -8337,10 +8692,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 			var t = window.addEventListener ? window : document;
 			var _this = this;
 			ls = this._eventListeners = {};
-			ls["mouseup"] = {t:t, f:function(e) { _this._handleMouseUp(e)} };
-			ls["mousemove"] = {t:t, f:function(e) { _this._handleMouseMove(e)} };
-			ls["dblclick"] = {t:this.canvas, f:function(e) { _this._handleDoubleClick(e)} };
-			ls["mousedown"] = {t:this.canvas, f:function(e) { _this._handleMouseDown(e)} };
+			ls["mouseup"] = {t:t, f:function(e) { _this._handleMouseUp(e);} };
+			ls["mousemove"] = {t:t, f:function(e) { _this._handleMouseMove(e);} };
+			ls["dblclick"] = {t:this.canvas, f:function(e) { _this._handleDoubleClick(e);} };
+			ls["mousedown"] = {t:this.canvas, f:function(e) { _this._handleMouseDown(e);} };
 
 			for (n in ls) {
 				o = ls[n];
@@ -8413,8 +8768,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {MouseEvent} e
 	 **/
 	p._handleMouseMove = function(e) {
-		if(!e){ e = window.event; }
-		this._handlePointerMove(-1, e, e.pageX, e.pageY);
+		this._handlePointerMove(-(e.button + 1), e, e.pageX, e.pageY);
 	};
 
 	/**
@@ -8454,27 +8808,45 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {Number} pageY
 	 **/
 	p._updatePointerPosition = function(id, e, pageX, pageY) {
-		var rect = this._getElementRect(this.canvas);
+		const rect = this._getElementRect(this.canvas);
 		pageX -= rect.left;
 		pageY -= rect.top;
 
-		var w = this.canvas.width;
-		var h = this.canvas.height;
+		const w = this.canvas.width;
+		const h = this.canvas.height;
 		pageX /= (rect.right-rect.left)/w;
 		pageY /= (rect.bottom-rect.top)/h;
-		var o = this._getPointerData(id);
-		if (o.inBounds = (pageX >= 0 && pageY >= 0 && pageX <= w-1 && pageY <= h-1)) {
-			o.x = pageX;
-			o.y = pageY;
-		} else if (this.mouseMoveOutside) {
-			o.x = pageX < 0 ? 0 : (pageX > w-1 ? w-1 : pageX);
-			o.y = pageY < 0 ? 0 : (pageY > h-1 ? h-1 : pageY);
+		const o = this._getPointerData(id);
+
+		if (createjs.stageTransformable) {
+            this._mtx = this.getConcatenatedMatrix(this._mtx).invert();
+            if (o.inBounds = (pageX >= 0 && pageY >= 0 && pageX <= w-1 && pageY <= h-1)) {
+                const pt = this._mtx.transformPoint(pageX, pageY);
+                o.x = pt.x;
+                o.y = pt.y;
+            } else if (this.mouseMoveOutside) {
+                const pt = this._mtx.transformPoint(
+					pageX < 0 ? 0 : (pageX > w-1 ? w-1 : pageX),
+					pageY < 0 ? 0 : (pageY > h-1 ? h-1 : pageY)
+				);
+                o.x = pt.x;
+                o.y = pt.y;
+            } // else no change to o.x and o.y otherwise feeds back - sigh.
+            const raw = this._mtx.transformPoint(pageX, pageY);
+            o.rawX = raw.x;
+            o.rawY = raw.y;
+        } else {
+			if (o.inBounds = (pageX >= 0 && pageY >= 0 && pageX <= w-1 && pageY <= h-1)) {
+    			o.x = pageX;
+    			o.y = pageY;
+    		} else if (this.mouseMoveOutside) {
+    			o.x = pageX < 0 ? 0 : (pageX > w-1 ? w-1 : pageX);
+    			o.y = pageY < 0 ? 0 : (pageY > h-1 ? h-1 : pageY);
+    		}
+    		o.rawX = pageX;
+    		o.rawY = pageY;
 		}
-
 		o.posEvtObj = e;
-		o.rawX = pageX;
-		o.rawY = pageY;
-
 		if (id === this._primaryPointerID || id === -1) {
 			this.mouseX = o.x;
 			this.mouseY = o.y;
@@ -8488,7 +8860,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {MouseEvent} e
 	 **/
 	p._handleMouseUp = function(e) {
-		this._handlePointerUp(-1, e, false);
+		this._handlePointerUp(-(e.button + 1), e, false);
 	};
 
 	/**
@@ -8525,7 +8897,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {MouseEvent} e
 	 **/
 	p._handleMouseDown = function(e) {
-		this._handlePointerDown(-1, e, e.pageX, e.pageY);
+		this._handlePointerDown(-(e.button + 1), e, e.pageX, e.pageY);
 	};
 
 	/**
@@ -8567,54 +8939,57 @@ createjs.deprecate = function(fallbackMethod, name) {
 			nextStage&&nextStage._testMouseOver(clear, owner, eventTarget);
 			return;
 		}
-		var o = this._getPointerData(-1);
-		// only update if the mouse position has changed. This provides a lot of optimization, but has some trade-offs.
-		if (!o || (!clear && this.mouseX == this._mouseOverX && this.mouseY == this._mouseOverY && this.mouseInBounds)) { return; }
+		if (this.canvas) { // Jeff Peck change from CreateJS Slack
+			var o = this._getPointerData(-1);
+			// only update if the mouse position has changed. This provides a lot of optimization, but has some trade-offs.
+			if (!o || (!clear && this.mouseX == this._mouseOverX && this.mouseY == this._mouseOverY && this.mouseInBounds)) { return; }
 
-		var e = o.posEvtObj;
-		var isEventTarget = eventTarget || e&&(e.target == this.canvas);
-		var target=null, common = -1, cursor="", t, i, l;
+			var e = o.posEvtObj;
+			var isEventTarget = eventTarget || e&&(e.target == this.canvas);
+			var target=null, common = -1, cursor="", t, i, l;
 
-		if (!owner && (clear || this.mouseInBounds && isEventTarget)) {
-			target = this._getObjectsUnderPoint(this.mouseX, this.mouseY, null, true);
-			this._mouseOverX = this.mouseX;
-			this._mouseOverY = this.mouseY;
-		}
+			if (!owner && (clear || this.mouseInBounds && isEventTarget)) {
+				target = this._getObjectsUnderPoint(this.mouseX, this.mouseY, null, true);
+				this._mouseOverX = this.mouseX;
+				this._mouseOverY = this.mouseY;
+			}
 
-		var oldList = this._mouseOverTarget||[];
-		var oldTarget = oldList[oldList.length-1];
-		var list = this._mouseOverTarget = [];
+			var oldList = this._mouseOverTarget||[];
+			var oldTarget = oldList[oldList.length-1];
+			var list = this._mouseOverTarget = [];
 
-		// generate ancestor list and check for cursor:
-		t = target;
-		while (t) {
-			list.unshift(t);
-			if (!cursor) { cursor = t.cursor; }
-			t = t.parent;
-		}
-		this.canvas.style.cursor = cursor;
-		if (!owner && eventTarget) { eventTarget.canvas.style.cursor = cursor; }
+			// generate ancestor list and check for cursor:
+			// Note: Internet Explorer won't update null or undefined cursor properties
+			t = target;
+			while (t) {
+				list.unshift(t);
+				if (!cursor && t.cursor) { cursor = t.cursor; }
+				t = t.parent;
+			}
+			this.canvas.style.cursor = cursor;
+			if (!owner && eventTarget) { eventTarget.canvas.style.cursor = cursor; }
 
-		// find common ancestor:
-		for (i=0,l=list.length; i<l; i++) {
-			if (list[i] != oldList[i]) { break; }
-			common = i;
-		}
+			// find common ancestor:
+			for (i=0,l=list.length; i<l; i++) {
+				if (list[i] != oldList[i]) { break; }
+				common = i;
+			}
 
-		if (oldTarget != target) {
-			this._dispatchMouseEvent(oldTarget, "mouseout", true, -1, o, e, target);
-		}
+			if (oldTarget != target) {
+				this._dispatchMouseEvent(oldTarget, "mouseout", true, -1, o, e, target);
+			}
 
-		for (i=oldList.length-1; i>common; i--) {
-			this._dispatchMouseEvent(oldList[i], "rollout", false, -1, o, e, target);
-		}
+			for (i=oldList.length-1; i>common; i--) {
+				this._dispatchMouseEvent(oldList[i], "rollout", false, -1, o, e, target);
+			}
 
-		for (i=list.length-1; i>common; i--) {
-			this._dispatchMouseEvent(list[i], "rollover", false, -1, o, e, oldTarget);
-		}
+			for (i=list.length-1; i>common; i--) {
+				this._dispatchMouseEvent(list[i], "rollover", false, -1, o, e, oldTarget);
+			}
 
-		if (oldTarget != target) {
-			this._dispatchMouseEvent(target, "mouseover", true, -1, o, e, oldTarget);
+			if (oldTarget != target) {
+				this._dispatchMouseEvent(target, "mouseover", true, -1, o, e, oldTarget);
+			}
 		}
 
 		nextStage&&nextStage._testMouseOver(clear, owner || target && this, eventTarget || isEventTarget && this);
@@ -8667,31 +9042,44 @@ createjs.deprecate = function(fallbackMethod, name) {
 // StageGL.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 /*
  * README IF EDITING:
- * Terminology for developers:
  *
+ * - Terminology for developers:
  * Vertex: a point that help defines a shape, 3 per triangle. Usually has an x,y,z but can have more/less info.
  * Vertex Property: a piece of information attached to the vertex like a vector3 containing x,y,z
  * Index/Indices: used in groups of 3 to define a triangle, points to vertices by their index in an array (some render
  * 		modes do not use these)
  * Card: a group of 2 triangles used to display a rectangular image
- * U/V: common names for the [0-1] texture co-ordinates on an image
- * Batch: a single call to the renderer, best done as little as possible so multiple cards are put into a single batch
- * Buffer: WebGL array data
+ * UV: common names for the [0-1] texture co-ordinates on an image
+ * Batch: a single call to the renderer, best done as little as possible. Multiple cards are batched for this reason
  * Program/Shader: For every vertex we run the Vertex shader. The results are used per pixel by the Fragment shader. When
- * 		combined and paired these are a shader "program"
- * Texture: WebGL representation of image data and associated extra information
- * Slot: A space on the GPU into which textures can be loaded for use in a batch, using "ActiveTexture" switches texture slot.
+ * 		combined and paired these are a "shader program"
+ * Texture: WebGL representation of image data and associated extra information, separate from a DOM Image
+ * Slot: A space on the GPU into which textures can be loaded for use in a batch, i.e. using "ActiveTexture" switches texture slot.
+ * Render___: actual WebGL draw call
+ * Buffer: WebGL array data
+ * Cover: A card that covers the entire viewport
+ * Dst: The existing drawing surface in the shader
+ * Src: The new data being provided in the shader
+ *
+ * - Notes:
+ * WebGL treats 0,0 as the bottom left, as such there's a lot of co-ordinate space flipping to make regular canvas
+ * 		numbers make sense to users and WebGL simultaneously. This extends to textures stored in memory too. If writing
+ * 		code that deals with x/y, be aware your y may be flipped.
+ * Older versions had distinct internal paths for filters and regular draws, these have been merged.
+ * Draws are slowly assembled out of found content. Overflowing things like shaders, object/texture count will cause
+ * 		an early draw before continuing. Lookout for the things that force a draw. Marked with <------------------------
  */
 
 (function () {
-	"use strict";
 
 	/**
-	 * A StageGL instance is the root level {{#crossLink "Container"}}{{/crossLink}} for an WebGL-optimized display list,
-	 * which is used in place of the usual {{#crossLink "Stage"}}{{/crossLink}}. This class should behave identically to
-	 * a {{#crossLink "Stage"}}{{/crossLink}} except for WebGL-specific functionality.
+	 * A StageGL instance is the root level {{#crossLink "Container"}}{{/crossLink}} for a WebGL-optimized display list,
+	 * which can be used in place of the usual {{#crossLink "Stage"}}{{/crossLink}}. This class should behave identically
+	 * to a {{#crossLink "Stage"}}{{/crossLink}} except for WebGL-specific functionality.
 	 *
 	 * Each time the {{#crossLink "Stage/tick"}}{{/crossLink}} method is called, the display list is rendered to the
 	 * target &lt;canvas/&gt; instance, ignoring non-WebGL-compatible display objects. On devices and browsers that don't
@@ -8712,6 +9100,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * resize your canvas after making a StageGL instance, this will properly size the WebGL context stored in memory.
 	 * - Best performance in demanding scenarios will come from manual management of texture memory, but it is handled
 	 * automatically by default. See {{#crossLink "StageGL/releaseTexture"}}{{/crossLink}} for details.
+	 * - Disable `directDraw` to get access to cacheless filters and composite oeprations!
 	 *
 	 * <h4>Example</h4>
 	 * This example creates a StageGL instance, adds a child to it, then uses the EaselJS {{#crossLink "Ticker"}}{{/crossLink}}
@@ -8729,41 +9118,45 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *          stage.update();
 	 *      }
 	 *
-	 * <h4>Notes</h4>
-	 * - StageGL is not currently included in the minified version of EaselJS.
-	 * - {{#crossLink "SpriteContainer"}}{{/crossLink}} (the previous approach to WebGL with EaselJS) has been deprecated.
-	 * - Earlier versions of WebGL support in EaselJS (SpriteStage and SpriteContainer) had hard limitations on images
-	 * 	per container, which have been solved.
-	 *
 	 * @class StageGL
 	 * @extends Stage
 	 * @constructor
 	 * @param {HTMLCanvasElement | String | Object} canvas A canvas object that StageGL will render to, or the string id
-	 *  of a canvas object in the current DOM.
+	 * of a canvas object in the current DOM.
 	 * @param {Object} options All the option parameters in a reference object, some are not supported by some browsers.
 	 * @param {Boolean} [options.preserveBuffer=false] If `true`, the canvas is NOT auto-cleared by WebGL (the spec
-	 *  discourages setting this to `true`). This is useful if you want persistent draw effects.
+	 * discourages setting this to `true`). This is useful if you want persistent draw effects and has also fixed device
+	 * specific bugs due to mis-timed clear commands.
 	 * @param {Boolean} [options.antialias=false] Specifies whether or not the browser's WebGL implementation should try
-	 *  to perform anti-aliasing. This will also enable linear pixel sampling on power-of-two textures (smoother images).
+	 * to perform anti-aliasing. This will also enable linear pixel sampling on power-of-two textures (smoother images).
 	 * @param {Boolean} [options.transparent=false] If `true`, the canvas is transparent. This is <strong>very</strong>
 	 * expensive, and should be used with caution.
-	 * @param {Boolean} [options.premultiply=false] Alters color handling. If `true`, this assumes the shader must
-	 * account for pre-multiplied alpha. This can help avoid visual halo effects with some assets, but may also cause
-	 * problems with other assets.
-	 * @param {Integer} [options.autoPurge=1200] How often the system should automatically dump unused textures with
-	 * `purgeTextures(autoPurge)` every `autoPurge/2` draws. See {{#crossLink "StageGL/purgeTextures"}}{{/crossLink}} for more
-	 * information.
+	 * @param {Boolean} [options.directDraw=true] If `true`, this will bypass intermediary render-textures when possible
+	 * resulting in reduced memory and increased performance, this disables some features. Cache-less filters and some
+	 * {{#crossLink "DisplayObject/compositeOperation:property"}}{{/crossLink}} values rely on this being false.
+	 * @param (Boolean} [options.premultiply] @deprecated Upgraded colour & transparency handling have fixed the issue
+	 * this flag was trying to solve rendering it unnecessary.
+	 * @param {int} [options.autoPurge=1200] How often the system should automatically dump unused textures. Calls
+	 * `purgeTextures(autoPurge)` every `autoPurge/2` draws. See {{#crossLink "StageGL/purgeTextures"}}{{/crossLink}}
+	 * for more information on texture purging.
+	 * @param {String|int} [options.clearColor=undefined] Automatically calls {{#crossLink "StageGL/setClearColor"}}{{/crossLink}}
+	 * after init is complete, can be overridden and changed manually later.
+	 * @param {String|int} [options.batchSize=DEFAULT_MAX_BATCH_SIZE] The size of the buffer used to retain a batch.
+	 * Making it smaller reduces GPU load, but making it too small adds extra GPU calls. Figure out your maximum batch
+	 * count and set it to a small buffer above that per-project. Check src/utils/WebGLInspector to track.
 	 */
 	function StageGL(canvas, options) {
 		this.Stage_constructor(canvas);
 
+		var transparent, antialias, preserveBuffer, autoPurge, directDraw, batchSize;
 		if (options !== undefined) {
 			if (typeof options !== "object"){ throw("Invalid options object"); }
-			var premultiply = options.premultiply;
-			var transparent = options.transparent;
-			var antialias = options.antialias;
-			var preserveBuffer = options.preserveBuffer;
-			var autoPurge = options.autoPurge;
+			transparent = options.transparent;
+			antialias = options.antialias;
+			preserveBuffer = options.preserveBuffer;
+			autoPurge = options.autoPurge;
+			directDraw = options.directDraw;
+			batchSize = options.batchSize;
 		}
 
 // public properties:
@@ -8775,6 +9168,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default false
 		 */
 		this.vocalDebug = false;
+
+		/**
+		 * Specifies whether this instance is slaved to a {{#crossLink "BitmapCache"}}{{/crossLink}} or draws independantly.
+		 * Necessary to control texture outputs and behaviours when caching. StageGL cache outputs will only render
+		 * properly for the StageGL that made them. See the {{#crossLink "cache"}}{{/crossLink}} function documentation
+		 * for more information. Enabled by default when BitmapCache's `useGL` is true.
+		 * NOTE: This property is mainly for internal use, though it may be useful for advanced uses.
+		 * @property isCacheControlled
+		 * @type {Boolean}
+		 * @default false
+		 */
+		this.isCacheControlled = false;
 
 // private properties:
 		/**
@@ -8807,23 +9212,23 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._transparent = transparent||false;
 
 		/**
-		 * Specifies whether or not StageGL is handling colours as premultiplied alpha.
-		 * @property _premultiply
+		 * Internal value of {{#crossLink "StageGL/autoPurge"}}{{/crossLink}}
+		 * @property _autoPurge
+		 * @protected
+		 * @type {int}
+		 * @default null
+		 */
+		this._autoPurge = undefined;
+		this.autoPurge = autoPurge;	//getter/setter handles setting the real value and validating and documentation
+
+		/**
+		 * See directDraw
+		 * @property _directDraw
 		 * @protected
 		 * @type {Boolean}
 		 * @default false
 		 */
-		this._premultiply = premultiply||false;
-
-		/**
-		 * Internal value of {{#crossLink "StageGL/autoPurge"}}{{/crossLink}}
-		 * @property _autoPurge
-		 * @protected
-		 * @type {Integer}
-		 * @default null
-		 */
-		this._autoPurge = undefined;
-		this.autoPurge = autoPurge;	//getter/setter handles setting the real value and validating
+		this._directDraw = directDraw === undefined ? true : (!!directDraw);
 
 		/**
 		 * The width in px of the drawing surface saved in memory.
@@ -8863,6 +9268,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._webGLContext = null;
 
 		/**
+		 * Reduce API logic by allowing stage to behave as a renderTexture target, should always be null as null is canvas.
+		 * @type {null}
+		 * @protected
+		 */
+		this._frameBuffer = null;
+
+		/**
 		 * The color to use when the WebGL canvas has been cleared. May appear as a background color. Defaults to grey.
 		 * @property _clearColor
 		 * @protected
@@ -8872,14 +9284,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._clearColor = {r: 0.50, g: 0.50, b: 0.50, a: 0.00};
 
 		/**
-		 * The maximum number of cards (aka a single sprite) that can be drawn in one draw call. Use getter/setters to
-		 * modify otherwise internal buffers may be incorrect sizes.
-		 * @property _maxCardsPerBatch
+		 * The maximum number of verticies (6 make a single sprite) that can be drawn in one draw call. Use constructor props
+		 * to modify otherwise internal buffers may be invalid sizes.
+		 * @property _maxBatchVertexCount
 		 * @protected
 		 * @type {Number}
-		 * @default StageGL.DEFAULT_MAX_BATCH_SIZE (10000)
+		 * @default StageGL.DEFAULT_MAX_BATCH_SIZE * StageGL.INDICIES_PER_CARD
 		 */
-		this._maxCardsPerBatch = StageGL.DEFAULT_MAX_BATCH_SIZE;														//TODO: write getter/setters for this
+		this._maxBatchVertexCount = Math.max(
+			Math.min(
+				Number(batchSize) || StageGL.DEFAULT_MAX_BATCH_SIZE,
+				StageGL.DEFAULT_MAX_BATCH_SIZE)
+			, StageGL.DEFAULT_MIN_BATCH_SIZE) * StageGL.INDICIES_PER_CARD;
 
 		/**
 		 * The shader program used to draw the current batch.
@@ -8891,76 +9307,89 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._activeShader = null;
 
 		/**
-		 * The vertex position data for the current draw call.
-		 * @property _vertices
+		 * The non cover, per object shader used for most rendering actions.
+		 * @type {WebGLProgram}
 		 * @protected
-		 * @type {Float32Array}
-		 * @default null
 		 */
-		this._vertices = null;
+		this._mainShader = null;
 
 		/**
-		 * The WebGL buffer attached to {{#crossLink "StageGL/_vertices:property"}}{{/crossLink}}.
-		 * @property _vertexPositionBuffer
+		 * All the different vertex attribute sets that can be used with the render buffer. Currently only internal,
+		 * if/when alternate main shaders are possible, they'll register themselves here.
+		 * @property _attributeConfig
 		 * @protected
-		 * @type {WebGLBuffer}
-		 * @default null
+		 * @type {Object}
 		 */
-		this._vertexPositionBuffer = null;
+		this._attributeConfig = {};
 
 		/**
-		 * The vertex U/V data for the current draw call.
-		 * @property _uvs
+		 * Which of the configs in {{#crossLink "StageGL/_attributeConfig:property"}}{{/crossLink}} is currently active.
+		 * @property _activeConfig
 		 * @protected
-		 * @type {Float32Array}
-		 * @default null
+		 * @type {Object}
 		 */
-		this._uvs = null;
+		this._activeConfig = null;
 
 		/**
-		 * The WebGL buffer attached to {{#crossLink "StageGL/_uvs:property"}}{{/crossLink}}.
-		 * @property _uvPositionBuffer
+		 * One of the major render buffers used in composite blending drawing. Do not expect this to always be the same object.
+		 * "What you're drawing to", object occasionally swaps with concat.
+		 * @property _bufferTextureOutput
 		 * @protected
-		 * @type {WebGLBuffer}
-		 * @default null
+		 * @type {WebGLTexture}
 		 */
-		this._uvPositionBuffer = null;
+		this._bufferTextureOutput = null;
 
 		/**
-		 * The vertex indices data for the current draw call.
-		 * @property _indices
+		 * One of the major render buffers used in composite blending drawing. Do not expect this to always be the same object.
+		 * "What you've draw before now", object occasionally swaps with output.
+		 * @property _bufferTextureConcat
 		 * @protected
-		 * @type {Float32Array}
-		 * @default null
+		 * @type {WebGLTexture}
 		 */
-		this._indices = null;
+		this._bufferTextureConcat = null;
 
 		/**
-		 * The WebGL buffer attached to {{#crossLink "StageGL/_indices:property"}}{{/crossLink}}.
-		 * @property _textureIndexBuffer
+		 * One of the major render buffers used in composite blending drawing.
+		 * "Temporary mixing surface"
+		 * @property _bufferTextureTemp
 		 * @protected
-		 * @type {WebGLBuffer}
-		 * @default null
+		 * @type {WebGLTexture}
 		 */
-		this._textureIndexBuffer = null;
+		this._bufferTextureTemp = null;
 
 		/**
-		 * The vertices data for the current draw call.
-		 * @property _alphas
+		 * The current render buffer being targeted, usually targets internal buffers, but may be set to cache's buffer during a cache render.
+		 * @property _batchTextureOutput
 		 * @protected
-		 * @type {Float32Array}
-		 * @default null
+		 * @type {WebGLTexture | StageGL}
 		 */
-		this._alphas = null;
+		this._batchTextureOutput = this;
 
 		/**
-		 * The WebGL buffer attached to {{#crossLink "StageGL/_alphas:property"}}{{/crossLink}}.
-		 * @property _alphaBuffer
+		 * The current render buffer being targeted, usually targets internal buffers, but may be set to cache's buffer during a cache render.
+		 * @property _batchTextureConcat
 		 * @protected
-		 * @type {WebGLBuffer}
-		 * @default null
+		 * @type {WebGLTexture}
 		 */
-		this._alphaBuffer = null;
+		this._batchTextureConcat = null;
+
+		/**
+		 * The current render buffer being targeted, usually targets internal buffers, but may be set to cache's buffer during a cache render.
+		 * @property _batchTextureTemp
+		 * @protected
+		 * @type {WebGLTexture}
+		 */
+		this._batchTextureTemp = null;
+
+		/**
+		 * Internal library of the shaders that have been compiled and created along with their parameters. Should contain
+		 * compiled `gl.ShaderProgram` and settings for `gl.blendFunc` and `gl.blendEquation`. Populated as requested.
+		 *
+		 * See {{#crossLink "StageGL/_updateRenderMode:method"}}{{/crossLink}} for exact details.
+		 * @type {Object}
+		 * @private
+		 */
+		this._builtShaders = {};
 
 		/**
 		 * An index based lookup of every WebGL Texture currently in use.
@@ -8996,29 +9425,58 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._baseTextures = [];
 
 		/**
-		 * The number of concurrent textures the GPU can handle. This value is dynamically set from WebGL during initialization
-		 * via `gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)`. The WebGL spec states that the lowest guaranteed value is 8,
-		 * but it could be higher. Do not set this value higher than the value returned by the GPU. Setting it lower will
-		 * probably reduce performance, but may be advisable to reserve slots for custom filter work.
-		 * NOTE: Can also act as a length for {{#crossLink "StageGL/_batchTextures:property"}}.
-		 * @property _batchTextureCount
+		 * Texture slots for a draw
+		 * @property _gpuTextureCount
 		 * @protected
-		 * @type {Number}
-		 * @default 8
+		 * @type {uint}
 		 */
-		this._batchTextureCount = 8;
+		this._gpuTextureCount = 8;
 
 		/**
-		 * The location at which the last texture was inserted into a GPU slot in {{#crossLink "StageGL/_batchTextures:property"}}{{/crossLink}}.
-		 * Manual control of this variable can yield improvements in performance by intelligently replacing textures
-		 * inside a batch to reduce texture re-load. It is impossible to write automated general use code, as it requires
-		 * display list look ahead inspection and/or render foreknowledge.
-		 * @property _lastTextureInsert
+		 * Texture slots on the hardware
+		 * @property _gpuTextureMax
 		 * @protected
-		 * @type {Number}
-		 * @default -1
+		 * @type {uint}
+		 */
+		this._gpuTextureMax = 8;
+
+		/**
+		 * Texture slots in a batch for User textures
+		 * @property _batchTextureCount
+		 * @protected
+		 * @type {uint}
+		 */
+		this._batchTextureCount = 0;
+
+		/**
+		 * The location at which the last texture was inserted into a GPU slot
 		 */
 		this._lastTextureInsert = -1;
+
+		/**
+		 * The current string name of the render mode being employed per Context2D spec.
+		 * Must start invalid to trigger default shader into being built during init.
+		 * https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation
+		 * @type {string}
+		 * @private
+		 */
+		this._renderMode = "";
+
+		/**
+		 * Flag indicating that the content being batched in `appendToBatch` must be drawn now and not follow batch logic.
+		 * Used for effects that are compounding in nature and cannot be applied in a single pass.
+		 * Should be enabled with extreme care due to massive performance implications.
+		 * @type {boolean}
+		 * @private
+		 */
+		this._immediateRender = false;
+
+		/**
+		 * Vertices drawn into the batch so far.
+		 * @type {number}
+		 * @private
+		 */
+		this._batchVertexCount = 0;
 
 		/**
 		 * The current batch being drawn, A batch consists of a call to `drawElements` on the GPU. Many of these calls
@@ -9041,6 +9499,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._drawID = 0;
 
 		/**
+		 * Tracks how many renders have occurred this draw, used for performance monitoring and empty draw avoidance.
+		 * @property _renderPerDraw
+		 * @protected
+		 * @type {Number}
+		 * @default 0
+		 */
+		this._renderPerDraw = 0;
+
+		/**
 		 * Used to prevent textures in certain GPU slots from being replaced by an insert.
 		 * @property _slotBlackList
 		 * @protected
@@ -9049,33 +9516,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._slotBlacklist = [];
 
 		/**
-		 * Used to prevent nested draw calls from accidentally overwriting drawing information by tracking depth.
-		 * @property _isDrawing
-		 * @protected
-		 * @type {Number}
-		 * @default 0
-		 */
-		this._isDrawing = 0;
-
-		/**
 		 * Used to ensure every canvas used as a texture source has a unique ID.
 		 * @property _lastTrackedCanvas
 		 * @protected
 		 * @type {Number}
 		 * @default 0
 		 */
-		this._lastTrackedCanvas = 0;
-
-		/**
-		 * Controls whether final rendering output of a {{#crossLink "cacheDraw"}}{{/crossLink}} is the canvas or a render
-		 * texture. See the {{#crossLink "cache"}}{{/crossLink}} function modifications for full implications and discussion.
-		 * @property isCacheControlled
-		 * @protected
-		 * @type {Boolean}
-		 * @default false
-		 * @todo LM: is this supposed to be _isCacheControlled since its private?
-		 */
-		this.isCacheControlled = false;
+		this._lastTrackedCanvas = -1;
 
 		/**
 		 * Used to counter-position the object being cached so it aligns with the cache surface. Additionally ensures
@@ -9089,12 +9536,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// and begin
 		this._initializeWebGL();
+
+		// these settings require everything to be ready
+		if (options !== undefined) {
+			options.clearColor !== undefined && this.setClearColor(options.clearColor);
+			options.premultiply !== undefined && (createjs.deprecate(null, "options.premultiply")());
+		}
 	}
 	var p = createjs.extend(StageGL, createjs.Stage);
 
 // static methods:
 	/**
-	 * Calculate the U/V co-ordinate based info for sprite frames. Instead of pixel count it uses a 0-1 space. Also includes
+	 * Calculate the UV co-ordinate based info for sprite frames. Instead of pixel count it uses a 0-1 space. Also includes
 	 * the ability to get info back for a specific frame, or only calculate that one frame.
 	 *
 	 *     //generate UV rects for all entries
@@ -9117,28 +9570,28 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (target === undefined) { target = -1; }
 		if (onlyTarget === undefined) { onlyTarget = false; }
 
-		var start = (target != -1 && onlyTarget)?(target):(0);
-		var end = (target != -1 && onlyTarget)?(target+1):(spritesheet._frames.length);
+		var start = (target !== -1 && onlyTarget)?(target):(0);
+		var end = (target !== -1 && onlyTarget)?(target+1):(spritesheet._frames.length);
 		for (var i=start; i<end; i++) {
 			var f = spritesheet._frames[i];
 			if (f.uvRect || f.image.width <= 0 || f.image.height <= 0) { continue; }
 
 			var r = f.rect;
 			f.uvRect = {
-				t: r.y / f.image.height,
+				t: 1 - (r.y / f.image.height),
 				l: r.x / f.image.width,
-				b: (r.y + r.height) / f.image.height,
+				b: 1 - ((r.y + r.height) / f.image.height),
 				r: (r.x + r.width) / f.image.width
 			};
 		}
 
-		return spritesheet._frames[(target != -1) ? target : 0].uvRect || {t:0, l:0, b:1, r:1};
+		return spritesheet._frames[(target !== -1) ? target : 0].uvRect || {t:0, l:0, b:1, r:1};
 	};
 
 	/**
 	 * Test a context to see if it has WebGL enabled on it.
 	 * @method isWebGLActive
-	 * @param {CanvasContext} ctx The context to test
+	 * @param {CanvasRenderingContext2D | WebGLRenderingContext} ctx The context to test
 	 * @static
 	 * @return {Boolean} Whether WebGL is enabled
 	 */
@@ -9148,10 +9601,51 @@ createjs.deprecate = function(fallbackMethod, name) {
 			typeof WebGLRenderingContext !== 'undefined';
 	};
 
+	/**
+	 * Utility used to convert the colour values the Context2D API accepts into WebGL color values.
+	 * @param {String | Number} color
+	 * @static
+	 * @return {Object} Object with r, g, b, a in 0-1 values of the color.
+	 */
+	StageGL.colorToObj = function (color) {
+		var r, g, b, a;
+
+		if (typeof color === "string") {
+			if (color.indexOf("#") === 0) {
+				if (color.length === 4) {
+					color = "#" + color.charAt(1)+color.charAt(1) + color.charAt(2)+color.charAt(2) + color.charAt(3)+color.charAt(3);
+				}
+				r = Number("0x"+color.slice(1, 3))/255;
+				g = Number("0x"+color.slice(3, 5))/255;
+				b = Number("0x"+color.slice(5, 7))/255;
+				a = color.length > 7 ? Number("0x"+color.slice(7, 9))/255 : 1;
+			} else if (color.indexOf("rgba(") === 0) {
+				var output = color.slice(5, -1).split(",");
+				r = Number(output[0])/255;
+				g = Number(output[1])/255;
+				b = Number(output[2])/255;
+				a = Number(output[3]);
+			}
+		} else {	// >>> is an unsigned shift which is what we want as 0x80000000 and up are negative values
+			r = ((color & 0xFF000000) >>> 24)/255;
+			g = ((color & 0x00FF0000) >>> 16)/255;
+			b = ((color & 0x0000FF00) >>> 8)/255;
+			a = (color & 0x000000FF)/255;
+		}
+
+		return {
+			r: Math.min(Math.max(0, r), 1),
+			g: Math.min(Math.max(0, g), 1),
+			b: Math.min(Math.max(0, b), 1),
+			a: Math.min(Math.max(0, a), 1)
+		}
+	};
+
 // static properties:
 	/**
 	 * The number of properties defined per vertex (x, y, textureU, textureV, textureIndex, alpha)
 	 * @property VERTEX_PROPERTY_COUNT
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {Number}
@@ -9163,6 +9657,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * The number of triangle indices it takes to form a Card. 3 per triangle, 2 triangles.
 	 * @property INDICIES_PER_CARD
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {Number}
@@ -9174,14 +9669,27 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * The default value for the maximum number of cards we want to process in a batch. See
 	 * {{#crossLink "StageGL/WEBGL_MAX_INDEX_NUM:property"}}{{/crossLink}} for a hard limit.
+	 * this value comes is designed to sneak under that limit.
 	 * @property DEFAULT_MAX_BATCH_SIZE
 	 * @static
 	 * @final
 	 * @type {Number}
-	 * @default 10000
+	 * @default 10920
 	 * @readonly
 	 */
-	StageGL.DEFAULT_MAX_BATCH_SIZE = 10000;
+	StageGL.DEFAULT_MAX_BATCH_SIZE = 10920;
+
+	/**
+	 * The default value for the minimum number of cards we want to process in a batch. Less
+	 * max cards can mean better performance, but anything below this is probably not worth it.
+	 * @property DEFAULT_MIN_BATCH_SIZE
+	 * @static
+	 * @final
+	 * @type {Number}
+	 * @default 170
+	 * @readonly
+	 */
+	StageGL.DEFAULT_MIN_BATCH_SIZE = 170;
 
 	/**
 	 * The maximum size WebGL allows for element index numbers. Uses a 16 bit unsigned integer. It takes 6 indices to
@@ -9196,15 +9704,16 @@ createjs.deprecate = function(fallbackMethod, name) {
 	StageGL.WEBGL_MAX_INDEX_NUM = Math.pow(2, 16);
 
 	/**
-	 * Default U/V rect for dealing with full coverage from an image source.
+	 * Default UV rect for dealing with full coverage from an image source.
 	 * @property UV_RECT
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {Object}
 	 * @default {t:0, l:0, b:1, r:1}
 	 * @readonly
 	 */
-	StageGL.UV_RECT = {t:0, l:0, b:1, r:1};
+	StageGL.UV_RECT = {t:1, l:0, b:0, r:1};
 
 	try {
 		/**
@@ -9217,15 +9726,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 */
 		StageGL.COVER_VERT = new Float32Array([
 			-1,		 1,		//TL
-			1,		 1,		//TR
+			 1,		 1,		//TR
 			-1,		-1,		//BL
-			1,		 1,		//TR
-			1,		-1,		//BR
+			 1,		 1,		//TR
+			 1,		-1,		//BR
 			-1,		-1		//BL
 		]);
 
 		/**
-		 * U/V for {{#crossLink "StageGL/COVER_VERT:property"}}{{/crossLink}}.
+		 * UV for {{#crossLink "StageGL/COVER_VERT:property"}}{{/crossLink}}.
 		 * @property COVER_UV
 		 * @static
 		 * @final
@@ -9233,23 +9742,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 */
 		StageGL.COVER_UV = new Float32Array([
-			 0,		 0,		//TL
-			 1,		 0,		//TR
-			 0,		 1,		//BL
-			 1,		 0,		//TR
-			 1,		 1,		//BR
-			 0,		 1		//BL
-		]);
-
-		/**
-		 * Flipped U/V for {{#crossLink "StageGL:COVER_VERT:property"}}{{/crossLink}}.
-		 * @property COVER_UV_FLIP
-		 * @static
-		 * @final
-		 * @type {Float32Array}
-		 * @readonly
-		 */
-		StageGL.COVER_UV_FLIP = new Float32Array([
 			 0,		 1,		//TL
 			 1,		 1,		//TR
 			 0,		 0,		//BL
@@ -9264,13 +9756,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * regular shader is designed to render all expected objects. Shader code may contain templates that are replaced
 	 * pre-compile.
 	 * @property REGULAR_VARYING_HEADER
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
 	 * @readonly
 	 */
 	StageGL.REGULAR_VARYING_HEADER = (
-		"precision mediump float;" +
+		"#ifdef GL_FRAGMENT_PRECISION_HIGH \n"+
+		"precision highp float; \n"+
+		"#else \n"+
+		"precision mediump float; \n"+
+		"#endif \n"+
+
 		"varying vec2 vTextureCoord;" +
 		"varying lowp float indexPicker;" +
 		"varying lowp float alphaValue;"
@@ -9280,6 +9778,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Actual full header for the vertex shader. Includes the varying header. The regular shader is designed to render
 	 * all expected objects. Shader code may contain templates that are replaced pre-compile.
 	 * @property REGULAR_VERTEX_HEADER
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9298,6 +9797,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Actual full header for the fragment shader. Includes the varying header. The regular shader is designed to render
 	 * all expected objects. Shader code may contain templates that are replaced pre-compile.
 	 * @property REGULAR_FRAGMENT_HEADER
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9312,6 +9812,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Body of the vertex shader. The regular shader is designed to render all expected objects. Shader code may contain
 	 * templates that are replaced pre-compile.
 	 * @property REGULAR_VERTEX_BODY
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9319,15 +9820,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	StageGL.REGULAR_VERTEX_BODY  = (
 		"void main(void) {" +
-			//DHG TODO: This doesn't work. Must be something wrong with the hand built matrix see js... bypass for now
-			//vertexPosition, round if flag
-			//"gl_Position = pMatrix * vec4(vertexPosition.x, vertexPosition.y, 0.0, 1.0);" +
-			"gl_Position = vec4("+
-				"(vertexPosition.x * pMatrix[0][0]) + pMatrix[3][0]," +
-				"(vertexPosition.y * pMatrix[1][1]) + pMatrix[3][1]," +
-				"pMatrix[3][2]," +
-				"1.0" +
-			");" +
+			"gl_Position = pMatrix * vec4(vertexPosition.x, vertexPosition.y, 0.0, 1.0);" +
 			"alphaValue = objectAlpha;" +
 			"indexPicker = textureIndex;" +
 			"vTextureCoord = uvPosition;" +
@@ -9338,6 +9831,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Body of the fragment shader. The regular shader is designed to render all expected objects. Shader code may
 	 * contain templates that are replaced pre-compile.
 	 * @property REGULAR_FRAGMENT_BODY
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9352,42 +9846,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 				"{{alternates}}" +
 			"}" +
 
-			"{{fragColor}}" +
+			"gl_FragColor = vec4(color.rgb * alphaValue, color.a * alphaValue);" +
 		"}"
-	);
-	StageGL.REGULAR_FRAG_COLOR_NORMAL = (
-		"gl_FragColor = vec4(color.rgb, color.a * alphaValue);"
-	);
-	StageGL.REGULAR_FRAG_COLOR_PREMULTIPLY = (
-		"if(color.a > 0.0035) {" +		// 1/255 = 0.0039, so ignore any value below 1 because it's probably noise
-			"gl_FragColor = vec4(color.rgb/color.a, color.a * alphaValue);" +
-		"} else {" +
-			"gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);" +
-		"}"
-	);
-
-	//TODO: DHG: a real particle shader
-	/**
-	 * @property PARTICLE_VERTEX_BODY
-	 * @todo
-	 * @final
-	 * @static
-	 * @type {String}
-	 * @readonly
-	 */
-	StageGL.PARTICLE_VERTEX_BODY = (
-		StageGL.REGULAR_VERTEX_BODY
-	);
-	/**
-	 * @property PARTICLE_FRAGMENT_BODY
-	 * @todo
-	 * @final
-	 * @static
-	 * @type {String}
-	 * @readonly
-	 */
-	StageGL.PARTICLE_FRAGMENT_BODY = (
-		StageGL.REGULAR_FRAGMENT_BODY
 	);
 
 	/**
@@ -9395,16 +9855,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * cover shader is designed to be a simple vertex/uv only texture render that covers the render surface. Shader
 	 * code may contain templates that are replaced pre-compile.
 	 * @property COVER_VARYING_HEADER
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
 	 * @readonly
 	 */
 	StageGL.COVER_VARYING_HEADER = (
-		"precision mediump float;" +
+		"#ifdef GL_FRAGMENT_PRECISION_HIGH \n"+
+		"precision highp float; \n"+
+		"#else \n"+
+		"precision mediump float; \n"+
+		"#endif \n"+
 
-		"varying highp vec2 vRenderCoord;" +
-		"varying highp vec2 vTextureCoord;"
+		"varying vec2 vTextureCoord;"
 	);
 
 	/**
@@ -9412,6 +9876,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * simple vertex/uv only texture render that covers the render surface. Shader code may contain templates that are
 	 * replaced pre-compile.
 	 * @property COVER_VERTEX_HEADER
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9420,8 +9885,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	StageGL.COVER_VERTEX_HEADER = (
 		StageGL.COVER_VARYING_HEADER +
 		"attribute vec2 vertexPosition;" +
-		"attribute vec2 uvPosition;" +
-		"uniform float uUpright;"
+		"attribute vec2 uvPosition;"
 	);
 
 	/**
@@ -9429,6 +9893,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * simple vertex/uv only texture render that covers the render surface. Shader code may contain templates that are
 	 * replaced pre-compile.
 	 * @property COVER_FRAGMENT_HEADER
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9443,6 +9908,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Body of the vertex shader. The cover shader is designed to be a simple vertex/uv only texture render that covers
 	 * the render surface. Shader code may contain templates that are replaced pre-compile.
 	 * @property COVER_VERTEX_BODY
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9451,8 +9917,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	StageGL.COVER_VERTEX_BODY  = (
 		"void main(void) {" +
 			"gl_Position = vec4(vertexPosition.x, vertexPosition.y, 0.0, 1.0);" +
-			"vRenderCoord = uvPosition;" +
-			"vTextureCoord = vec2(uvPosition.x, abs(uUpright - uvPosition.y));" +
+			"vTextureCoord = uvPosition;" +
 		"}"
 	);
 
@@ -9460,6 +9925,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Body of the fragment shader. The cover shader is designed to be a simple vertex/uv only texture render that
 	 * covers the render surface. Shader code may contain templates that are replaced pre-compile.
 	 * @property COVER_FRAGMENT_BODY
+	 * @protected
 	 * @static
 	 * @final
 	 * @type {String}
@@ -9467,10 +9933,298 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	StageGL.COVER_FRAGMENT_BODY = (
 		"void main(void) {" +
-			"vec4 color = texture2D(uSampler, vRenderCoord);" +
-			"gl_FragColor = color;" +
+			"gl_FragColor = texture2D(uSampler, vTextureCoord);" +
 		"}"
 	);
+
+	/**
+	 * The starting template of a cover fragment shader with simple blending equations
+	 * @property BLEND_FRAGMENT_SIMPLE
+	 * @protected
+	 * @static
+	 * @final
+	 * @type {String}
+	 * @readonly
+	 */
+	StageGL.BLEND_FRAGMENT_SIMPLE = (
+		"uniform sampler2D uMixSampler;"+
+		"void main(void) {" +
+			"vec4 src = texture2D(uMixSampler, vTextureCoord);" +
+			"vec4 dst = texture2D(uSampler, vTextureCoord);"
+		// note this is an open bracket on main!
+	);
+
+	/**
+	 * The starting template of a cover fragment shader which has complex blending equations
+	 * @property BLEND_FRAGMENT_COMPLEX
+	 * @protected
+	 * @static
+	 * @final
+	 * @type {String}
+	 * @readonly
+	 */
+	StageGL.BLEND_FRAGMENT_COMPLEX = (
+		StageGL.BLEND_FRAGMENT_SIMPLE +
+			"vec3 srcClr = min(src.rgb/src.a, 1.0);" +
+			"vec3 dstClr = min(dst.rgb/dst.a, 1.0);" +
+
+			"float totalAlpha = min(1.0 - (1.0-dst.a) * (1.0-src.a), 1.0);" +
+			"float srcFactor = min(max(src.a - dst.a, 0.0) / totalAlpha, 1.0);" +
+			"float dstFactor = min(max(dst.a - src.a, 0.0) / totalAlpha, 1.0);" +
+			"float mixFactor = max(max(1.0 - srcFactor, 0.0) - dstFactor, 0.0);" +
+
+			"gl_FragColor = vec4(" +
+				"(" +
+					"srcFactor * srcClr +" +
+					"dstFactor * dstClr +" +
+					"mixFactor * vec3("
+		// this should be closed with the cap!
+	);
+
+	/**
+	 * The closing portion of a template for a cover fragment shader which has complex blending equations
+	 * @property BLEND_FRAGMENT_COMPLEX_CAP
+	 * @protected
+	 * @static
+	 * @final
+	 * @type {String}
+	 * @readonly
+	 */
+	StageGL.BLEND_FRAGMENT_COMPLEX_CAP = (
+					")" +
+				") * totalAlpha, totalAlpha" +
+			");" +
+		"}"
+	);
+
+	/**
+	 * A shader utility function, used to calculate the "overlay" blend of two elements
+	 * @property BLEND_FRAGMENT_OVERLAY_UTIL
+	 * @protected
+	 * @static
+	 * @final
+	 * @type {String}
+	 * @readonly
+	 */
+	StageGL.BLEND_FRAGMENT_OVERLAY_UTIL = (
+		"float overlay(float a, float b) {" +
+			"if(a < 0.5) { return 2.0 * a * b; }" +
+			"return 1.0 - 2.0 * (1.0-a) * (1.0-b);" +
+		"}"
+	);
+
+	/**
+	 * A collection of shader utility functions, used to calculate HSL math. Taken from W3C spec
+	 * https://www.w3.org/TR/compositing-1/#blendingnonseparable
+	 * @property BLEND_FRAGMENT_HSL_UTIL
+	 * @protected
+	 * @static
+	 * @final
+	 * @type {String}
+	 * @readonly
+	 */
+	StageGL.BLEND_FRAGMENT_HSL_UTIL = (
+		"float getLum(vec3 c) { return 0.299*c.r + 0.589*c.g + 0.109*c.b; }" +
+		"float getSat(vec3 c) { return max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b); }" +
+		"vec3 clipHSL(vec3 c) {" +
+			"float lum = getLum(c);" +
+			"float n = min(min(c.r, c.g), c.b);" +
+			"float x = max(max(c.r, c.g), c.b);" +
+			"if(n < 0.0){ c = lum + (((c - lum) * lum) / (lum - n)); }" +
+			"if(x > 1.0){ c = lum + (((c - lum) * (1.0 - lum)) / (x - lum)); }" +
+			"return clamp(c, 0.0, 1.0);" +
+		"}" +
+		"vec3 setLum(vec3 c, float lum) {" +
+			"return clipHSL(c + (lum - getLum(c)));" +
+		"}" +
+		"vec3 setSat(vec3 c, float val) {" +
+			"vec3 result = vec3(0.0);" +
+			"float minVal = min(min(c.r, c.g), c.b);" +
+			"float maxVal = max(max(c.r, c.g), c.b);" +
+			"vec3 minMask = vec3(c.r == minVal, c.g == minVal, c.b == minVal);" +
+			"vec3 maxMask = vec3(c.r == maxVal, c.g == maxVal, c.b == maxVal);" +
+			"vec3 midMask = 1.0 - min(minMask+maxMask, 1.0);" +
+			"float midVal = (c*midMask).r + (c*midMask).g + (c*midMask).b;" +
+			"if(maxVal > minVal) {" +
+				"result = midMask * min( ((midVal - minVal) * val) / (maxVal - minVal), 1.0);" +
+				"result += maxMask * val;" +
+			"}" +
+			"return result;" +
+		"}"
+	);
+
+	/**
+	 * The hash of supported blend modes and their properties
+	 * @property BLEND_SOURCES
+	 * @static
+	 * @final
+	 * @type {Object}
+	 * @readonly
+	 */
+	StageGL.BLEND_SOURCES = {
+		"source-over": { // empty object verifies it as a blend mode, but default values handle actual settings
+			//eqRGB: "FUNC_ADD",						eqA: "FUNC_ADD"
+			//srcRGB: "ONE",							srcA: "ONE"
+			//dstRGB: "ONE_MINUS_SRC_ALPHA",			dstA: "ONE_MINUS_SRC_ALPHA"
+		},
+		"source-in": {
+			shader: (StageGL.BLEND_FRAGMENT_SIMPLE +
+				"gl_FragColor = vec4(src.rgb * dst.a, src.a * dst.a);" +
+			"}")
+		},
+		"source-in_cheap": {
+			srcRGB: "DST_ALPHA",					srcA: "ZERO",
+			dstRGB: "ZERO",							dstA: "SRC_ALPHA"
+		},
+		"source-out": {
+			shader: (StageGL.BLEND_FRAGMENT_SIMPLE +
+				"gl_FragColor = vec4(src.rgb * (1.0 - dst.a), src.a - dst.a);" +
+			"}")
+		},
+		"source-out_cheap": {
+			eqA: "FUNC_SUBTRACT",
+			srcRGB: "ONE_MINUS_DST_ALPHA",			srcA: "ONE",
+			dstRGB: "ZERO",							dstA: "SRC_ALPHA"
+		},
+		"source-atop": {
+			srcRGB: "DST_ALPHA",					srcA: "ZERO",
+			dstRGB: "ONE_MINUS_SRC_ALPHA",			dstA: "ONE"
+		},
+		"destination-over": {
+			srcRGB: "ONE_MINUS_DST_ALPHA",			srcA: "ONE_MINUS_DST_ALPHA",
+			dstRGB: "ONE",							dstA: "ONE"
+		},
+		"destination-in": {
+			shader: (StageGL.BLEND_FRAGMENT_SIMPLE +
+				"gl_FragColor = vec4(dst.rgb * src.a, src.a * dst.a);" +
+			"}")
+		},
+		"destination-in_cheap": {
+			srcRGB: "ZERO",							srcA: "DST_ALPHA",
+			dstRGB: "SRC_ALPHA",					dstA: "ZERO"
+		},
+		"destination-out": {
+			eqA: "FUNC_REVERSE_SUBTRACT",
+			srcRGB: "ZERO",							srcA: "DST_ALPHA",
+			dstRGB: "ONE_MINUS_SRC_ALPHA",			dstA: "ONE"
+		},
+		"destination-atop": {
+			shader: (StageGL.BLEND_FRAGMENT_SIMPLE +
+				"gl_FragColor = vec4(dst.rgb * src.a + src.rgb * (1.0 - dst.a), src.a);" +
+			"}")
+		},
+		"destination-atop_cheap": {
+			srcRGB: "ONE_MINUS_DST_ALPHA",			srcA: "ONE",
+			dstRGB: "SRC_ALPHA",					dstA: "ZERO"
+		},
+		"copy": {
+			shader: (StageGL.BLEND_FRAGMENT_SIMPLE +
+				"gl_FragColor = vec4(src.rgb, src.a);" +
+			"}")
+		},
+		"copy_cheap": {
+			dstRGB: "ZERO",							dstA: "ZERO"
+		},
+		"xor": {
+			shader: (StageGL.BLEND_FRAGMENT_SIMPLE +
+				"float omSRC = (1.0 - src.a);" +
+				"float omDST = (1.0 - dst.a);" +
+				"gl_FragColor = vec4(src.rgb * omDST + dst.rgb * omSRC, src.a * omDST + dst.a * omSRC);"
+			+ "}")
+		},
+
+		"multiply": { // this has to be complex to handle retention of both dst and src in non mixed scenarios
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"srcClr * dstClr"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"multiply_cheap": { // NEW, handles retention of src data incorrectly when no dst data present
+			srcRGB: "ONE_MINUS_DST_ALPHA",			srcA: "ONE",
+			dstRGB: "SRC_COLOR",					dstA: "ONE"
+		},
+		"screen": {
+			srcRGB: "ONE",							srcA: "ONE",
+			dstRGB: "ONE_MINUS_SRC_COLOR",			dstA: "ONE_MINUS_SRC_ALPHA"
+		},
+		"lighter": {
+			dstRGB: "ONE",							dstA:"ONE"
+		},
+		"lighten": { //WebGL 2.0 can optimize this
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"max(srcClr, dstClr)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"darken": { //WebGL 2.0 can optimize this
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"min(srcClr, dstClr)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+
+		"overlay": {
+			shader: (StageGL.BLEND_FRAGMENT_OVERLAY_UTIL + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"overlay(dstClr.r,srcClr.r), overlay(dstClr.g,srcClr.g), overlay(dstClr.b,srcClr.b)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"hard-light": {
+			shader: (StageGL.BLEND_FRAGMENT_OVERLAY_UTIL + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"overlay(srcClr.r,dstClr.r), overlay(srcClr.g,dstClr.g), overlay(srcClr.b,dstClr.b)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"soft-light": {
+			shader: (
+				"float softcurve(float a) {" +
+					"if(a > 0.25) { return sqrt(a); }" +
+					"return ((16.0 * a - 12.0) * a + 4.0) * a;" +
+				"}" +
+				"float softmix(float a, float b) {" +
+					"if(b <= 0.5) { return a - (1.0 - 2.0*b) * a * (1.0 - a); }" +
+					"return a + (2.0 * b - 1.0) * (softcurve(a) - a);" +
+				"}" + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"softmix(dstClr.r,srcClr.r), softmix(dstClr.g,srcClr.g), softmix(dstClr.b,srcClr.b)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"color-dodge": {
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"clamp(dstClr / (1.0 - srcClr), 0.0, 1.0)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"color-burn": {
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"1.0 - clamp((1.0 - smoothstep(0.0035, 0.9955, dstClr)) / smoothstep(0.0035, 0.9955, srcClr), 0.0, 1.0)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"difference": { // do this to match visible results in browsers
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"abs(src.rgb - dstClr)"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"exclusion": { // do this to match visible results in browsers
+			shader: (StageGL.BLEND_FRAGMENT_COMPLEX +
+				"dstClr + src.rgb - 2.0 * src.rgb * dstClr"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+
+		"hue": {
+			shader: (StageGL.BLEND_FRAGMENT_HSL_UTIL + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"setLum(setSat(srcClr, getSat(dstClr)), getLum(dstClr))"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"saturation": {
+			shader: (StageGL.BLEND_FRAGMENT_HSL_UTIL + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"setLum(setSat(dstClr, getSat(srcClr)), getLum(dstClr))"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"color": {
+			shader: (StageGL.BLEND_FRAGMENT_HSL_UTIL + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"setLum(srcClr, getLum(dstClr))"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		},
+		"luminosity": {
+			shader: (StageGL.BLEND_FRAGMENT_HSL_UTIL + StageGL.BLEND_FRAGMENT_COMPLEX +
+				"setLum(dstClr, getLum(srcClr))"
+			+ StageGL.BLEND_FRAGMENT_COMPLEX_CAP)
+		}
+	};
 
 // events:
 	/**
@@ -9491,7 +10245,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	p._set_autoPurge = function (value) {
 		value = isNaN(value)?1200:value;
-		if (value != -1) {
+		if (value !== -1) {
 			value = value<10?10:value;
 		}
 		this._autoPurge = value;
@@ -9513,10 +10267,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 			/**
 			 * Specifies whether or not StageGL is automatically purging unused textures. Higher numbers purge less
-			 * often. Values below 10 are upgraded to 10, and -1 disables this feature.
+			 * often. Values below 10 are upgraded to 10, and -1 disables this feature. If you are not dynamically adding
+			 * and removing new images this can be se9000t to -1, and should be for performance reasons. If you only add images,
+			 * or add and remove the same images for the entire application, it is safe to turn off this feature. Alternately,
+			 * manually manage removing textures yourself with {{#crossLink "StageGL/releaseTexture"}}{{/crossLink}}
 			 * @property autoPurge
-			 * @protected
-			 * @type {Integer}
+			 * @type {int}
 			 * @default 1000
 			 */
 			autoPurge: { get: p._get_autoPurge, set: p._set_autoPurge }
@@ -9539,30 +10295,36 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 				// defaults and options
 				var options = {
-					depth: false, // Disable the depth buffer as it isn't used.
-					alpha: this._transparent, // Make the canvas background transparent.
-					stencil: true,
+					depth: false, // nothing has depth
+					stencil: false, // while there's uses for this, we're not using any yet
+					premultipliedAlpha: this._transparent, // this is complicated, trust it
+
+					alpha: this._transparent,
 					antialias: this._antialias,
-					premultipliedAlpha: this._premultiply, // Assume the drawing buffer contains colors with premultiplied alpha.
 					preserveDrawingBuffer: this._preserveBuffer
 				};
 
 				var gl = this._webGLContext = this._fetchWebGLContext(this.canvas, options);
 				if (!gl) { return null; }
 
-				this.updateSimultaneousTextureCount(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS));
-				this._maxTextureSlots = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS);
-				this._createBuffers(gl);
-				this._initTextures(gl);
-
 				gl.disable(gl.DEPTH_TEST);
+				gl.depthMask(false);
 				gl.enable(gl.BLEND);
-				gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-				gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, this._premultiply);
-				//gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+				gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+				gl.clearColor(0.0, 0.0, 0.0, 0);
+				gl.blendEquationSeparate(gl.FUNC_ADD, gl.FUNC_ADD);
+				gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-				this._webGLContext.clearColor(this._clearColor.r, this._clearColor.g, this._clearColor.b, this._clearColor.a);
-				this.updateViewport(this._viewportWidth || this.canvas.width, this._viewportHeight || this.canvas.height);
+				this._createBuffers();
+				this._initMaterials();
+				this._updateRenderMode("source-over");
+
+				this.updateViewport(this.canvas.width, this.canvas.height);
+				if (!this._directDraw) {
+					this._bufferTextureOutput = this.getRenderBufferTexture(this._viewportWidth, this._viewportHeight);
+				}
+
+				this.canvas._invalid = true;
 			}
 		} else {
 			this._webGLContext = null;
@@ -9571,24 +10333,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 // public methods:
-	/**
-	 * Docced in superclass
-	 */
+	// Docced in superclass
 	p.update = function (props) {
 		if (!this.canvas) { return; }
 		if (this.tickOnUpdate) { this.tick(props); }
 		this.dispatchEvent("drawstart");
-		if (this.autoClear) { this.clear(); }
 
 		if (this._webGLContext) {
-			// Use WebGL.
-			this._batchDraw(this, this._webGLContext);
-			if (this._autoPurge != -1 && !(this._drawID%((this._autoPurge/2)|0))) {
-				this.purgeTextures(this._autoPurge);
-			}
+			this.draw(this._webGLContext, false);
 		} else {
 			// Use 2D.
-			var ctx = this.canvas.getContext("2d");
+			if (this.autoClear) { this.clear(); }
+			var ctx = createjs.get2DContext(this.canvas);
 			ctx.save();
 			this.updateContext(ctx);
 			this.draw(ctx, false);
@@ -9597,23 +10353,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.dispatchEvent("drawend");
 	};
 
-	/**
-	 * Docced in superclass
-	 */
+	// Docced in superclass
 	p.clear = function () {
 		if (!this.canvas) { return; }
-		if (StageGL.isWebGLActive(this._webGLContext)) {
-			var gl = this._webGLContext;
-			var cc = this._clearColor;
-			var adjust = this._transparent ? cc.a : 1.0;
-			// Use WebGL settings; adjust for pre multiplied alpha appropriate to scenario
-			this._webGLContext.clearColor(cc.r * adjust, cc.g * adjust, cc.b * adjust, adjust);
-			gl.clear(gl.COLOR_BUFFER_BIT);
-			this._webGLContext.clearColor(cc.r, cc.g, cc.b, cc.a);
-		} else {
-			// Use 2D.
+
+		var gl = this._webGLContext;
+		if (!StageGL.isWebGLActive(gl)) { // Use 2D.
 			this.Stage_clear();
+			return;
 		}
+
+		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		this._clearFrameBuffer(this._transparent ? this._clearColor.a : 1);
 	};
 
 	/**
@@ -9629,13 +10380,55 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @return {Boolean} If the draw was handled by this function
 	 */
 	p.draw = function (context, ignoreCache) {
-		if (context === this._webGLContext && StageGL.isWebGLActive(this._webGLContext)) {
-			var gl = this._webGLContext;
-			this._batchDraw(this, gl, ignoreCache);
-			return true;
-		} else {
+		var gl = this._webGLContext;
+		// 2D context fallback
+		if (!(context === this._webGLContext && StageGL.isWebGLActive(gl))) {
 			return this.Stage_draw(context, ignoreCache);
 		}
+
+		var storeBatchOutput = this._batchTextureOutput;
+		var storeBatchConcat = this._batchTextureConcat;
+		var storeBatchTemp = this._batchTextureTemp;
+
+		// Use WebGL
+		this._renderPerDraw = 0;
+		this._batchVertexCount = 0;
+		this._drawID++;
+
+		if (this._directDraw) {
+			this._batchTextureOutput = this;
+			if (this.autoClear) { this.clear(); }
+		} else {
+			this._batchTextureOutput = this._bufferTextureOutput;
+			this._batchTextureConcat = this._bufferTextureConcat;
+			this._batchTextureTemp = this._bufferTextureTemp;
+		}
+
+		this._updateRenderMode("source-over");
+		this._drawContent(this, ignoreCache);
+
+		if (!this._directDraw) {
+			if (this.autoClear) { this.clear(); }
+			this.batchReason = "finalOutput";
+			if(this._renderPerDraw) {
+				this._drawCover(null, this._batchTextureOutput);
+			}
+		}
+
+		// batches may generate or swap around textures. To be sure we capture them, store them back into buffer
+		this._bufferTextureOutput = this._batchTextureOutput;
+		this._bufferTextureConcat = this._batchTextureConcat;
+		this._bufferTextureTemp = this._batchTextureTemp;
+
+		this._batchTextureOutput = storeBatchOutput;
+		this._batchTextureConcat = storeBatchConcat;
+		this._batchTextureTemp = storeBatchTemp;
+
+		if (this._autoPurge !== -1 && !(this._drawID%((this._autoPurge/2)|0))) {
+			this.purgeTextures(this._autoPurge);
+		}
+
+		return true;
 	};
 
 	/**
@@ -9645,81 +10438,70 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method cacheDraw
 	 * @param {DisplayObject} target The object we're drawing into cache.
 	 * For example, used for drawing the cache (to prevent it from simply drawing an existing cache back into itself).
-	 * @param {Array} filters The filters we're drawing into cache.
 	 * @param {BitmapCache} manager The BitmapCache instance looking after the cache
 	 * @return {Boolean} If the draw was handled by this function
 	 */
-	p.cacheDraw = function (target, filters, manager) {
-		if (StageGL.isWebGLActive(this._webGLContext)) {
-			var gl = this._webGLContext;
-			this._cacheDraw(gl, target, filters, manager);
-			return true;
-		} else {
+	p.cacheDraw = function (target, manager) {
+		// 2D context fallback
+		if (!StageGL.isWebGLActive(this._webGLContext)) {
 			return false;
 		}
-	};
 
-	/**
-	 * Blocks, or frees a texture "slot" on the GPU. Can be useful if you are overflowing textures. When overflowing
-	 * textures they are re-uploaded to the GPU every time they're encountered, this can be expensive with large textures.
-	 * By blocking the slot you reduce available slots, potentially increasing draw calls, but mostly you prevent a
-	 * texture being re-uploaded if it would have moved slots due to overflow.
-	 *
-	 * NOTE: This method is mainly for internal use, though it may be useful for advanced uses.
-	 * For example, block the slot a background image is stored in so there is less re-loading of that image.
-	 * @method protectTextureSlot
-	 * @param  {Number} id The slot to be affected
-	 * @param  {Boolean} [lock=false] Whether this slot is the one being locked.
-	 */
-	p.protectTextureSlot = function (id, lock) {
-		if (id > this._maxTextureSlots || id < 0) {
-			throw "Slot outside of acceptable range";
+		for (var i = 0; i < this._gpuTextureCount; i++) {
+			if(this._batchTextures[i]._frameBuffer) {
+				this._batchTextures[i] = this._baseTextures[i];
+			}
 		}
-		this._slotBlacklist[id] = !!lock;
-	};
 
-	/**
-	 * Render textures can't draw into themselves so any item being used for renderTextures needs two to alternate between.
-	 * This function creates, gets, and toggles the render surface between the two.
-	 *
-	 * NOTE: This method is mainly for internal use, though it may be useful for advanced uses.
-	 * @method getTargetRenderTexture
-	 * @param  {DisplayObject} target The object associated with the render textures, usually a cached object.
-	 * @param  {Number} w The width to create the texture at.
-	 * @param  {Number} h The height to create the texture at.
-	 * @return {Objet}
-	 * @todo fill in return type
-	 */
-	p.getTargetRenderTexture = function (target, w, h) {
-		var result, toggle = false;
-		var gl = this._webGLContext;
-		if (target.__lastRT !== undefined && target.__lastRT === target.__rtA) { toggle = true; }
-		if (!toggle) {
-			if (target.__rtA === undefined) {
-				target.__rtA = this.getRenderBufferTexture(w, h);
-			} else {
-				if (w != target.__rtA._width || h != target.__rtA._height) {
-					this.resizeTexture(target.__rtA, w, h);
-				}
-				this.setTextureParams(gl);
-			}
-			result = target.__rtA;
-		} else {
-			if (target.__rtB === undefined) {
-				target.__rtB = this.getRenderBufferTexture(w, h);
-			} else {
-				if (w != target.__rtB._width || h != target.__rtB._height) {
-					this.resizeTexture(target.__rtB, w, h);
-				}
-				this.setTextureParams(gl);
-			}
-			result = target.__rtB;
+		var storeBatchOutput = this._batchTextureOutput;
+		var storeBatchConcat = this._batchTextureConcat;
+		var storeBatchTemp = this._batchTextureTemp;
+
+		var filterCount = manager._filterCount, filtersLeft = filterCount;
+		var backupWidth = this._viewportWidth, backupHeight = this._viewportHeight;
+		this._updateDrawingSurface(manager._drawWidth, manager._drawHeight);
+
+		this._batchTextureOutput = (manager._filterCount%2) ? manager._bufferTextureConcat : manager._bufferTextureOutput;
+		this._batchTextureConcat = (manager._filterCount%2) ? manager._bufferTextureOutput : manager._bufferTextureConcat;
+		this._batchTextureTemp = manager._bufferTextureTemp;
+
+		var container = this._cacheContainer;
+		container.children = [target];
+		container.transformMatrix = this._alignTargetToCache(target, manager);
+
+		this._updateRenderMode("source-over");
+		this._drawContent(container, true);
+
+		// re-align buffers with fake filter passes to solve certain error cases
+		if (this.isCacheControlled) {
+			// post filter pass to place content into output buffer
+			//TODO: add in directDraw support for cache controlled StageGLs
+			filterCount++;
+			filtersLeft++;
+		} else if (manager._cacheCanvas !== ((manager._filterCount%2) ? this._batchTextureConcat : this._batchTextureOutput)) {
+			// pre filter pass to align output, may of become misaligned due to composite operations
+			filtersLeft++;
 		}
-		if (!result) {
-			throw "Problems creating render textures, known causes include using too much VRAM by not releasing WebGL texture instances";
+
+		while (filtersLeft) { //warning: pay attention to where filtersLeft is modified, this is a micro-optimization
+			var filter = manager._getGLFilter(filterCount - (filtersLeft--));
+			var swap = this._batchTextureConcat;
+			this._batchTextureConcat = this._batchTextureOutput;
+			this._batchTextureOutput = (this.isCacheControlled && filtersLeft === 0) ? this : swap;
+			this.batchReason = "filterPass";
+			this._drawCover(this._batchTextureOutput._frameBuffer, this._batchTextureConcat, filter);
 		}
-		target.__lastRT = result;
-		return result;
+
+		manager._bufferTextureOutput = this._batchTextureOutput;
+		manager._bufferTextureConcat = this._batchTextureConcat;
+		manager._bufferTextureTemp = this._batchTextureTemp;
+
+		this._batchTextureOutput = storeBatchOutput;
+		this._batchTextureConcat = storeBatchConcat;
+		this._batchTextureTemp = storeBatchTemp;
+
+		this._updateDrawingSurface(backupWidth, backupHeight);
+		return true;
 	};
 
 	/**
@@ -9733,18 +10515,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * developer to ensure that a texture in use is not removed.
 	 *
 	 * Textures in use, or to be used again shortly, should not be removed. This is simply for performance reasons.
-	 * Removing a texture in use will cause the texture to have to be re-uploaded slowing rendering.
+	 * Removing a texture in use will cause the texture to end up being re-uploaded slowing rendering.
 	 * @method releaseTexture
-	 * @param  {DisplayObject | Texture | Image | Canvas} item An object that used the texture to be discarded.
+	 * @param {DisplayObject | WebGLTexture | Image | Canvas} item An object that used the texture to be discarded.
+	 * @param {Boolean} [safe=false] Should the release attempt to be "safe" and only delete this usage.
 	 */
-	p.releaseTexture = function (item) {
+	p.releaseTexture = function (item, safe) {
 		var i, l;
 		if (!item) { return; }
 
 		// this is a container object
 		if (item.children) {
 			for (i = 0, l = item.children.length; i < l; i++) {
-				this.releaseTexture(item.children[i]);
+				this.releaseTexture(item.children[i], safe);
 			}
 		}
 
@@ -9767,10 +10550,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} else if (item._webGLRenderStyle === 2) {
 			// this is a Bitmap class
 			foundImage = item.image;
+			if (foundImage.getImage) { foundImage = foundImage.getImage(); }
 		} else if (item._webGLRenderStyle === 1) {
 			// this is a SpriteSheet, we can't tell which image we used from the list easily so remove them all!
 			for (i = 0, l = item.spriteSheet._images.length; i < l; i++) {
-				this.releaseTexture(item.spriteSheet._images[i]);
+				this.releaseTexture(item.spriteSheet._images[i], safe);
 			}
 			return;
 		}
@@ -9784,14 +10568,22 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 
 		// remove it
-		this._killTextureObject(this._textureDictionary[foundImage._storeID]);
-		foundImage._storeID = undefined;
+		var texture = this._textureDictionary[foundImage._storeID];
+		if (safe) {
+			var data = texture._imageData;
+			var index = data.indexOf(foundImage);
+			if (index >= 0) { data.splice(index, 1); }
+			foundImage._storeID = undefined;
+			if (data.length === 0) { this._killTextureObject(texture); }
+		} else {
+			this._killTextureObject(texture);
+		}
 	};
 
 	/**
 	 * Similar to {{#crossLink "releaseTexture"}}{{/crossLink}}, but this function differs by searching for textures to
 	 * release. It works by assuming that it can purge any texture which was last used more than "count" draw calls ago.
-	 * Because this process is unaware of the objects and whether they may be used on your stage, false positives can
+	 * Because this process is unaware of the objects and whether they may be used later on your stage, false positives can
 	 * occur. It is recommended to manually manage your memory with {{#crossLink "StageGL/releaseTexture"}}{{/crossLink}},
 	 * however, there are many use cases where this is simpler and error-free. This process is also run by default under
 	 * the hood to prevent leaks. To disable it see the {{#crossLink "StageGL/autoPurge:property"}}{{/crossLink}} property.
@@ -9799,53 +10591,24 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {Number} [count=100] How many renders ago the texture was last used
 	 */
 	p.purgeTextures = function (count) {
-		if (count == undefined){ count = 100; }
+		if (!(count >= 0)){ count = 100; }
 
 		var dict = this._textureDictionary;
 		var l = dict.length;
-		for (var i= 0; i<l; i++) {
-			var item = dict[i];
-			if (!item) { continue; }
-			if (item._drawID + count <= this._drawID) {	// use draw not batch as draw is more indicative of time
-				this._killTextureObject(item);
-			}
-		}
-	};
+		for (var i = 0; i<l; i++) {
+			var data, texture = dict[i];
+			if (!texture || !(data = texture._imageData)) { continue; }
 
-	/**
-	 * Try to set the max textures the system can handle. It should default to the hardware maximum, and lower values
-	 * may limit performance. Some devices have been known to mis-report their max textures, or you may need a standard
-	 * baseline cross devices for testing. Barring the previous suggestions, there is little need to call this function
-	 * as the library will automatically try to find the best value.
-	 *
-	 * NOTE: This method is mainly for internal use, though it may be useful for advanced uses.
-	 * @method updateSimultaneousTextureCount
-	 * @param {Number} [count=1] The number of textures intended for simultaneous loading.
-	 */
-	p.updateSimultaneousTextureCount = function (count) {
-		// TODO: DHG: make sure API works in all instances, may be some issues with buffers etc I haven't foreseen
-		var gl = this._webGLContext;
-		var success = false;
-
-		if (count < 1 || isNaN(count)) { count = 1; }
-		this._batchTextureCount = count;
-
-		while (!success) {
-			try {
-				this._activeShader = this._fetchShaderProgram(gl);
-				success = true;
-			} catch(e) {
-				if (this._batchTextureCount == 1) {
-					throw "Cannot compile shader " + e;
-				}
-
-				this._batchTextureCount -= 4;
-				if (this._batchTextureCount < 1) { this._batchTextureCount = 1; }
-
-				if (this.vocalDebug) {
-					console.log("Reducing desired texture count due to errors: " + this._batchTextureCount);
+			for (var j = 0; j<data.length; j++) {
+				var item = data[j];
+				if (item._drawID + count <= this._drawID) {
+					item._storeID = undefined;
+					data.splice(j, 1);
+					j--;
 				}
 			}
+
+			if (!data.length) { this._killTextureObject(texture); }
 		}
 	};
 
@@ -9854,32 +10617,23 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * the render surface's instead. This is necessary after manually resizing the canvas element on the DOM to avoid a
 	 * up/down scaled render.
 	 * @method updateViewport
-	 * @param {Integer} width The width of the render surface in pixels.
-	 * @param {Integer} height The height of the render surface in pixels.
+	 * @param {int} width The width of the render surface in pixels.
+	 * @param {int} height The height of the render surface in pixels.
 	 */
 	p.updateViewport = function (width, height) {
-		this._viewportWidth = width|0;
-		this._viewportHeight = height|0;
-		var gl = this._webGLContext;
+		width = Math.abs(width|0) || 1;
+		height = Math.abs(height|0) || 1;
 
-		if (gl) {
-			gl.viewport(0, 0, this._viewportWidth, this._viewportHeight);
+		this._updateDrawingSurface(width, height);
 
-			// WebGL works with a -1,1 space on its screen. It also follows Y-Up
-			// we need to flip the y, scale and then translate the co-ordinates to match this
-			// additionally we offset into they Y so the polygons are inside the camera's "clipping" plane
-			this._projectionMatrix = new Float32Array([
-				2 / this._viewportWidth,	0,								0,							0,
-				0,							-2 / this._viewportHeight,		1,							0,
-				0,							0,								1,							0,
-				-1,							1,								0.1,						0
-			]);
-			// create the flipped version for use with render texture flipping
-			// DHG: this would be a slice/clone but some platforms don't offer them for Float32Array
-			this._projectionMatrixFlip = new Float32Array([0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]);
-			this._projectionMatrixFlip.set(this._projectionMatrix);
-			this._projectionMatrixFlip[5] *= -1;
-			this._projectionMatrixFlip[13] *= -1;
+		if (this._bufferTextureOutput !== this && this._bufferTextureOutput !== null) {
+			this.resizeTexture(this._bufferTextureOutput, this._viewportWidth, this._viewportHeight);
+		}
+		if (this._bufferTextureConcat !== null) {
+			this.resizeTexture(this._bufferTextureConcat, this._viewportWidth, this._viewportHeight);
+		}
+		if (this._bufferTextureTemp !== null) {
+			this.resizeTexture(this._bufferTextureTemp, this._viewportWidth, this._viewportHeight);
 		}
 	};
 
@@ -9905,8 +10659,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} else {
 			try {
 				targetShader = this._fetchShaderProgram(
-					gl, "filter",
-					filter.VTX_SHADER_BODY, filter.FRAG_SHADER_BODY,
+					true, filter.VTX_SHADER_BODY, filter.FRAG_SHADER_BODY,
 					filter.shaderParamSetup && filter.shaderParamSetup.bind(filter)
 				);
 				filter._builtShader = targetShader;
@@ -9948,10 +10701,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 * @method resizeTexture
 	 * @param  {WebGLTexture} texture The GL Texture to be modified.
-	 * @param  {uint} [width=1] The width of the texture in pixels, defaults to 1
-	 * @param  {uint} [height=1] The height of the texture in pixels, defaults to 1
+	 * @param  {uint} width The width of the texture in pixels
+	 * @param  {uint} height The height of the texture in pixels
 	 */
 	p.resizeTexture = function (texture, width,height) {
+		if (texture.width === width && texture.height === height){ return; }
+
 		var gl = this._webGLContext;
 		gl.bindTexture(gl.TEXTURE_2D, texture);
 		gl.texImage2D(
@@ -9963,6 +10718,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			gl.UNSIGNED_BYTE,			// type of texture(pixel color depth)
 			null						// image data, we can do null because we're doing array data
 		);
+
+		// set its width and height for spoofing as an image and tracking
 		texture.width = width;
 		texture.height = height;
 	};
@@ -9970,24 +10727,22 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * Returns a base texture (see {{#crossLink "StageGL/getBaseTexture"}}{{/crossLink}}) for details. Also includes an
 	 * attached and linked render buffer in `texture._frameBuffer`. RenderTextures can be thought of as an internal
-	 * canvas on the GPU that can be drawn to.
+	 * canvas on the GPU that can be drawn to. Being internal to the GPU they are much faster than "offscreen canvases".
 	 * @method getRenderBufferTexture
 	 * @param  {Number} w The width of the texture in pixels.
 	 * @param  {Number} h The height of the texture in pixels.
-	 * @return {Texture} the basic texture instance with a render buffer property.
+	 * @return {WebGLTexture} the basic texture instance with a render buffer property.
 	 */
 	p.getRenderBufferTexture = function (w, h) {
 		var gl = this._webGLContext;
 
-		// get the texture
 		var renderTexture = this.getBaseTexture(w, h);
 		if (!renderTexture) { return null; }
 
-		// get the frame buffer
 		var frameBuffer = gl.createFramebuffer();
 		if (!frameBuffer) { return null; }
 
-		// set its width and height for spoofing as an image
+		// set its width and height for spoofing as an image and tracking
 		renderTexture.width = w;
 		renderTexture.height = h;
 
@@ -10043,48 +10798,138 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {String|int} [color=0x00000000] The new color to use as the background
 	 */
 	p.setClearColor = function (color) {
-		var r, g, b, a, output;
-
-		if (typeof color == "string") {
-			if (color.indexOf("#") == 0) {
-				if (color.length == 4) {
-					color = "#" + color.charAt(1)+color.charAt(1) + color.charAt(2)+color.charAt(2) + color.charAt(3)+color.charAt(3)
-				}
-				r = Number("0x"+color.slice(1, 3))/255;
-				g = Number("0x"+color.slice(3, 5))/255;
-				b = Number("0x"+color.slice(5, 7))/255;
-				a = Number("0x"+color.slice(7, 9))/255;
-			} else if (color.indexOf("rgba(") == 0) {
-				output = color.slice(5, -1).split(",");
-				r = Number(output[0])/255;
-				g = Number(output[1])/255;
-				b = Number(output[2])/255;
-				a = Number(output[3]);
-			}
-		} else {	// >>> is an unsigned shift which is what we want as 0x80000000 and up are negative values
-			r = ((color & 0xFF000000) >>> 24)/255;
-			g = ((color & 0x00FF0000) >>> 16)/255;
-			b = ((color & 0x0000FF00) >>> 8)/255;
-			a = (color & 0x000000FF)/255;
-		}
-
-		this._clearColor.r = r || 0;
-		this._clearColor.g = g || 0;
-		this._clearColor.b = b || 0;
-		this._clearColor.a = a || 0;
-
-		if (!this._webGLContext) { return; }
-		this._webGLContext.clearColor(this._clearColor.r, this._clearColor.g, this._clearColor.b, this._clearColor.a);
+		this._clearColor = StageGL.colorToObj(color);
 	};
 
 	/**
-	 * docced in subclass
-	 */
+	 * Returns a data url that contains a Base64-encoded image of the contents of the stage. The returned data url can
+	 * be specified as the src value of an image element. StageGL renders differently than Context2D and the information
+	 * of the last render is harder to get. For best results turn directDraw to false, or preserveBuffer to true and no
+	 * backgorund color.
+	 * @method toDataURL
+	 * @param {String} [backgroundColor=undefined] The background color to be used for the generated image. See setClearColor
+	 * for valid values. A value of undefined will make no adjustments to the existing background which may be significantly faster.
+	 * @param {String} [mimeType="image/png"] The MIME type of the image format to be create. The default is "image/png". If an unknown MIME type
+	 * is passed in, or if the browser does not support the specified MIME type, the default value will be used.
+	 * @param {Number} [encoderOptions=0.92] A Number between 0 and 1 indicating the image quality to use for image
+	 * formats that use lossy  compression such as image/jpeg and image/webp.
+	 * @return {String} a Base64 encoded image.
+	 **/
+	p.toDataURL = function(backgroundColor, mimeType, encoderOptions) {
+		var dataURL, gl = this._webGLContext;
+		this.batchReason = "dataURL";
+		var clearBackup = this._clearColor;
+
+		if (!this.canvas) { return; }
+		if (!StageGL.isWebGLActive(gl)) {
+			return this.Stage_toDataURL(backgroundColor, mimeType, encoderOptions);
+		}
+
+		// if the buffer is preserved and we don't want a background we can just output what we have, otherwise we'll have to render it
+		if(!this._preserveBuffer || backgroundColor !== undefined) {
+			// render it onto the right background
+			if(backgroundColor !== undefined) {
+				this._clearColor = StageGL.colorToObj(backgroundColor);
+			}
+			this.clear();
+			// if we're not using directDraw then we can just trust the last buffer content
+			if(!this._directDraw) {
+				this._drawCover(null, this._bufferTextureOutput);
+			} else {
+				console.log("No stored/useable gl render info, result may be incorrect if content was changed since render");
+				this.draw(gl);
+			}
+		}
+
+		// create the dataurl
+		dataURL = this.canvas.toDataURL(mimeType||"image/png", encoderOptions);
+
+		// reset the picture in the canvas
+		if(!this._preserveBuffer || backgroundColor !== undefined) {
+			if(backgroundColor !== undefined) {
+				this._clearColor = clearBackup;
+			}
+			this.clear();
+			if(!this._directDraw) {
+				this._drawCover(null, this._bufferTextureOutput);
+			} else {
+				this.draw(gl);
+			}
+		}
+
+		return dataURL;
+	};
+
+	// Docced in subclass
 	p.toString = function () {
 		return "[StageGL (name="+  this.name +")]";
 	};
 
 // private methods:
+	/**
+	 * Changes the active drawing surface and view matrix to the correct parameters without polluting the concept
+	 * of the current stage size
+	 * @param  {uint} w The width of the surface in pixels, defaults to _viewportWidth
+	 * @param  {uint} h The height of the surface in pixels, defaults to _viewportHeight
+	 */
+	p._updateDrawingSurface = function(w, h) {
+		this._viewportWidth = w;
+		this._viewportHeight = h;
+
+		this._webGLContext.viewport(0, 0, this._viewportWidth, this._viewportHeight);
+
+		// WebGL works with a -1,1 space on its screen. It also follows Y-Up
+		// we need to flip the y, scale and then translate the co-ordinates to match this
+		// additionally we offset into they Y so the polygons are inside the camera's "clipping" plane
+		this._projectionMatrix = new Float32Array([
+			2 / w,		0,			0,			0,
+			0,			-2 / h,		0,			0,
+			0,			0,			1,			0,
+			-1,			1,			0,			1
+		]);
+	};
+
+	/**
+	 * Returns a base texture that has no image or data loaded. Not intended for loading images. In some error cases,
+	 * the texture creation will fail. This function differs from {{#crossLink "StageGL/getBaseTexture"}}{{/crossLink}}
+	 * in that the failed textures will be replaced with a safe to render "nothing" texture.
+	 * @method _getSafeTexture
+	 * @param  {uint} [w=1] The width of the texture in pixels, defaults to 1
+	 * @param  {uint} [h=1] The height of the texture in pixels, defaults to 1
+	 * @protected
+	 */
+	p._getSafeTexture = function (w, h) {
+		var texture = this.getBaseTexture(w, h);
+
+		if (!texture) {
+			var msg = "Problem creating texture, possible cause: using too much VRAM, please try releasing texture memory";
+			(console.error && console.error(msg)) || console.log(msg);
+
+			texture = this._baseTextures[0];
+		}
+
+		return texture;
+	};
+
+	/**
+	 * Visually clear out the currently active FrameBuffer, does not rebind or adjust the frameBuffer in use.
+	 * @method _getSafeTexture
+	 * @param alpha
+	 * @protected
+	 */
+	p._clearFrameBuffer = function (alpha) {
+		var gl = this._webGLContext;
+		var cc = this._clearColor;
+
+		if (alpha > 0) { alpha = 1; }
+		if (alpha < 0) { alpha = 0; }
+
+		// Use WebGL settings; adjust for pre multiplied alpha appropriate to scenario
+		gl.clearColor(cc.r * alpha, cc.g * alpha, cc.b * alpha, alpha);
+		gl.clear(gl.COLOR_BUFFER_BIT);
+		gl.clearColor(0, 0, 0, 0);
+	};
+
 	/**
 	 * Sets up and returns the WebGL context for the canvas. May return undefined in error scenarios. These can include
 	 * situations where the canvas element already has a context, 2D or GL.
@@ -10119,40 +10964,29 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * filters. Once compiled, shaders are saved so. If the Shader code requires dynamic alterations re-run this function
 	 * to generate a new shader.
 	 * @method _fetchShaderProgram
-	 * @param  {WebGLRenderingContext} gl The canvas WebGL context object to draw into.
-	 * @param  {String} [shaderName="regular"] Working values: "regular", "override", and "filter". Which type of shader to build.
+	 * @param  {Boolean} coverShader Is this a per object shader or a cover shader
 	 * Filter and override both accept the custom params. Regular and override have all features. Filter is a special case reduced feature shader meant to be over-ridden.
-	 * @param  {String} [customVTX] Extra vertex shader information to replace a regular draw, see
+	 * @param  {String | undefined} [customVTX=undefined] Extra vertex shader information to replace a regular draw, see
 	 * {{#crossLink "StageGL/COVER_VERTEX_BODY"}}{{/crossLink}} for default and {{#crossLink "Filter"}}{{/crossLink}} for examples.
-	 * @param  {String} [customFRAG] Extra fragment shader information to replace a regular draw, see
+	 * @param  {String | undefined} [customFRAG=undefined] Extra fragment shader information to replace a regular draw, see
 	 * {{#crossLink "StageGL/COVER_FRAGMENT_BODY"}}{{/crossLink}} for default and {{#crossLink "Filter"}}{{/crossLink}} for examples.
-	 * @param  {Function} [shaderParamSetup] Function to run so custom shader parameters can get applied for the render.
+	 * @param  {Function | undefined} [shaderParamSetup=undefined] Function to run so custom shader parameters can get applied for the render.
 	 * @protected
 	 * @return {WebGLProgram} The compiled and linked shader
 	 */
-	p._fetchShaderProgram = function (gl, shaderName, customVTX, customFRAG, shaderParamSetup) {
+	p._fetchShaderProgram = function (coverShader, customVTX, customFRAG, shaderParamSetup) {
+		var gl = this._webGLContext;
+
 		gl.useProgram(null);		// safety to avoid collisions
 
 		// build the correct shader string out of the right headers and bodies
 		var targetFrag, targetVtx;
-		switch (shaderName) {
-			case "filter":
-				targetVtx = StageGL.COVER_VERTEX_HEADER + (customVTX || StageGL.COVER_VERTEX_BODY);
-				targetFrag = StageGL.COVER_FRAGMENT_HEADER + (customFRAG || StageGL.COVER_FRAGMENT_BODY);
-				break;
-			case "particle": //TODO
-				targetVtx = StageGL.REGULAR_VERTEX_HEADER + StageGL.PARTICLE_VERTEX_BODY;
-				targetFrag = StageGL.REGULAR_FRAGMENT_HEADER + StageGL.PARTICLE_FRAGMENT_BODY;
-				break;
-			case "override":
-				targetVtx = StageGL.REGULAR_VERTEX_HEADER + (customVTX || StageGL.REGULAR_VERTEX_BODY);
-				targetFrag = StageGL.REGULAR_FRAGMENT_HEADER + (customFRAG || StageGL.REGULAR_FRAGMENT_BODY);
-				break;
-			case "regular":
-			default:
-				targetVtx = StageGL.REGULAR_VERTEX_HEADER + StageGL.REGULAR_VERTEX_BODY;
-				targetFrag = StageGL.REGULAR_FRAGMENT_HEADER + StageGL.REGULAR_FRAGMENT_BODY;
-				break;
+		if (coverShader) {
+			targetVtx = StageGL.COVER_VERTEX_HEADER + (customVTX || StageGL.COVER_VERTEX_BODY);
+			targetFrag = StageGL.COVER_FRAGMENT_HEADER + (customFRAG || StageGL.COVER_FRAGMENT_BODY);
+		} else {
+			targetVtx = StageGL.REGULAR_VERTEX_HEADER + (customVTX || StageGL.REGULAR_VERTEX_BODY);
+			targetFrag = StageGL.REGULAR_FRAGMENT_HEADER + (customFRAG || StageGL.REGULAR_FRAGMENT_BODY);
 		}
 
 		// create the separate vars
@@ -10164,7 +10998,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 		gl.attachShader(shaderProgram, vertexShader);
 		gl.attachShader(shaderProgram, fragmentShader);
 		gl.linkProgram(shaderProgram);
-		shaderProgram._type = shaderName;
 
 		// check compile status
 		if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
@@ -10174,57 +11007,43 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// set up the parameters on the shader
 		gl.useProgram(shaderProgram);
-		switch (shaderName) {
-			case "filter":
-				// get the places in memory the shader is stored so we can feed information into them
-				// then save it off on the shader because it's so tied to the shader itself
-				shaderProgram.vertexPositionAttribute = gl.getAttribLocation(shaderProgram, "vertexPosition");
-				gl.enableVertexAttribArray(shaderProgram.vertexPositionAttribute);
 
-				shaderProgram.uvPositionAttribute = gl.getAttribLocation(shaderProgram, "uvPosition");
-				gl.enableVertexAttribArray(shaderProgram.uvPositionAttribute);
+		// get the places in memory the shader is stored so we can feed information into them
+		// then save it off on the shader because it's so tied to the shader itself
+		shaderProgram.positionAttribute = gl.getAttribLocation(shaderProgram, "vertexPosition");
+		gl.enableVertexAttribArray(shaderProgram.positionAttribute);
 
-				shaderProgram.samplerUniform = gl.getUniformLocation(shaderProgram, "uSampler");
-				gl.uniform1i(shaderProgram.samplerUniform, 0);
+		shaderProgram.uvPositionAttribute = gl.getAttribLocation(shaderProgram, "uvPosition");
+		gl.enableVertexAttribArray(shaderProgram.uvPositionAttribute);
 
-				shaderProgram.uprightUniform = gl.getUniformLocation(shaderProgram, "uUpright");
-				gl.uniform1f(shaderProgram.uprightUniform, 0);
+		if (coverShader) {
+			shaderProgram.samplerUniform = gl.getUniformLocation(shaderProgram, "uSampler");
+			gl.uniform1i(shaderProgram.samplerUniform, 0);
 
-				// if there's some custom attributes be sure to hook them up
-				if (shaderParamSetup) {
-					shaderParamSetup(gl, this, shaderProgram);
-				}
-				break;
-			case "override":
-			case "particle":
-			case "regular":
-			default:
-				// get the places in memory the shader is stored so we can feed information into them
-				// then save it off on the shader because it's so tied to the shader itself
-				shaderProgram.vertexPositionAttribute = gl.getAttribLocation(shaderProgram, "vertexPosition");
-				gl.enableVertexAttribArray(shaderProgram.vertexPositionAttribute);
+			// if there's some custom attributes be sure to hook them up
+			if (shaderParamSetup) {
+				shaderParamSetup(gl, this, shaderProgram);
+			}
+		} else {
+			shaderProgram.textureIndexAttribute = gl.getAttribLocation(shaderProgram, "textureIndex");
+			gl.enableVertexAttribArray(shaderProgram.textureIndexAttribute);
 
-				shaderProgram.uvPositionAttribute = gl.getAttribLocation(shaderProgram, "uvPosition");
-				gl.enableVertexAttribArray(shaderProgram.uvPositionAttribute);
+			shaderProgram.alphaAttribute = gl.getAttribLocation(shaderProgram, "objectAlpha");
+			gl.enableVertexAttribArray(shaderProgram.alphaAttribute);
 
-				shaderProgram.textureIndexAttribute = gl.getAttribLocation(shaderProgram, "textureIndex");
-				gl.enableVertexAttribArray(shaderProgram.textureIndexAttribute);
+			var samplers = [];
+			for (var i = 0; i < this._gpuTextureCount; i++) {
+				samplers[i] = i;
+			}
+			shaderProgram.samplerData = samplers;
 
-				shaderProgram.alphaAttribute = gl.getAttribLocation(shaderProgram, "objectAlpha");
-				gl.enableVertexAttribArray(shaderProgram.alphaAttribute);
+			shaderProgram.samplerUniform = gl.getUniformLocation(shaderProgram, "uSampler");
+			gl.uniform1iv(shaderProgram.samplerUniform, shaderProgram.samplerData);
 
-				var samplers = [];
-				for (var i = 0; i < this._batchTextureCount; i++) {
-					samplers[i] = i;
-				}
-
-				shaderProgram.samplerData = samplers;
-				shaderProgram.samplerUniform = gl.getUniformLocation(shaderProgram, "uSampler");
-				gl.uniform1iv(shaderProgram.samplerUniform, samplers);
-
-				shaderProgram.pMatrixUniform = gl.getUniformLocation(shaderProgram, "pMatrix");
-				break;
+			shaderProgram.pMatrixUniform = gl.getUniformLocation(shaderProgram, "pMatrix");
 		}
+
+		shaderProgram._type = coverShader ? "cover" : "batch";
 
 		gl.useProgram(this._activeShader);
 		return shaderProgram;
@@ -10240,17 +11059,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	p._createShader = function (gl, type, str) {
-		// inject the static number
-		str = str.replace(/{{count}}/g, this._batchTextureCount);
+		var textureCount = this._batchTextureCount;
 
-		// resolve issue with no dynamic samplers by creating correct samplers in if else chain
-		// TODO: WebGL 2.0 does not need this support
-		var insert = "";
-		for (var i = 1; i<this._batchTextureCount; i++) {
-			insert += "} else if (indexPicker <= "+ i +".5) { color = texture2D(uSampler["+ i +"], vTextureCoord);";
+		// inject the static number
+		str = str.replace(/\{\{count}}/g, textureCount);
+
+		if (type === gl.FRAGMENT_SHADER) {
+			// resolve issue with no dynamic samplers by creating correct samplers in if else chain
+			// TODO: WebGL 2.0 does not need this support
+			var insert = "";
+			for (var i = 1; i<textureCount; i++) {
+				insert += "} else if (indexPicker <= "+ i +".5) { color = texture2D(uSampler["+ i +"], vTextureCoord);";
+			}
+			str = str.replace(/\{\{alternates}}/g, insert);
 		}
-		str = str.replace(/{{alternates}}/g, insert);
-		str = str.replace(/{{fragColor}}/g, this._premultiply ? StageGL.REGULAR_FRAG_COLOR_PREMULTIPLY : StageGL.REGULAR_FRAG_COLOR_NORMAL);
 
 		// actually compile the shader
 		var shader = gl.createShader(type);
@@ -10266,90 +11088,105 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 	/**
-	 * Sets up the necessary vertex property buffers, including position and U/V.
+	 * Sets up the necessary vertex property buffers, including position and UV.
 	 * @method _createBuffers
-	 * @param {WebGLRenderingContext} gl
 	 * @protected
 	 */
-	p._createBuffers = function (gl) {
-		var groupCount = this._maxCardsPerBatch * StageGL.INDICIES_PER_CARD;
-		var groupSize, i, l;
+	p._createBuffers = function () {
+		var gl = this._webGLContext;
+		var groupCount = this._maxBatchVertexCount;
+		var groupSize, i, l, config, atrBuffer;
 
-		// INFO:
-		// all buffers are created using this pattern
-		// create a WebGL buffer
-		// attach it to context
-		// figure out how many parts it has to an entry
-		// fill it with empty data to reserve the memory
-		// attach the empty data to the GPU
-		// track the sizes on the buffer object
+		// TODO benchmark and test using unified main buffer
 
-		// INFO:
-		// a single buffer may be optimal in some situations and would be approached like this,
-		// currently not implemented due to lack of need and potential complications with drawCover
+		// regular
+		config = this._attributeConfig["default"] = {};
 
-		// var vertexBuffer = this._vertexBuffer = gl.createBuffer();
-		// gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-		// groupSize = 2 + 2 + 1 + 1; //x/y, u/v, index, alpha
-		// var vertexData = this._vertexData = new Float32Array(groupCount * groupSize);
-		// for (i=0; i<vertexData.length; i+=groupSize) {
-		// 	vertexData[i+0] = vertexData[i+1] = 0;
-		// 	vertexData[i+2] = vertexData[i+3] = 0.5;
-		// 	vertexData[i+4] = 0;
-		// 	vertexData[i+5] = 1;
-		// }
-		// vertexBuffer.itemSize = groupSize;
-		// vertexBuffer.numItems = groupCount;
-		// TODO bechmark and test using unified buffer
-
-		// the actual position information
-		var vertexPositionBuffer = this._vertexPositionBuffer = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, vertexPositionBuffer);
 		groupSize = 2;
-		var vertices = this._vertices = new Float32Array(groupCount * groupSize);
-		for (i=0, l=vertices.length; i<l; i+=groupSize) { vertices[i] = vertices[i+1] = 0; }
+		var vertices = new Float32Array(groupCount * groupSize);
+		for (i=0, l=vertices.length; i<l; i+=groupSize) { vertices[i] = vertices[i+1] = 0.0; }
+		atrBuffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, atrBuffer);
 		gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
-		vertexPositionBuffer.itemSize = groupSize;
-		vertexPositionBuffer.numItems = groupCount;
+		config["position"] = { array: vertices,
+			buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: 0, offset: 0, offB: 0, size: groupSize
+		};
 
-		// where on the texture it gets its information
-		var uvPositionBuffer = this._uvPositionBuffer = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, uvPositionBuffer);
 		groupSize = 2;
-		var uvs = this._uvs = new Float32Array(groupCount * groupSize);
-		for (i=0, l=uvs.length; i<l; i+=groupSize) { uvs[i] = uvs[i+1] = 0; }
+		var uvs = new Float32Array(groupCount * groupSize);
+		for (i=0, l=uvs.length; i<l; i+=groupSize) { uvs[i] = uvs[i+1] = 0.0; }
+		atrBuffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, atrBuffer);
 		gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.DYNAMIC_DRAW);
-		uvPositionBuffer.itemSize = groupSize;
-		uvPositionBuffer.numItems = groupCount;
+		config["uv"] = { array: uvs,
+			buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: 0, offset: 0, offB: 0, size: groupSize
+		};
 
-		// what texture it should use
-		var textureIndexBuffer = this._textureIndexBuffer = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, textureIndexBuffer);
 		groupSize = 1;
-		var indices = this._indices = new Float32Array(groupCount * groupSize);
-		for (i=0, l=indices.length; i<l; i++) { indices[i] = 0; }
+		var indices = new Float32Array(groupCount * groupSize);
+		for (i=0, l=indices.length; i<l; i++) { indices[i] = 0.0; }
+		atrBuffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, atrBuffer);
 		gl.bufferData(gl.ARRAY_BUFFER, indices, gl.DYNAMIC_DRAW);
-		textureIndexBuffer.itemSize = groupSize;
-		textureIndexBuffer.numItems = groupCount;
+		config["texture"] = { array: indices,
+			buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: 0, offset: 0, offB: 0, size: groupSize
+		};
 
-		// what alpha it should have
-		var alphaBuffer = this._alphaBuffer = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, alphaBuffer);
 		groupSize = 1;
-		var alphas = this._alphas = new Float32Array(groupCount * groupSize);
-		for (i=0, l=alphas.length; i<l; i++) { alphas[i] = 1; }
+		var alphas = new Float32Array(groupCount * groupSize);
+		for (i=0, l=alphas.length; i<l; i++) { alphas[i] = 1.0; }
+		atrBuffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, atrBuffer);
 		gl.bufferData(gl.ARRAY_BUFFER, alphas, gl.DYNAMIC_DRAW);
-		alphaBuffer.itemSize = groupSize;
-		alphaBuffer.numItems = groupCount;
+		config["alpha"] = { array: alphas,
+			buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: 0, offset: 0, offB: 0, size: groupSize
+		};
+
+		// micro
+		config = this._attributeConfig["micro"] = {};
+		groupCount = 5; // we probably do not need this much space, but it's safer and barely more expensive
+		groupSize = 2 + 2 + 1 + 1;
+		var stride = groupSize * 4; // they're all floats, so 4 bytes each
+
+		var microArray = new Float32Array(groupCount * groupSize);
+		for (i=0, l=microArray.length; i<l; i+=groupSize) {
+			microArray[i]   = microArray[i+1] = 0.0; // vertex
+			microArray[i+1] = microArray[i+2] = 0.0; // uv
+			microArray[i+3] = 0.0;                   // texture
+			microArray[i+4] = 1.0;                   // alpha
+		}
+		atrBuffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, atrBuffer);
+		gl.bufferData(gl.ARRAY_BUFFER, microArray, gl.DYNAMIC_DRAW);
+
+		config["position"] = {
+			array: microArray, buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: stride,
+			offset: 0, offB: 0, size: 2
+		};
+		config["uv"] = {
+			array: microArray, buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: stride,
+			offset: 2, offB: 2*4, size: 2
+		};
+		config["texture"] = {
+			array: microArray, buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: stride,
+			offset: 4, offB: 4*4, size: 1
+		};
+		config["alpha"] = {
+			array: microArray, buffer: atrBuffer, type: gl.FLOAT, spacing: groupSize, stride: stride,
+			offset: 5, offB: 5*4, size: 1
+		};
+
+		// defaults
+		this._activeConfig = this._attributeConfig["default"];
 	};
 
 	/**
-	 * Do all the setup steps for textures in the system.
-	 * @method _initTextures
+	 * Do all the setup steps for standard textures & shaders.
+	 * @method _initMaterials
 	 * @protected
 	 */
-	p._initTextures = function () {
-		//TODO: DHG: add a cleanup routine in here in case this happens mid stream
+	p._initMaterials = function () {
+		var gl = this._webGLContext;
 
 		// reset counters
 		this._lastTextureInsert = -1;
@@ -10360,13 +11197,37 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._baseTextures = [];
 		this._batchTextures = [];
 
-		// fill in blanks as it helps the renderer be stable while textures are loading and reduces need for safety code
-		for (var i=0; i<this._batchTextureCount;i++) {
-			var tex = this.getBaseTexture();
-			this._baseTextures[i] = this._batchTextures[i] = tex;
-			if (!tex) {
-				throw "Problems creating basic textures, known causes include using too much VRAM by not releasing WebGL texture instances";
+		this._gpuTextureCount = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS); // this is what we can draw with
+		this._gpuTextureMax = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS); // this could be higher
+
+		this._batchTextureCount = this._gpuTextureCount;
+		var success = false;
+		while (!success) {
+			try {
+				this._activeShader = this._fetchShaderProgram(false);
+				success = true;
+			} catch(e) {
+				if (this._batchTextureCount <= 1) { throw "Cannot compile shader " + e; }
+				this._batchTextureCount = (this._batchTextureCount / 2)|0;
+
+				if (this.vocalDebug) {
+					console.log("Reducing possible texture count due to errors: " + this._batchTextureCount);
+				}
 			}
+		}
+
+		this._mainShader = this._activeShader;
+		this._mainShader._name = "main";
+
+		// fill in blanks as it helps the renderer be stable while textures are loading and reduces need for safety code
+		var texture = this.getBaseTexture();
+		if (!texture) {
+			throw "Problems creating basic textures, known causes include using too much VRAM by not releasing WebGL texture instances";
+		} else {
+			texture._storeID = -1;
+		}
+		for (var i=0; i<this._batchTextureCount; i++) {
+			this._baseTextures[i] = this._batchTextures[i] = texture;
 		}
 	};
 
@@ -10374,55 +11235,48 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Load a specific texture, accounting for potential delay, as it might not be preloaded.
 	 * @method _loadTextureImage
 	 * @param {WebGLRenderingContext} gl
-	 * @param {Image} image Actual image to be loaded
+	 * @param {Image | Canvas} image Actual image to be loaded
 	 * @return {WebGLTexture} The resulting Texture object
 	 * @protected
 	 */
 	p._loadTextureImage = function (gl, image) {
-		var src = image.src;
-
-		if (!src) {
-			// one time canvas property setup
-			image._isCanvas = true;
-			src = image.src = "canvas_" + this._lastTrackedCanvas++;
-		}
-
-		// put the texture into our storage system
-		var storeID = this._textureIDs[src];
-		if (storeID === undefined) {
-			storeID = this._textureIDs[src] = this._textureDictionary.length;
-		}
-		if (this._textureDictionary[storeID] === undefined) {
-			this._textureDictionary[storeID] = this.getBaseTexture();
-		}
-
-		var texture = this._textureDictionary[storeID];
-
-		if (texture) {
-			// get texture params all set up
-			texture._batchID = this._batchID;
-			texture._storeID = storeID;
-			texture._imageData = image;
-			this._insertTextureInBatch(gl, texture);
-
-			// get the data into the texture or wait for it to load
-			image._storeID = storeID;
-			if (image.complete || image.naturalWidth || image._isCanvas) {	// is it already loaded
-				this._updateTextureImageData(gl, image);
-			} else  {
-				image.addEventListener("load", this._updateTextureImageData.bind(this, gl, image));
-			}
+		var srcPath, texture, msg;
+		if ((image instanceof Image || image instanceof HTMLImageElement) && image.src) {
+			srcPath = image.src;
+		} else if (image instanceof HTMLCanvasElement) {
+			image._isCanvas = true; //canvases are already loaded and assumed unique so note that
+			srcPath = "canvas_" + (++this._lastTrackedCanvas);
 		} else {
-			// we really really should have a texture, try to recover the error by using a saved empty texture so we don't crash
-			var msg = "Problem creating desired texture, known causes include using too much VRAM by not releasing WebGL texture instances";
-			(console.error && console.error(msg)) || console.log(msg);
-
-			texture = this._baseTextures[0];
-			texture._batchID = this._batchID;
-			texture._storeID = -1;
-			texture._imageData = texture;
-			this._insertTextureInBatch(gl, texture);
+			msg = "Invalid image provided as source. Please ensure source is a correct DOM element.";
+			(console.error && console.error(msg, image)) || console.log(msg, image);
+			return;
 		}
+
+		// create the texture lookup and texture
+		var storeID = this._textureIDs[srcPath];
+		if (storeID === undefined) {
+			this._textureIDs[srcPath] = storeID = this._textureDictionary.length;
+			image._storeID = storeID;
+			image._invalid = true;
+			texture = this._getSafeTexture();
+			this._textureDictionary[storeID] = texture;
+		} else {
+			image._storeID = storeID;
+			texture = this._textureDictionary[storeID];
+		}
+
+		// allow the texture to track its references for cleanup, if it's not an error ref
+		if (texture._storeID !== -1) {
+			texture._storeID = storeID;
+			if (texture._imageData) {
+				texture._imageData.push(image);
+			} else {
+				texture._imageData = [image];
+			}
+		}
+
+		// insert texture into batch
+		this._insertTextureInBatch(gl, texture);
 
 		return texture;
 	};
@@ -10431,11 +11285,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Necessary to upload the actual image data to the GPU. Without this the texture will be blank. Called automatically
 	 * in most cases due to loading and caching APIs. Flagging an image source with `_invalid = true` will trigger this
 	 * next time the image is rendered.
+	 * @method _updateTextureImageData
 	 * @param {WebGLRenderingContext} gl
 	 * @param {Image | Canvas} image The image data to be uploaded
 	 * @protected
 	 */
 	p._updateTextureImageData = function (gl, image) {
+		// the image isn't loaded and isn't ready to be updated, because we don't set the invalid flag we should try again later
+		if (!(image.complete || image._isCanvas || image.naturalWidth)) {
+			return;
+		}
+
 		// the bitwise & is intentional, cheap exponent 2 check
 		var isNPOT = (image.width & image.width-1) || (image.height & image.height-1);
 		var texture = this._textureDictionary[image._storeID];
@@ -10447,10 +11307,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.setTextureParams(gl, texture.isPOT);
 
 		try {
+			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 		} catch(e) {
 			var errString = "\nAn error has occurred. This is most likely due to security restrictions on WebGL images with local or cross-domain origins";
-			if(console.error) {
+			if (console.error) {
 				//TODO: LM: I recommend putting this into a log function internally, since you do it so often, and each is implemented differently.
 				console.error(errString);
 				console.error(e);
@@ -10459,15 +11320,16 @@ createjs.deprecate = function(fallbackMethod, name) {
 				console.log(e);
 			}
 		}
+		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 
-		image._invalid = false;
+		if (image._invalid !== undefined) { image._invalid = false; } // only adjust what is tracking this data
 
-		texture._w = image.width;
-		texture._h = image.height;
+		texture.width = image.width;
+		texture.height = image.height;
 
 		if (this.vocalDebug) {
-			if (isNPOT) {
-				console.warn("NPOT(Non Power of Two) Texture: "+ image.src);
+			if (isNPOT && this._antialias) {
+				console.warn("NPOT(Non Power of Two) Texture with context.antialias true: "+ image.src);
 			}
 			if (image.width > gl.MAX_TEXTURE_SIZE || image.height > gl.MAX_TEXTURE_SIZE){
 				console && console.error("Oversized Texture: "+ image.width+"x"+image.height +" vs "+ gl.MAX_TEXTURE_SIZE +"max");
@@ -10483,14 +11345,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	p._insertTextureInBatch = function (gl, texture) {
-		// if it wasn't used last batch
-		if (this._batchTextures[texture._activeIndex] !== texture) {
+		var image;
+		if (this._batchTextures[texture._activeIndex] !== texture) {	// if it wasn't used last batch
 			// we've got to find it a a spot.
 			var found = -1;
 			var start = (this._lastTextureInsert+1) % this._batchTextureCount;
 			var look = start;
 			do {
-				if (this._batchTextures[look]._batchID != this._batchID && !this._slotBlacklist[look]) {
+				if (this._batchTextures[look]._batchID !== this._batchID && !this._slotBlacklist[look]) {
 					found = look;
 					break;
 				}
@@ -10500,26 +11362,22 @@ createjs.deprecate = function(fallbackMethod, name) {
 			// we couldn't find anywhere for it go, meaning we're maxed out
 			if (found === -1) {
 				this.batchReason = "textureOverflow";
-				this._drawBuffers(gl);		// <------------------------------------------------------------------------
-				this.batchCardCount = 0;
-				found = start;
+				this._renderBatch();		// <------------------------------------------------------------------------
+				found = start; //TODO: how do we optimize this to be smarter?
 			}
 
 			// lets put it into that spot
 			this._batchTextures[found] = texture;
 			texture._activeIndex = found;
-			var image = texture._imageData;
-			if (image && image._invalid && texture._drawID !== undefined) {
+			image = texture._imageData && texture._imageData[0]; // first come first served, potentially problematic
+			if (image && ((image._invalid === undefined && image._isCanvas) || image._invalid)) {
 				this._updateTextureImageData(gl, image);
-			} else {
-				gl.activeTexture(gl.TEXTURE0 + found);
-				gl.bindTexture(gl.TEXTURE_2D, texture);
-				this.setTextureParams(gl);
 			}
 			this._lastTextureInsert = found;
-		} else {
-			var image = texture._imageData;
-			if (texture._storeID != undefined && image && image._invalid) {
+
+		} else if (texture._drawID !== this._drawID) {	// being active from previous draws doesn't mean up to date
+			image = texture._imageData && texture._imageData[0];
+			if (image && ((image._invalid === undefined && image._isCanvas) || image._invalid)) {
 				this._updateTextureImageData(gl, image);
 			}
 		}
@@ -10533,32 +11391,35 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * {{#crossLink "StageGL/releaseTexture"}}{{/crossLink}} instead as it will call this with the correct texture object(s).
 	 * Note: Testing shows this may not happen immediately, have to wait frames for WebGL to have actually adjust memory.
 	 * @method _killTextureObject
-	 * @param {Texture} tex The texture to be cleaned out
+	 * @param {WebGLTexture} texture The texture to be cleaned out
 	 * @protected
 	 */
-	p._killTextureObject = function (tex) {
-		if (!tex) { return; }
+	p._killTextureObject = function (texture) {
+		if (!texture) { return; }
 		var gl = this._webGLContext;
 
 		// remove linkage
-		if (tex._storeID !== undefined && tex._storeID >= 0) {
-			this._textureDictionary[tex._storeID] = undefined;
+		if (texture._storeID !== undefined && texture._storeID >= 0) {
+			this._textureDictionary[texture._storeID] = undefined;
 			for (var n in this._textureIDs) {
-				if (this._textureIDs[n] == tex._storeID) { delete this._textureIDs[n]; }
+				if (this._textureIDs[n] === texture._storeID) { delete this._textureIDs[n]; }
 			}
-			if(tex._imageData) { tex._imageData._storeID = undefined; }
-			tex._imageData = tex._storeID = undefined;
+			var data = texture._imageData;
+			if (data) {
+				for (var i=data.length-1; i>=0; i--) { data[i]._storeID = undefined; }
+			}
+			texture._imageData = texture._storeID = undefined;
 		}
 
 		// make sure to drop it out of an active slot
-		if (tex._activeIndex !== undefined && this._batchTextures[tex._activeIndex] === tex) {
-			this._batchTextures[tex._activeIndex] = this._baseTextures[tex._activeIndex];
+		if (texture._activeIndex !== undefined && this._batchTextures[texture._activeIndex] === texture) {
+			this._batchTextures[texture._activeIndex] = this._baseTextures[texture._activeIndex];
 		}
 
 		// remove buffers if present
 		try {
-			if (tex._frameBuffer) { gl.deleteFramebuffer(tex._frameBuffer); }
-			tex._frameBuffer = undefined;
+			if (texture._frameBuffer) { gl.deleteFramebuffer(texture._frameBuffer); }
+			texture._frameBuffer = undefined;
 		} catch(e) {
 			/* suppress delete errors because it's already gone or didn't need deleting probably */
 			if (this.vocalDebug) { console.log(e); }
@@ -10566,7 +11427,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// remove entry
 		try {
-			gl.deleteTexture(tex);
+			gl.deleteTexture(texture);
 		} catch(e) {
 			/* suppress delete errors because it's already gone or didn't need deleting probably */
 			if (this.vocalDebug) { console.log(e); }
@@ -10574,241 +11435,180 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 	/**
-	 * Store or restore current batch textures into a backup array
-	 * @method _backupBatchTextures
-	 * @param {Boolean} restore Perform a restore instead of a store.
-	 * @param {Array} [target=this._backupTextures] Where to perform the backup, defaults to internal backup.
+	 * Small utility function to keep internal API consistent and set the uniforms for a dual texture cover render
+	 * @method _setCoverMixShaderParams
+	 * @param {WebGLRenderingContext} gl The context where the drawing takes place
+	 * @param stage unused
+	 * @param shaderProgram unused
 	 * @protected
 	 */
-	p._backupBatchTextures = function (restore, target) {
-		var gl = this._webGLContext;
-
-		if (!this._backupTextures) { this._backupTextures = []; }
-		if (target === undefined) { target = this._backupTextures; }
-
-		for (var i=0; i<this._batchTextureCount; i++) {
-			gl.activeTexture(gl.TEXTURE0 + i);
-			if (restore) {
-				this._batchTextures[i] = target[i];
-			} else {
-				target[i] = this._batchTextures[i];
-				this._batchTextures[i] = this._baseTextures[i];
-			}
-			gl.bindTexture(gl.TEXTURE_2D, this._batchTextures[i]);
-			this.setTextureParams(gl, this._batchTextures[i].isPOT);
-		}
-
-		if (restore && target === this._backupTextures) { this._backupTextures = []; }
+	p._setCoverMixShaderParams = function (gl, stage, shaderProgram) {
+		gl.uniform1i(
+			gl.getUniformLocation(shaderProgram, "uMixSampler"),
+			1
+		);
 	};
 
 	/**
-	 * Begin the drawing process for a regular render.
-	 * @method _batchDraw
-	 * @param {WebGLRenderingContext} gl The canvas WebGL context object to draw into.
-	 * @param {Stage || Container} sceneGraph {{#crossLink "Container"}}{{/crossLink}} object with all that needs to rendered, preferably a Stage.
+	 * Change the respective render settings and filters to the correct settings. Will build the shader on first use.
+	 * @method _updateRenderMode
+	 * @param {String} newMode Composite operation name
+	 * @protected
+	 */
+	p._updateRenderMode = function (newMode) {
+		if ( newMode === null || newMode === undefined){ newMode = "source-over"; }
+
+		var blendSrc = StageGL.BLEND_SOURCES[newMode];
+		if (blendSrc === undefined) {
+			if (this.vocalDebug){ console.log("Unknown compositeOperation ["+ newMode +"], reverting to default"); }
+			blendSrc = StageGL.BLEND_SOURCES[newMode = "source-over"];
+		}
+
+		if (this._renderMode === newMode) { return; }
+
+		var gl = this._webGLContext;
+		var shaderData = this._builtShaders[newMode];
+		if (shaderData === undefined) {
+			try {
+				shaderData = this._builtShaders[newMode] = {
+					eqRGB: gl[blendSrc.eqRGB || "FUNC_ADD"],
+					srcRGB: gl[blendSrc.srcRGB || "ONE"],
+					dstRGB: gl[blendSrc.dstRGB || "ONE_MINUS_SRC_ALPHA"],
+					eqA: gl[blendSrc.eqA || "FUNC_ADD"],
+					srcA: gl[blendSrc.srcA || "ONE"],
+					dstA: gl[blendSrc.dstA || "ONE_MINUS_SRC_ALPHA"],
+					immediate: blendSrc.shader !== undefined,
+					shader: (blendSrc.shader || this._builtShaders["source-over"] === undefined) ?
+						this._fetchShaderProgram(
+							true, undefined, blendSrc.shader,
+							this._setCoverMixShaderParams
+						) : this._builtShaders["source-over"].shader // re-use source-over when we don't need a new shader
+				};
+				if (blendSrc.shader) { shaderData.shader._name = newMode; }
+			} catch (e) {
+				this._builtShaders[newMode] = undefined;
+				console && console.log("SHADER SWITCH FAILURE", e);
+				return;
+			}
+		}
+
+		if (shaderData.immediate) {
+			if (this._directDraw) {
+				if (this.vocalDebug) { console.log("Illegal compositeOperation ["+ newMode +"] due to StageGL.directDraw = true, reverting to default"); }
+				return;
+			}
+			this._activeConfig = this._attributeConfig["micro"];
+		}
+
+		gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureOutput._frameBuffer);
+
+		this.batchReason = "shaderSwap";
+		this._renderBatch();		// <--------------------------------------------------------------------------------
+
+		this._renderMode = newMode;
+		this._immediateRender = shaderData.immediate;
+		gl.blendEquationSeparate(shaderData.eqRGB, shaderData.eqA);
+		gl.blendFuncSeparate(shaderData.srcRGB, shaderData.dstRGB, shaderData.srcA, shaderData.dstA);
+	};
+
+	/**
+	 * Helper function for the standard content draw
+	 * @method _drawContent
+	 * @param {Stage | Container} content
 	 * @param {Boolean} ignoreCache
 	 * @protected
 	 */
-	p._batchDraw = function (sceneGraph, gl, ignoreCache) {
-		if (this._isDrawing > 0) {
-			this._drawBuffers(gl);
-		}
-		this._isDrawing++;
-		this._drawID++;
+	p._drawContent = function (content, ignoreCache) {
+		var gl = this._webGLContext;
 
-		this.batchCardCount = 0;
-		this.depth = 0;
+		this._activeShader = this._mainShader;
 
-		this._appendToBatchGroup(sceneGraph, gl, new createjs.Matrix2D(), this.alpha, ignoreCache);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureOutput._frameBuffer);
+		if(this._batchTextureOutput._frameBuffer !== null) { gl.clear(gl.COLOR_BUFFER_BIT); }
 
-		this.batchReason = "drawFinish";
-		this._drawBuffers(gl);								// <--------------------------------------------------------
-		this._isDrawing--;
+		this._appendToBatch(content, new createjs.Matrix2D(), this.alpha, ignoreCache);
+
+		this.batchReason = "contentEnd";
+		this._renderBatch();
 	};
 
 	/**
-	 * Perform the drawing process to fill a specific cache texture, including applying filters.
-	 * @method _cacheDraw
-	 * @param {DisplayObject} target The object we're drawing into the cache. For example, used for drawing the cache
-	 * (to prevent it from simply drawing an existing cache back into itself).
-	 * @param {Array} filters The filters we're drawing into cache.
-	 * @param {BitmapCache} manager The BitmapCache instance looking after the cache
+	 * Used to draw one or more textures potentially using a filter into the supplied buffer.
+	 * Mostly used for caches, filters, and outputting final render frames.
+	 * Draws `dst` into `out` after applying `srcFilter` depending on its current value.
+	 * @method _drawCover
+	 * @param {WebGLFramebuffer} out Buffer to draw the results into (null is the canvas element)
+	 * @param {WebGLTexture} dst Base texture layer aka "destination" in image blending terminology
+	 * @param {WebGLTexture | Filter} [srcFilter = undefined] Modification parameter for the draw. If a texture, the
+	 * current _renderMode applies it as a "source" image. If a Filter, the filter is applied to the dst with its params.
 	 * @protected
 	 */
-	p._cacheDraw = function (gl, target, filters, manager) {
-		/*
-		Implicitly there are 4 modes to this function: filtered-sameContext, filtered-uniqueContext, sameContext, uniqueContext.
-		Each situation must be handled slightly differently as 'sameContext' or 'uniqueContext' define how the output works,
-		one drawing directly into the main context and the other drawing into a stored renderTexture respectively.
-		When the draw is a 'filtered' draw, the filters are applied sequentially and will draw into saved textures repeatedly.
-		Once the final filter is done the final output is treated depending upon whether it is a same or unique context.
-		The internal complexity comes from reducing over-draw, shared code, and issues like textures needing to be flipped
-		sometimes when written to render textures.
-		*/
-		var renderTexture;
-		var shaderBackup = this._activeShader;
-		var blackListBackup = this._slotBlacklist;
-		var lastTextureSlot = this._maxTextureSlots-1;
-		var wBackup = this._viewportWidth, hBackup = this._viewportHeight;
+	p._drawCover = function (out, dst, srcFilter) {
+		var gl = this._webGLContext;
 
-		// protect the last slot so that we have somewhere to bind the renderTextures so it doesn't get upset
-		this.protectTextureSlot(lastTextureSlot, true);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, out);
+		if (out !== null){ gl.clear(gl.COLOR_BUFFER_BIT); }
 
-		// create offset container for drawing item
-		var mtx = target.getMatrix();
-		mtx = mtx.clone();
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, dst);
+		this.setTextureParams(gl);
+
+		if (srcFilter instanceof createjs.Filter) {
+			this._activeShader = this.getFilterShader(srcFilter);
+		} else {
+			if (srcFilter instanceof WebGLTexture) {
+				gl.activeTexture(gl.TEXTURE1);
+				gl.bindTexture(gl.TEXTURE_2D, srcFilter);
+				this.setTextureParams(gl);
+			} else if (srcFilter !== undefined && this.vocalDebug) {
+				console.log("Unknown data handed to function: ", srcFilter);
+			}
+			this._activeShader = this._builtShaders[this._renderMode].shader;
+		}
+
+		this._renderCover();
+	};
+
+	/**
+	 * Returns a matrix that can be used to counter position the `target` so that it fits and scales to the `manager`
+	 * @param {DisplayObject} target The object to be counter positioned
+	 * @param {BitmapCache} manager The cache manager to be aligned to
+	 * @returns {Matrix2D} The matrix that can be used used to counter position the container
+	 * @method _alignTargetToCache
+	 * @private
+	 */
+	p._alignTargetToCache = function(target, manager) {
+		if (manager._counterMatrix === null) {
+			manager._counterMatrix = target.getMatrix();
+		} else {
+			target.getMatrix(manager._counterMatrix);
+		}
+
+		var mtx = manager._counterMatrix;
 		mtx.scale(1/manager.scale, 1/manager.scale);
 		mtx = mtx.invert();
 		mtx.translate(-manager.offX/manager.scale*target.scaleX, -manager.offY/manager.scale*target.scaleY);
-		var container = this._cacheContainer;
-		container.children = [target];
-		container.transformMatrix = mtx;
 
-		this._backupBatchTextures(false);
-
-		if (filters && filters.length) {
-			this._drawFilters(target, filters, manager);
-		} else {
-			// is this for another stage or mine?
-			if (this.isCacheControlled) {
-				// draw item to canvas				I -> C
-				gl.clear(gl.COLOR_BUFFER_BIT);
-				this._batchDraw(container, gl, true);
-			} else {
-				gl.activeTexture(gl.TEXTURE0 + lastTextureSlot);
-				target.cacheCanvas = this.getTargetRenderTexture(target, manager._drawWidth, manager._drawHeight);
-				renderTexture = target.cacheCanvas;
-
-				// draw item to render texture		I -> T
-				gl.bindFramebuffer(gl.FRAMEBUFFER, renderTexture._frameBuffer);
-				this.updateViewport(manager._drawWidth, manager._drawHeight);
-				this._projectionMatrix = this._projectionMatrixFlip;
-				gl.clear(gl.COLOR_BUFFER_BIT);
-				this._batchDraw(container, gl, true);
-
-				gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-				this.updateViewport(wBackup, hBackup);
-			}
-		}
-
-		this._backupBatchTextures(true);
-
-		this.protectTextureSlot(lastTextureSlot, false);
-		this._activeShader = shaderBackup;
-		this._slotBlacklist = blackListBackup;
-	};
-
-	/**
-	 * Sub portion of _cacheDraw, split off for readability. Do not call independently.
-	 * @method _drawFilters
-	 * @param {DisplayObject} target The object we're drawing with a filter.
-	 * @param {Array} filters The filters we're drawing into cache.
-	 * @param {BitmapCache} manager The BitmapCache instance looking after the cache
-	 */
-	p._drawFilters = function (target, filters, manager) {
-		var gl = this._webGLContext;
-		var renderTexture;
-		var lastTextureSlot = this._maxTextureSlots-1;
-		var wBackup = this._viewportWidth, hBackup = this._viewportHeight;
-
-		var container = this._cacheContainer;
-		var filterCount = filters.length;
-
-		// we don't know which texture slot we're dealing with previously and we need one out of the way
-		// once we're using that slot activate it so when we make and bind our RenderTexture it's safe there
-		gl.activeTexture(gl.TEXTURE0 + lastTextureSlot);
-		renderTexture = this.getTargetRenderTexture(target, manager._drawWidth, manager._drawHeight);
-
-		// draw item to render texture		I -> T
-		gl.bindFramebuffer(gl.FRAMEBUFFER, renderTexture._frameBuffer);
-		this.updateViewport(manager._drawWidth, manager._drawHeight);
-		gl.clear(gl.COLOR_BUFFER_BIT);
-		this._batchDraw(container, gl, true);
-
-		// bind the result texture to slot 0 as all filters and cover draws assume original content is in slot 0
-		gl.activeTexture(gl.TEXTURE0);
-		gl.bindTexture(gl.TEXTURE_2D, renderTexture);
-		this.setTextureParams(gl);
-
-		var flipY = false;
-		var i = 0, filter = filters[i];
-		do { // this is safe because we wouldn't be in apply filters without a filter count of at least 1
-
-			// swap to correct shader
-			this._activeShader = this.getFilterShader(filter);
-			if (!this._activeShader) { continue; }
-
-			// now the old result is stored in slot 0, make a new render texture
-			gl.activeTexture(gl.TEXTURE0 + lastTextureSlot);
-			renderTexture = this.getTargetRenderTexture(target, manager._drawWidth, manager._drawHeight);
-			gl.bindFramebuffer(gl.FRAMEBUFFER, renderTexture._frameBuffer);
-
-			// draw result to render texture	R -> T
-			gl.viewport(0, 0, manager._drawWidth, manager._drawHeight);
-			gl.clear(gl.COLOR_BUFFER_BIT);
-			this._drawCover(gl, flipY);
-
-			// bind the result texture to slot 0 as all filters and cover draws assume original content is in slot 0
-			gl.activeTexture(gl.TEXTURE0);
-			gl.bindTexture(gl.TEXTURE_2D, renderTexture);
-			this.setTextureParams(gl);
-
-			// use flipping to keep things upright, things already cancel out on a single filter
-			// this needs to be here as multiPass is not accurate to _this_ frame until after shader acquisition
-			if (filterCount > 1 || filters[0]._multiPass) {
-				flipY = !flipY;
-			}
-
-			// work through the multipass if it's there, otherwise move on
-			filter = filter._multiPass !== null ? filter._multiPass : filters[++i];
-		} while (filter);
-
-		// is this for another stage or mine
-		if (this.isCacheControlled) {
-			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-			this.updateViewport(wBackup, hBackup);
-
-			// draw result to canvas			R -> C
-			this._activeShader = this.getFilterShader(this);
-			gl.clear(gl.COLOR_BUFFER_BIT);
-			this._drawCover(gl, flipY);
-		} else {
-			//TODO: DHG: this is less than ideal. A flipped initial render for this circumstance might help. Adjust the perspective matrix?
-			if (flipY) {
-				gl.activeTexture(gl.TEXTURE0 + lastTextureSlot);
-				renderTexture = this.getTargetRenderTexture(target, manager._drawWidth, manager._drawHeight);
-				gl.bindFramebuffer(gl.FRAMEBUFFER, renderTexture._frameBuffer);
-
-				this._activeShader = this.getFilterShader(this);
-				gl.viewport(0, 0, manager._drawWidth, manager._drawHeight);
-				gl.clear(gl.COLOR_BUFFER_BIT);
-				this._drawCover(gl, !flipY);
-			}
-			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-			this.updateViewport(wBackup, hBackup);
-
-			// make sure the last texture is the active thing to draw
-			target.cacheCanvas = renderTexture;
-		}
+		return mtx;
 	};
 
 	/**
 	 * Add all the contents of a container to the pending buffers, called recursively on each container. This may
 	 * trigger a draw if a buffer runs out of space. This is the main workforce of the render loop.
-	 * @method _appendToBatchGroup
+	 * @method _appendToBatch
 	 * @param {Container} container The {{#crossLink "Container"}}{{/crossLink}} that contains everything to be drawn.
-	 * @param {WebGLRenderingContext} gl The canvas WebGL context object to draw into.
 	 * @param {Matrix2D} concatMtx The effective (concatenated) transformation matrix when beginning this container
 	 * @param {Number} concatAlpha The effective (concatenated) alpha when beginning this container
-	 * @param {Boolean} ignoreCache Don't use an element's cache during this draw
+	 * @param {Boolean} [ignoreCache=false] Don't use an element's cache during this draw
 	 * @protected
 	 */
-	p._appendToBatchGroup = function (container, gl, concatMtx, concatAlpha, ignoreCache) {
+	p._appendToBatch = function (container, concatMtx, concatAlpha, ignoreCache) {
+		var gl = this._webGLContext;
+
 		// sort out shared properties
-		if (!container._glMtx) { container._glMtx = new createjs.Matrix2D(); }
 		var cMtx = container._glMtx;
 		cMtx.copy(concatMtx);
-		if (container.transformMatrix) {
+		if (container.transformMatrix !== null) {
 			cMtx.appendMatrix(container.transformMatrix);
 		} else {
 			cMtx.appendTransform(
@@ -10819,6 +11619,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 			);
 		}
 
+		var previousRenderMode = this._renderMode;
+		if (container.compositeOperation) {
+			this._updateRenderMode(container.compositeOperation);
+		}
+
 		// sub components of figuring out the position an object holds
 		var subL, subT, subR, subB;
 
@@ -10826,28 +11631,57 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var l = container.children.length;
 		for (var i = 0; i < l; i++) {
 			var item = container.children[i];
+			var useCache = (!ignoreCache && item.cacheCanvas) || false;
 
-			if (!(item.visible && concatAlpha)) { continue; }
-			if (!item.cacheCanvas || ignoreCache) {
+			if (!(item.visible && concatAlpha > 0.0035)) { continue; }
+			var itemAlpha = item.alpha;
+
+			if (useCache === false) {
 				if (item._updateState){
 					item._updateState();
 				}
-				if (item.children) {
-					this._appendToBatchGroup(item, gl, cMtx, item.alpha * concatAlpha);
-					continue;
+
+				if(!this._directDraw && (!ignoreCache && item.cacheCanvas === null && item.filters !== null && item.filters.length)) {
+					var bounds = null;
+					if (item.bitmapCache === null) {
+						bounds = item.getBounds();
+						item.bitmapCache = new createjs.BitmapCache();
+						item.bitmapCache._autoGenerated = true;
+					}
+					if (item.bitmapCache._autoGenerated) {
+						this.batchReason = "cachelessFilterInterupt";
+						this._renderBatch();					// <----------------------------------------------------
+
+						item.alpha = 1;
+						var shaderBackup = this._activeShader;
+						bounds = bounds || item.getBounds();
+						item.bitmapCache.define(item, bounds.x, bounds.y, bounds.width, bounds.height, 1, {useGL:this});
+						useCache = item.bitmapCache._cacheCanvas;
+
+						item.alpha = itemAlpha;
+						this._activeShader = shaderBackup;
+						gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureOutput._frameBuffer);
+					}
 				}
 			}
 
+			if (useCache === false && item.children) {
+				this._appendToBatch(item, cMtx, itemAlpha * concatAlpha);
+				continue;
+			}
+
+			var containerRenderMode = this._renderMode;
+			if (item.compositeOperation) {
+				this._updateRenderMode(item.compositeOperation);
+			}
+
 			// check for overflowing batch, if yes then force a render
-			// TODO: DHG: consider making this polygon count dependant for things like vector draws
-			if (this.batchCardCount+1 > this._maxCardsPerBatch) {
+			if (this._batchVertexCount + StageGL.INDICIES_PER_CARD > this._maxBatchVertexCount) {
 				this.batchReason = "vertexOverflow";
-				this._drawBuffers(gl);					// <------------------------------------------------------------
-				this.batchCardCount = 0;
+				this._renderBatch();					// <------------------------------------------------------------
 			}
 
 			// keep track of concatenated position
-			if (!item._glMtx) { item._glMtx = new createjs.Matrix2D(); }
 			var iMtx = item._glMtx;
 			iMtx.copy(cMtx);
 			if (item.transformMatrix) {
@@ -10862,34 +11696,34 @@ createjs.deprecate = function(fallbackMethod, name) {
 			}
 
 			var uvRect, texIndex, image, frame, texture, src;
-			var useCache = item.cacheCanvas && !ignoreCache;
 
-			if (item._webGLRenderStyle === 2 || useCache) {			// BITMAP / Cached Canvas
-				image = (ignoreCache?false:item.cacheCanvas) || item.image;
-			} else if (item._webGLRenderStyle === 1) {											// SPRITE
-				frame = item.spriteSheet.getFrame(item.currentFrame);	//TODO: Faster way?
+			// get the image data, or abort if not present
+			// BITMAP / Cached Canvas
+			if (item._webGLRenderStyle === 2 || useCache !== false) {
+				image = useCache === false ? item.image : useCache;
+
+			// SPRITE
+			} else if (item._webGLRenderStyle === 1) {
+				frame = item.spriteSheet.getFrame(item.currentFrame);
 				if (frame === null) { continue; }
 				image = frame.image;
-			} else {																			// MISC (DOM objects render themselves later)
+
+			// MISC (DOM objects render themselves later)
+			} else {
 				continue;
 			}
-
-			var uvs = this._uvs;
-			var vertices = this._vertices;
-			var texI = this._indices;
-			var alphas = this._alphas;
+			if (!image) { continue; }
 
 			// calculate texture
-			if (!image) { continue; }
 			if (image._storeID === undefined) {
 				// this texture is new to us so load it and add it to the batch
 				texture = this._loadTextureImage(gl, image);
-				this._insertTextureInBatch(gl, texture);
 			} else {
 				// fetch the texture (render textures know how to look themselves up to simplify this logic)
 				texture = this._textureDictionary[image._storeID];
-				if (!texture){
-					if (this.vocalDebug){ console.log("Texture should not be looked up while not being stored."); }
+
+				if (!texture){ //TODO: this should really not occur but has due to bugs, hopefully this can be removed eventually
+					if (this.vocalDebug){ console.log("Image source should not be lookup a non existent texture, please report a bug."); }
 					continue;
 				}
 
@@ -10899,16 +11733,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 				}
 			}
 			texIndex = texture._activeIndex;
+			image._drawID = this._drawID;
 
-			if (item._webGLRenderStyle === 2 || useCache) {			// BITMAP / Cached Canvas
-				if (!useCache && item.sourceRect) {
+			// BITMAP / Cached Canvas
+			if (item._webGLRenderStyle === 2 || useCache !== false) {
+				if (useCache === false && item.sourceRect) {
 					// calculate uvs
 					if (!item._uvRect) { item._uvRect = {}; }
 					src = item.sourceRect;
 					uvRect = item._uvRect;
-					uvRect.t = (src.y)/image.height;
+					uvRect.t = 1 - ((src.y)/image.height);
 					uvRect.l = (src.x)/image.width;
-					uvRect.b = (src.y + src.height)/image.height;
+					uvRect.b = 1 - ((src.y + src.height)/image.height);
 					uvRect.r = (src.x + src.width)/image.width;
 
 					// calculate vertices
@@ -10918,16 +11754,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 					// calculate uvs
 					uvRect = StageGL.UV_RECT;
 					// calculate vertices
-					if (useCache) {
+					if (useCache === false) {
+						subL = 0;						subT = 0;
+						subR = image.width+subL;		subB = image.height+subT;
+					} else {
 						src = item.bitmapCache;
 						subL = src.x+(src._filterOffX/src.scale);	subT = src.y+(src._filterOffY/src.scale);
 						subR = (src._drawWidth/src.scale)+subL;		subB = (src._drawHeight/src.scale)+subT;
-					} else {
-						subL = 0;						subT = 0;
-						subR = image.width+subL;		subB = image.height+subT;
 					}
 				}
-			} else if (item._webGLRenderStyle === 1) {											// SPRITE
+
+			// SPRITE
+			} else if (item._webGLRenderStyle === 1) {
 				var rect = frame.rect;
 
 				// calculate uvs
@@ -10941,120 +11779,210 @@ createjs.deprecate = function(fallbackMethod, name) {
 				subR = rect.width-frame.regX;					subB = rect.height-frame.regY;
 			}
 
-			// These must be calculated here else a forced draw might happen after they're set
-			var offV1 = this.batchCardCount*StageGL.INDICIES_PER_CARD;		// offset for 1 component vectors
-			var offV2 = offV1*2;											// offset for 2 component vectors
+			var spacing = 0;
+			var cfg =  this._activeConfig;
+			var vpos = cfg.position.array;
+			var uvs = cfg.uv.array;
+			var texI = cfg.texture.array;
+			var alphas = cfg.alpha.array;
 
-			//DHG: See Matrix2D.transformPoint for why this math specifically
 			// apply vertices
-			vertices[offV2] =		subL *iMtx.a + subT *iMtx.c +iMtx.tx;		vertices[offV2+1] =		subL *iMtx.b + subT *iMtx.d +iMtx.ty;
-			vertices[offV2+2] =		subL *iMtx.a + subB *iMtx.c +iMtx.tx;		vertices[offV2+3] =		subL *iMtx.b + subB *iMtx.d +iMtx.ty;
-			vertices[offV2+4] =		subR *iMtx.a + subT *iMtx.c +iMtx.tx;		vertices[offV2+5] =		subR *iMtx.b + subT *iMtx.d +iMtx.ty;
-			vertices[offV2+6] =		vertices[offV2+2];							vertices[offV2+7] =		vertices[offV2+3];
-			vertices[offV2+8] =		vertices[offV2+4];							vertices[offV2+9] =		vertices[offV2+5];
-			vertices[offV2+10] =	subR *iMtx.a + subB *iMtx.c +iMtx.tx;		vertices[offV2+11] =	subR *iMtx.b + subB *iMtx.d +iMtx.ty;
+			spacing = cfg.position.spacing;
+			var vtxOff = this._batchVertexCount * spacing + cfg.position.offset;
+			vpos[vtxOff] = subL*iMtx.a + subT*iMtx.c + iMtx.tx;    vpos[vtxOff+1] = subL*iMtx.b + subT*iMtx.d + iMtx.ty;
+			vtxOff += spacing;
+			vpos[vtxOff] = subL*iMtx.a + subB*iMtx.c + iMtx.tx;    vpos[vtxOff+1] = subL*iMtx.b + subB*iMtx.d + iMtx.ty;
+			vtxOff += spacing;
+			vpos[vtxOff] = subR*iMtx.a + subT*iMtx.c + iMtx.tx;    vpos[vtxOff+1] = subR*iMtx.b + subT*iMtx.d + iMtx.ty;
+			vtxOff += spacing;
+			vpos[vtxOff] = subL*iMtx.a + subB*iMtx.c + iMtx.tx;    vpos[vtxOff+1] = subL*iMtx.b + subB*iMtx.d + iMtx.ty;
+			vtxOff += spacing;
+			vpos[vtxOff] = subR*iMtx.a + subT*iMtx.c + iMtx.tx;    vpos[vtxOff+1] = subR*iMtx.b + subT*iMtx.d + iMtx.ty;
+			vtxOff += spacing;
+			vpos[vtxOff] = subR*iMtx.a + subB*iMtx.c + iMtx.tx;    vpos[vtxOff+1] = subR*iMtx.b + subB*iMtx.d + iMtx.ty;
 
 			// apply uvs
-			uvs[offV2] =	uvRect.l;			uvs[offV2+1] =	uvRect.t;
-			uvs[offV2+2] =	uvRect.l;			uvs[offV2+3] =	uvRect.b;
-			uvs[offV2+4] =	uvRect.r;			uvs[offV2+5] =	uvRect.t;
-			uvs[offV2+6] =	uvRect.l;			uvs[offV2+7] =	uvRect.b;
-			uvs[offV2+8] =	uvRect.r;			uvs[offV2+9] =	uvRect.t;
-			uvs[offV2+10] =	uvRect.r;			uvs[offV2+11] =	uvRect.b;
+			spacing = cfg.uv.spacing;
+			var uvOff = this._batchVertexCount * spacing + cfg.uv.offset;
+			uvs[uvOff] = uvRect.l;        uvs[uvOff+1] = uvRect.t;
+			uvOff += spacing;
+			uvs[uvOff] = uvRect.l;        uvs[uvOff+1] = uvRect.b;
+			uvOff += spacing;
+			uvs[uvOff] = uvRect.r;        uvs[uvOff+1] = uvRect.t;
+			uvOff += spacing;
+			uvs[uvOff] = uvRect.l;        uvs[uvOff+1] = uvRect.b;
+			uvOff += spacing;
+			uvs[uvOff] = uvRect.r;        uvs[uvOff+1] = uvRect.t;
+			uvOff += spacing;
+			uvs[uvOff] = uvRect.r;        uvs[uvOff+1] = uvRect.b;
 
 			// apply texture
-			texI[offV1] = texI[offV1+1] = texI[offV1+2] = texI[offV1+3] = texI[offV1+4] = texI[offV1+5] = texIndex;
+			spacing = cfg.texture.spacing;
+			var texOff = this._batchVertexCount * spacing + cfg.texture.offset;
+			texI[texOff] = texIndex;
+			texOff += spacing;
+			texI[texOff] = texIndex;
+			texOff += spacing;
+			texI[texOff] = texIndex;
+			texOff += spacing;
+			texI[texOff] = texIndex;
+			texOff += spacing;
+			texI[texOff] = texIndex;
+			texOff += spacing;
+			texI[texOff] = texIndex;
 
 			// apply alpha
-			alphas[offV1] = alphas[offV1+1] = alphas[offV1+2] = alphas[offV1+3] = alphas[offV1+4] = alphas[offV1+5] = item.alpha * concatAlpha;
+			spacing = cfg.alpha.spacing;
+			var aOff = this._batchVertexCount * spacing + cfg.alpha.offset;
+			alphas[aOff] = itemAlpha * concatAlpha;
+			aOff += spacing;
+			alphas[aOff] = itemAlpha * concatAlpha;
+			aOff += spacing;
+			alphas[aOff] = itemAlpha * concatAlpha;
+			aOff += spacing;
+			alphas[aOff] = itemAlpha * concatAlpha;
+			aOff += spacing;
+			alphas[aOff] = itemAlpha * concatAlpha;
+			aOff += spacing;
+			alphas[aOff] = itemAlpha * concatAlpha;
 
-			this.batchCardCount++;
+			this._batchVertexCount += StageGL.INDICIES_PER_CARD;
+
+			if (this._immediateRender) {
+				this._activeConfig = this._attributeConfig["default"];
+				this._immediateBatchRender();
+			}
+
+			if (this._renderMode !== containerRenderMode) {
+				this._updateRenderMode(containerRenderMode);
+			}
 		}
+
+		if (this._renderMode !== previousRenderMode) {
+			this._updateRenderMode(previousRenderMode);
+		}
+	};
+
+	/**
+	 * The shader or effect needs to be drawn immediately, sub function of `_appendToBatch`
+	 * @method _immediateBatchRender
+	 * @protected
+	 */
+	p._immediateBatchRender = function() {
+		var gl = this._webGLContext;
+
+		if (this._batchTextureConcat === null){
+			this._batchTextureConcat = this.getRenderBufferTexture(this._viewportWidth, this._viewportHeight);
+		} else {
+			this.resizeTexture(this._batchTextureConcat, this._viewportWidth, this._viewportHeight);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureConcat._frameBuffer);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+		}
+		if (this._batchTextureTemp === null){
+			this._batchTextureTemp = this.getRenderBufferTexture(this._viewportWidth, this._viewportHeight);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureTemp._frameBuffer);
+		} else {
+			this.resizeTexture(this._batchTextureTemp, this._viewportWidth, this._viewportHeight);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureTemp._frameBuffer);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+		}
+
+		var swap = this._batchTextureOutput;
+		this._batchTextureOutput = this._batchTextureConcat;
+		this._batchTextureConcat = swap;
+
+		this._activeShader = this._mainShader;
+		this.batchReason = "immediatePrep";
+		this._renderBatch();//<-----------------------------------------------------------------------------------------
+
+		this.batchReason = "immediateResults";
+		this._drawCover(this._batchTextureOutput._frameBuffer, this._batchTextureConcat, this._batchTextureTemp);
+
+		gl.bindFramebuffer(gl.FRAMEBUFFER, this._batchTextureOutput._frameBuffer);
 	};
 
 	/**
 	 * Draws all the currently defined cards in the buffer to the render surface.
-	 * @method _drawBuffers
-	 * @param {WebGLRenderingContext} gl The canvas WebGL context object to draw into.
+	 * @method _renderBatch
 	 * @protected
 	 */
-	p._drawBuffers = function (gl) {
-		if (this.batchCardCount <= 0) { return; }	// prevents error logs on stages filled with un-renederable content.
+	p._renderBatch = function () {
+		if (this._batchVertexCount <= 0) { return; }	// prevents error logs on stages filled with un-renederable content.
+		var gl = this._webGLContext;
+		this._renderPerDraw++;
 
 		if (this.vocalDebug) {
-			console.log("Draw["+ this._drawID +":"+ this._batchID +"] : "+ this.batchReason);
+			console.log("Batch["+ this._drawID +":"+ this._batchID +"] : "+ this.batchReason);
 		}
 		var shaderProgram = this._activeShader;
-		var vertexPositionBuffer = this._vertexPositionBuffer;
-		var textureIndexBuffer = this._textureIndexBuffer;
-		var uvPositionBuffer = this._uvPositionBuffer;
-		var alphaBuffer = this._alphaBuffer;
+		var pc, config = this._activeConfig;
 
 		gl.useProgram(shaderProgram);
 
-		gl.bindBuffer(gl.ARRAY_BUFFER, vertexPositionBuffer);
-		gl.vertexAttribPointer(shaderProgram.vertexPositionAttribute, vertexPositionBuffer.itemSize, gl.FLOAT, false, 0, 0);
-		gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._vertices);
+		pc = config.position;
+		gl.bindBuffer(gl.ARRAY_BUFFER, pc.buffer);
+		gl.vertexAttribPointer(shaderProgram.positionAttribute, pc.size, pc.type, false, pc.stride, pc.offB);
+		gl.bufferSubData(gl.ARRAY_BUFFER, 0, pc.array);
 
-		gl.bindBuffer(gl.ARRAY_BUFFER, textureIndexBuffer);
-		gl.vertexAttribPointer(shaderProgram.textureIndexAttribute, textureIndexBuffer.itemSize, gl.FLOAT, false, 0, 0);
-		gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._indices);
+		pc = config.texture;
+		gl.bindBuffer(gl.ARRAY_BUFFER, pc.buffer);
+		gl.vertexAttribPointer(shaderProgram.textureIndexAttribute, pc.size, pc.type, false, pc.stride, pc.offB);
+		gl.bufferSubData(gl.ARRAY_BUFFER, 0, pc.array);
 
-		gl.bindBuffer(gl.ARRAY_BUFFER, uvPositionBuffer);
-		gl.vertexAttribPointer(shaderProgram.uvPositionAttribute, uvPositionBuffer.itemSize, gl.FLOAT, false, 0, 0);
-		gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._uvs);
+		pc = config.uv;
+		gl.bindBuffer(gl.ARRAY_BUFFER, pc.buffer);
+		gl.vertexAttribPointer(shaderProgram.uvPositionAttribute, pc.size, pc.type, false, pc.stride, pc.offB);
+		gl.bufferSubData(gl.ARRAY_BUFFER, 0, pc.array);
 
-		gl.bindBuffer(gl.ARRAY_BUFFER, alphaBuffer);
-		gl.vertexAttribPointer(shaderProgram.alphaAttribute, alphaBuffer.itemSize, gl.FLOAT, false, 0, 0);
-		gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._alphas);
+		pc = config.alpha;
+		gl.bindBuffer(gl.ARRAY_BUFFER, pc.buffer);
+		gl.vertexAttribPointer(shaderProgram.alphaAttribute, pc.size, pc.type, false, pc.stride, pc.offB);
+		gl.bufferSubData(gl.ARRAY_BUFFER, 0, pc.array);
 
 		gl.uniformMatrix4fv(shaderProgram.pMatrixUniform, gl.FALSE, this._projectionMatrix);
 
 		for (var i = 0; i < this._batchTextureCount; i++) {
-			var texture = this._batchTextures[i];
 			gl.activeTexture(gl.TEXTURE0 + i);
-			gl.bindTexture(gl.TEXTURE_2D, texture);
-			this.setTextureParams(gl, texture.isPOT);
+			gl.bindTexture(gl.TEXTURE_2D, this._batchTextures[i]);
 		}
 
-		gl.drawArrays(gl.TRIANGLES, 0, this.batchCardCount*StageGL.INDICIES_PER_CARD);
+		gl.drawArrays(gl.TRIANGLES, 0, this._batchVertexCount);
+
+		this._batchVertexCount = 0;
 		this._batchID++;
 	};
 
 	/**
-	 * Draws a card that covers the entire render surface. Mainly used for filters.
-	 * @method _drawBuffers
-	 * @param {WebGLRenderingContext} gl The canvas WebGL context object to draw into.
-	 * @param {Boolean} flipY Covers are used for things like RenderTextures and because of 3D vs Canvas space this can
-	 * end up meaning the `y` space sometimes requires flipping in the render.
+	 * Draws a card that covers the entire render surface. Mainly used for filters and composite operations.
+	 * @method _renderCover
 	 * @protected
 	 */
-	p._drawCover = function (gl, flipY) {
-		if (this._isDrawing > 0) {
-			this._drawBuffers(gl);
-		}
+	p._renderCover = function () {
+		var gl = this._webGLContext;
+		this._renderPerDraw++;
 
 		if (this.vocalDebug) {
-			console.log("Draw["+ this._drawID +":"+ this._batchID +"] : "+ "Cover");
+			console.log("Cover["+ this._drawID +":"+ this._batchID +"] : "+ this.batchReason);
 		}
 		var shaderProgram = this._activeShader;
-		var vertexPositionBuffer = this._vertexPositionBuffer;
-		var uvPositionBuffer = this._uvPositionBuffer;
+		var pc, config = this._attributeConfig.default;
 
-		gl.clear(gl.COLOR_BUFFER_BIT);
 		gl.useProgram(shaderProgram);
 
-		gl.bindBuffer(gl.ARRAY_BUFFER, vertexPositionBuffer);
-		gl.vertexAttribPointer(shaderProgram.vertexPositionAttribute, vertexPositionBuffer.itemSize, gl.FLOAT, false, 0, 0);
+		pc = config.position;
+		gl.bindBuffer(gl.ARRAY_BUFFER, pc.buffer);
+		gl.vertexAttribPointer(shaderProgram.positionAttribute, pc.size, pc.type, false, pc.stride, pc.offB);
 		gl.bufferSubData(gl.ARRAY_BUFFER, 0, StageGL.COVER_VERT);
-		gl.bindBuffer(gl.ARRAY_BUFFER, uvPositionBuffer);
-		gl.vertexAttribPointer(shaderProgram.uvPositionAttribute, uvPositionBuffer.itemSize, gl.FLOAT, false, 0, 0);
-		gl.bufferSubData(gl.ARRAY_BUFFER, 0, flipY?StageGL.COVER_UV_FLIP:StageGL.COVER_UV);
+
+		pc = config.uv;
+		gl.bindBuffer(gl.ARRAY_BUFFER, pc.buffer);
+		gl.vertexAttribPointer(shaderProgram.uvPositionAttribute, pc.size, pc.type, false, pc.stride, pc.offB);
+		gl.bufferSubData(gl.ARRAY_BUFFER, 0, StageGL.COVER_UV);
 
 		gl.uniform1i(shaderProgram.samplerUniform, 0);
-		gl.uniform1f(shaderProgram.uprightUniform, flipY?0:1);
 
 		gl.drawArrays(gl.TRIANGLES, 0, StageGL.INDICIES_PER_CARD);
+		this._batchID++; // while this isn't a batch, this fixes issues with expected textures in expected places
 	};
 
 	createjs.StageGL = createjs.promote(StageGL, "Stage");
@@ -11064,8 +11992,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Bitmap.js
 //##############################################################################
 
-(function() {
+this.createjs = this.createjs||{};
 
+(function() {
+	
 	/**
 	 * A Bitmap represents an Image, Canvas, or Video in the display list. A Bitmap can be instantiated using an existing
 	 * HTML element, or a string.
@@ -11098,8 +12028,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function Bitmap(imageOrUri) {
 		this.DisplayObject_constructor();
-
-
+		
+		
 	// public properties:
 		/**
 		 * The source image to display. This can be a CanvasImageSource
@@ -11114,7 +12044,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} else {
 			this.image = imageOrUri;
 		}
-
+	
 		/**
 		 * Specifies an area of the source image to draw. If omitted, the whole image will be drawn.
 		 * Notes:
@@ -11129,14 +12059,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.sourceRect = null;
 
 	// private properties:
-		/**
-		 * Docced in superclass.
-		 */
+		// Docced in superclass
 		this._webGLRenderStyle = createjs.DisplayObject._StageGL_BITMAP;
 	}
 	var p = createjs.extend(Bitmap, createjs.DisplayObject);
-
-
+	
+	
 // public methods:
 	/**
 	 * Constructor alias for backwards compatibility. This method will be removed in future versions.
@@ -11190,10 +12118,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		return true;
 	};
-
+	
 	//Note, the doc sections below document using the specified APIs (from DisplayObject)  from
 	//Bitmap. This is why they have no method implementations.
-
+	
 	/**
 	 * Because the content of a Bitmap is already in a simple format, cache is unnecessary for Bitmap instances.
 	 * You should <b>not</b> cache Bitmap instances as it can degrade performance.
@@ -11203,7 +12131,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * method.
 	 * @method cache
 	 **/
-
+	
 	/**
 	 * Because the content of a Bitmap is already in a simple format, cache is unnecessary for Bitmap instances.
 	 * You should <b>not</b> cache Bitmap instances as it can degrade performance.
@@ -11213,7 +12141,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * method.
 	 * @method updateCache
 	 **/
-
+	
 	/**
 	 * Because the content of a Bitmap is already in a simple format, cache is unnecessary for Bitmap instances.
 	 * You should <b>not</b> cache Bitmap instances as it can degrade performance.
@@ -11224,9 +12152,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method uncache
 	 **/
 
-	/**
-	 * Docced in superclass.
-	 */
+	// Docced in superclass
 	p.getBounds = function() {
 		var rect = this.DisplayObject_getBounds();
 		if (rect) { return rect; }
@@ -11234,7 +12160,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var hasContent = (image && (image.naturalWidth || image.getContext || image.readyState >= 2));
 		return hasContent ? this._rectangle.setValues(0, 0, o.width, o.height) : null;
 	};
-
+	
 	/**
 	 * Returns a clone of the Bitmap instance.
 	 * @method clone
@@ -11243,13 +12169,16 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p.clone = function(node) {
 		var image = this.image;
-		if(image && node){ image = image.cloneNode(); }
+		if(image && node){
+			image = image.cloneNode();
+			image.src = image.src; // IE cloneNode bug fix
+		}
 		var o = new Bitmap(image);
 		if (this.sourceRect) { o.sourceRect = this.sourceRect.clone(); }
 		this._cloneProps(o);
 		return o;
 	};
-
+	
 	/**
 	 * Returns a string representation of this object.
 	 * @method toString
@@ -11259,7 +12188,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return "[Bitmap (name="+  this.name +")]";
 	};
 
-
+	
 	createjs.Bitmap = createjs.promote(Bitmap, "DisplayObject");
 }());
 
@@ -11267,8 +12196,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Sprite.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -11297,8 +12227,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function Sprite(spriteSheet, frameOrAnimation) {
 		this.DisplayObject_constructor();
-
-
+		
+		
 	// public properties:
 		/**
 		 * The frame index that will be drawn when draw is called. Note that with some {{#crossLink "SpriteSheet"}}{{/crossLink}}
@@ -11309,7 +12239,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 **/
 		this.currentFrame = 0;
-
+	
 		/**
 		 * Returns the name of the currently playing animation.
 		 * @property currentAnimation
@@ -11318,7 +12248,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 **/
 		this.currentAnimation = null;
-
+	
 		/**
 		 * Prevents the animation from advancing each tick automatically. For example, you could create a sprite
 		 * sheet of icons, set paused to true, and display the appropriate icon by setting <code>currentFrame</code>.
@@ -11327,7 +12257,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default false
 		 **/
 		this.paused = true;
-
+	
 		/**
 		 * The SpriteSheet instance to play back. This includes the source image, frame dimensions, and frame
 		 * data. See {{#crossLink "SpriteSheet"}}{{/crossLink}} for more information.
@@ -11336,7 +12266,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 **/
 		this.spriteSheet = spriteSheet;
-
+	
 		/**
 		 * Specifies the current frame index within the currently playing animation. When playing normally, this will increase
 		 * from 0 to n-1, where n is the number of frames in the current animation.
@@ -11349,7 +12279,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 **/
 		this.currentAnimationFrame = 0;
-
+	
 		/**
 		 * By default Sprite instances advance one frame per tick. Specifying a framerate for the Sprite (or its related
 		 * SpriteSheet) will cause it to advance based on elapsed time between ticks as appropriate to maintain the target
@@ -11366,8 +12296,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 **/
 		this.framerate = 0;
-
-
+	
+	
 	// private properties:
 		/**
 		 * Current animation object.
@@ -11377,7 +12307,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default null
 		 **/
 		this._animation = null;
-
+	
 		/**
 		 * Current frame index.
 		 * @property _currentFrame
@@ -11386,7 +12316,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default null
 		 **/
 		this._currentFrame = null;
-
+		
 		/**
 		 * Skips the next auto advance. Used by gotoAndPlay to avoid immediately jumping to the next frame
 		 * @property _skipAdvance
@@ -11396,9 +12326,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 **/
 		this._skipAdvance = false;
 
-		/**
-		 * Docced in superclass.
-		 */
+		// Docced in superclass
 		this._webGLRenderStyle = createjs.DisplayObject._StageGL_SPRITE;
 
 		if (frameOrAnimation != null) { this.gotoAndPlay(frameOrAnimation); }
@@ -11424,7 +12352,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {String} next The name of the next animation that will be played, or null. This will be the same as name if the animation is looping.
 	 * @since 0.6.0
 	 */
-
+	 
 	/**
 	 * Dispatched any time the current frame changes. For example, this could be due to automatic advancement on a tick,
 	 * or calling gotoAndPlay() or gotoAndStop().
@@ -11542,7 +12470,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var t = (fps && time != null) ? time/(1000/fps) : 1;
 		this._normalizeFrame(t);
 	};
-
+	
 	/**
 	 * Returns a {{#crossLink "Rectangle"}}{{/crossLink}} instance defining the bounds of the current frame relative to
 	 * the origin. For example, a 90 x 70 frame with <code>regX=50</code> and <code>regY=40</code> would return a
@@ -11591,13 +12519,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 		o.paused = this.paused;
 		o.currentAnimationFrame = this.currentAnimationFrame;
 		o.framerate = this.framerate;
-
+		
 		o._animation = this._animation;
 		o._currentFrame = this._currentFrame;
 		o._skipAdvance = this._skipAdvance;
 		return o;
 	};
-
+	
 	/**
 	 * Advances the <code>currentFrame</code> if paused is not true. This is called automatically when the {{#crossLink "Stage"}}{{/crossLink}}
 	 * ticks.
@@ -11625,7 +12553,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var paused = this.paused;
 		var frame = this._currentFrame;
 		var l;
-
+		
 		if (animation) {
 			var speed = animation.speed || 1;
 			var animFrame = this.currentAnimationFrame;
@@ -11647,7 +12575,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 				animFrame += frameDelta * speed;
 			}
 			this.currentAnimationFrame = animFrame;
-			this._currentFrame = animation.frames[animFrame | 0]
+			this._currentFrame = animation.frames[animFrame | 0];
 		} else {
 			frame = (this._currentFrame += frameDelta);
 			l = this.spriteSheet.getNumFrames();
@@ -11718,8 +12646,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Shape.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -11748,8 +12677,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	function Shape(graphics) {
 		this.DisplayObject_constructor();
-
-
+		
+		
 	// public properties:
 		/**
 		 * The graphics instance to display.
@@ -11823,8 +12752,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Text.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -11935,6 +12865,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Number
 		 **/
 		this.lineWidth = null;
+
+		/**
+		 * The type of corner created, when two lines meet.  Any of "bevel", "round", and "miter". Default is "miter".
+		 * @property lineJoin
+		 * @type String
+		 **/
+		this.lineJoin = "miter";
+
+		/**
+		 * The miter length is the distance between the inner corner and the outer corner where two lines meet. Default is 10.
+		 * @property miterLimit
+		 * @type Number
+		 **/
+		this.miterLimit = 10;
 	}
 	var p = createjs.extend(Text, createjs.DisplayObject);
 
@@ -11949,8 +12893,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @private
 	 **/
 	var canvas = (createjs.createCanvas?createjs.createCanvas():document.createElement("canvas"));
-	if (canvas.getContext) { Text._workingContext = canvas.getContext("2d"); canvas.width = canvas.height = 1; }
-
+	if (canvas.getContext) {
+		Text._workingContext = createjs.get2DContext(canvas);
+		canvas.width = canvas.height = 1;
+	}
 
 // constants:
 	/**
@@ -11999,7 +12945,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (this.DisplayObject_draw(ctx, ignoreCache)) { return true; }
 
 		var col = this.color || "#000";
-		if (this.outline) { ctx.strokeStyle = col; ctx.lineWidth = this.outline*1; }
+		if (this.outline) {
+			ctx.strokeStyle = col;
+			ctx.lineWidth = this.outline*1;
+			ctx.miterLimit = this.miterLimit;
+			ctx.lineJoin = this.lineJoin;
+		}
 		else { ctx.fillStyle = col; }
 
 		this._drawText(this._prepContext(ctx));
@@ -12037,9 +12988,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return this._drawText(null,{}).height;
 	};
 
-	/**
-	 * Docced in superclass.
-	 */
+	// Docced in superclass
 	p.getBounds = function() {
 		var rect = this.DisplayObject_getBounds();
 		if (rect) { return rect; }
@@ -12216,8 +13165,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // BitmapText.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 
 // constructor:
@@ -12342,6 +13292,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * Sprite object pool.
+	 * @property _spritePool
 	 * @type {Array}
 	 * @static
 	 * @private
@@ -12350,18 +13301,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 
 // public methods:
-	/**
-	 * Docced in superclass.
-	 **/
+	// Docced in superclass
 	p.draw = function(ctx, ignoreCache) {
 		if (this.DisplayObject_draw(ctx, ignoreCache)) { return; }
 		this._updateState();
 		this.Container_draw(ctx, ignoreCache);
 	};
 
-	/**
-	 * Docced in superclass.
-	 **/
+	// Docced in superclass
 	p.getBounds = function() {
 		this._updateText();
 		return this.Container_getBounds();
@@ -12407,9 +13354,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 
 // private methods:
-	/**
-	 * Docced in superclass.
-	 **/
+	// Docced in superclass
 	p._updateState = function() {
 		this._updateText();
 	};
@@ -12484,7 +13429,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p._updateText = function() {
 		var x=0, y=0, o=this._oldProps, change=false, spaceW=this.spaceWidth, lineH=this.lineHeight, ss=this.spriteSheet;
-		var pool=BitmapText._spritePool, kids=this.children, childIndex=0, numKids=kids.length, sprite;
+		var pool=BitmapText._spritePool, kids=this.children, childIndex=0, numKids=kids.length, sprite, spriteBounds;
 
 		for (var n in o) {
 			if (o[n] != this[n]) {
@@ -12522,11 +13467,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 			}
 			sprite.spriteSheet = ss;
 			sprite.gotoAndStop(index);
-			sprite.x = x;
+			spriteBounds = sprite.getBounds();
+			sprite.x = x - spriteBounds.x;
 			sprite.y = y;
 			childIndex++;
 
-			x += sprite.getBounds().width + this.letterSpacing;
+			x += spriteBounds.width + this.letterSpacing;
 		}
 		while (numKids > childIndex) {
 			 // faster than removeChild.
@@ -12545,8 +13491,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // MovieClip.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -12584,15 +13531,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 *      mc.gotoAndPlay("start");
 	 *
-	 * It is recommended to use <code>tween.to()</code> to animate and set properties (use no duration to have it set
-	 * immediately), and the <code>tween.wait()</code> method to create delays between animations. Note that using the
-	 * <code>tween.set()</code> method to affect properties will likely not provide the desired result.
+	 * It is recommended to use `tween.to()` to animate and set properties (use no duration to have it set
+	 * immediately), and the `tween.wait()`method to create delays between animations. Note that using the
+	 * `tween.set()` method to affect properties will likely not provide the desired result.
 	 *
 	 * @class MovieClip
 	 * @main MovieClip
 	 * @param {Object} [props] The configuration properties to apply to this instance (ex. `{mode:MovieClip.SYNCHED}`).
-	 * Supported props for the MovieClip are listed below. These props are set on the corresponding instance properties except where
-	 * specified.<UL>
+	 * Supported props for the MovieClip are listed below. These props are set on the corresponding instance properties
+	 * except where specified.<UL>
 	 *    <LI> `mode`</LI>
 	 *    <LI> `startPosition`</LI>
 	 *    <LI> `frameBounds`</LI>
@@ -12681,12 +13628,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		/**
 		 * If true, the MovieClip will automatically be reset to its first frame whenever the timeline adds
-		 * it back onto the display list. This only applies to MovieClip instances with mode=INDEPENDENT.
-		 * <br><br>
-		 * For example, if you had a character animation with a "body" child MovieClip instance
-		 * with different costumes on each frame, you could set body.autoReset = false, so that
-		 * you can manually change the frame it is on, without worrying that it will be reset
-		 * automatically.
+		 * it back onto the display list. This only applies to MovieClip instances with `mode` of "INDEPENDENT".
+
+		 * For example, if you had a character animation with a "body" child MovieClip instance with different costumes
+		 * on each frame, you could set `body.autoReset = false`, so that you can manually change the frame it is on,
+		 * without worrying that it will be reset automatically.
 		 * @property autoReset
 		 * @type Boolean
 		 * @default true
@@ -12733,9 +13679,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 *      mc.timeline.addTween(tween);
 		 *
 		 * Elements can be added and removed from the timeline by toggling an "_off" property
-		 * using the <code>tweenInstance.to()</code> method. Note that using <code>Tween.set</code> is not recommended to
-		 * create MovieClip animations. The following example will toggle the target off on frame 0, and then back on for
-		 * frame 1. You can use the "visible" property to achieve the same effect.
+		 * using the `tweenInstance.to()` method. Note that using `Tween.set` is not recommended to create MovieClip
+		 * animations. The following example will toggle the target off on frame 0, and then back on for frame 1. You
+		 * can use the "visible" property to achieve the same effect.
 		 *
 		 *      var tween = createjs.Tween.get(target).to({_off:false})
 		 *          .wait(1).to({_off:true})
@@ -12849,6 +13795,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._getLabels = function() {
 		return this.timeline.getLabels();
 	};
+
+	/**
+	 * Use the {{#crossLink "MovieClip/labels:property"}}{{/crossLink}} property instead.
+	 * @method getLabels
+	 * @deprecated
+	 */
 	// MovieClip.getLabels is @deprecated. Remove for 1.1+
 	p.getLabels = createjs.deprecate(p._getLabels, "MovieClip.getLabels");
 
@@ -12861,6 +13813,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._getCurrentLabel = function() {
 		return this.timeline.currentLabel;
 	};
+
+	/**
+	 * Use the {{#crossLink "MovieClip/currentLabel:property"}}{{/crossLink}} property instead.
+	 * @method getCurrentLabel
+	 * @deprecated
+	 */
 	// MovieClip.getCurrentLabel is @deprecated. Remove for 1.1+
 	p.getCurrentLabel = createjs.deprecate(p._getCurrentLabel, "MovieClip.getCurrentLabel");
 
@@ -12873,6 +13831,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._getDuration = function() {
 		return this.timeline.duration;
 	};
+
+	/**
+	 * Use the {{#crossLink "MovieClip/duration:property"}}{{/crossLink}} property instead.
+	 * @method getDuration
+	 * @deprecated
+	 */
 	// MovieClip.getDuration is @deprecated. Remove for 1.1+
 	p.getDuration = createjs.deprecate(p._getDuration, "MovieClip.getDuration");
 
@@ -12917,9 +13881,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 // public methods:
 	/**
 	 * Constructor alias for backwards compatibility. This method will be removed in future versions.
-	 * Subclasses should be updated to use {{#crossLink "Utility Methods/extends"}}{{/crossLink}}.
+	 * Subclasses should be updated to use {{#crossLink "Utility Methods/extend"}}{{/crossLink}} and
+	 * {{#crossLink "Utility Methods/promote"}}{{/crossLink}} instead.
 	 * @method initialize
-	 * @deprecated in favour of `createjs.promote()`
+	 * @deprecated
 	 **/
 	p.initialize = MovieClip; // TODO: Deprecated. This is for backwards support of Adobe Flash/Animate
 
@@ -13003,14 +13968,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		while ((o = o.parent) && fps === null) { if (o.mode === independent) { fps = o._framerate; } }
 		this._framerate = fps;
 
-		if (this.paused) { return; }
+		// adjusted by Dan Zen 3/27/21 for https://github.com/CreateJS/EaselJS/issues/1048
+		if (this.totalFrames <= 1) { return; }
 
 		// calculate how many frames to advance:
 		var t = (fps !== null && fps !== -1 && time !== null) ? time/(1000/fps) + this._t : 1;
 		var frames = t|0;
 		this._t = t-frames; // leftover time, save to add to next advance.
 
-		while (frames--) { this._updateTimeline(this._rawPosition+1, false); }
+		while (!this.paused && frames--) { this._updateTimeline(this._rawPosition+1, false); }
 	};
 
 	/**
@@ -13033,9 +13999,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 
 // private methods:
-	/**
-	 * Docced in superclass.
-	 **/
 	p._updateState = function() {
 		if (this._rawPosition === -1 || this.mode !== MovieClip.INDEPENDENT) { this._updateTimeline(-1); }
 	};
@@ -13047,7 +14010,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 **/
 	p._tick = function(evtObj) {
-		this.advance(evtObj&&evtObj.delta);
+		if (!this.paused) {
+			this.advance(evtObj&&evtObj.delta);
+		}
 		this.Container__tick(evtObj);
 	};
 
@@ -13273,8 +14238,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // SpriteSheetUtils.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -13307,7 +14273,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	var canvas = (createjs.createCanvas?createjs.createCanvas():document.createElement("canvas"));
 	if (canvas.getContext) {
 		SpriteSheetUtils._workingCanvas = canvas;
-		SpriteSheetUtils._workingContext = canvas.getContext("2d");
+		SpriteSheetUtils._workingContext = createjs.get2DContext(canvas);
 		canvas.width = canvas.height = 1;
 	}
 
@@ -13346,10 +14312,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return img;
 	};
 
+	/**
+	 * Use the {{#crossLink "DisplayObject/scaleX:property"}}{{/crossLink}} property instead.
+	 * @method addFlippedFrames
+	 * @deprecated
+	 */
 	// SpriteSheetUtils.addFlippedFrames is @deprecated. Remove for 1.1+
 	SpriteSheetUtils.addFlippedFrames = createjs.deprecate(null, "SpriteSheetUtils.addFlippedFrames");
 
-	// SpriteSheetUtils.addFlippedFrames is @deprecated. Remove for 1.1+
+	/**
+	 * Use the {{#crossLink "AlphaMapFilter"}}{{/crossLink}} instead.
+	 * @method mergeAlpha
+	 * @deprecated
+	 */
+	// SpriteSheetUtils.mergeAlpha is @deprecated. Remove for 1.1+
 	SpriteSheetUtils.mergeAlpha = createjs.deprecate(null, "SpriteSheetUtils.mergeAlpha");
 
 
@@ -13421,8 +14397,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // SpriteSheetBuilder.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -13910,7 +14887,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var rect = frame.rect;
 		var sourceRect = frame.sourceRect;
 		var canvas = this._data.images[frame.img];
-		var ctx = canvas.getContext("2d");
+		var ctx = createjs.get2DContext(canvas);
 		frame.funct&&frame.funct(frame.source, frame.data);
 		ctx.save();
 		ctx.beginPath();
@@ -13931,14 +14908,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 // DOMElement.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
 	/**
-	 * <b>This class is still experimental, and more advanced use is likely to be buggy. Please report bugs.</b>
-	 *
 	 * A DOMElement allows you to associate a HTMLElement with the display list. It will be transformed
 	 * within the DOM as though it is child of the {{#crossLink "Container"}}{{/crossLink}} it is added to. However, it is
 	 * not rendered to canvas, and as such will retain whatever z-index it has relative to the canvas (ie. it will be
@@ -14014,6 +14990,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._drawAction = null;
+
+		/**
+		 * Screen pixel ratio.
+		 * @property _devicePixelRatio
+		 * @type Number
+		 * @protected
+		 */
+		this._devicePixelRatio = createjs.getDevicePixelRatio();
 	}
 	var p = createjs.extend(DOMElement, createjs.DisplayObject);
 
@@ -14165,9 +15149,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var o = this.htmlElement;
 		if (!o) { return; }
 		var style = o.style;
-
 		var props = this.getConcatenatedDisplayProps(this._props), mtx = props.matrix;
-
 		var visibility = props.visible ? "visible" : "hidden";
 		if (visibility != style.visibility) { style.visibility = visibility; }
 		if (!props.visible) { return; }
@@ -14176,9 +15158,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var n = 10000; // precision
 
 		if (!oldMtx || !oldMtx.equals(mtx)) {
-			var str = "matrix(" + (mtx.a*n|0)/n +","+ (mtx.b*n|0)/n +","+ (mtx.c*n|0)/n +","+ (mtx.d*n|0)/n +","+ (mtx.tx+0.5|0);
-			style.transform = style.WebkitTransform = style.OTransform = style.msTransform = str +","+ (mtx.ty+0.5|0) +")";
-			style.MozTransform = str +"px,"+ (mtx.ty+0.5|0) +"px)";
+			var str = "matrix(" + (mtx.a*n|0)/n/this._devicePixelRatio +","+ (mtx.b*n|0)/n +","+ (mtx.c*n|0)/n +","+ (mtx.d*n|0)/n/this._devicePixelRatio +","+ (mtx.tx+0.5|0)/this._devicePixelRatio;
+			style.transform = str +","+ (mtx.ty+0.5|0)/this._devicePixelRatio +")";
+
 			if (!oldProps) { oldProps = this._oldProps = new createjs.DisplayProps(true, null); }
 			oldProps.matrix.copy(mtx);
 		}
@@ -14189,7 +15171,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 	};
 
-
 	createjs.DOMElement = createjs.promote(DOMElement, "DisplayObject");
 }());
 
@@ -14197,15 +15178,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Filter.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
 	/**
-	 * Base class that all filters should inherit from. Filters need to be applied to objects that have been cached using
-	 * the {{#crossLink "DisplayObject/cache"}}{{/crossLink}} method. If an object changes, please cache it again, or use
-	 * {{#crossLink "DisplayObject/updateCache"}}{{/crossLink}}. Note that the filters must be applied before caching.
+	 * Base class that all filters should inherit from. Appli
+	 *
+	 * When on a regular Stage apply the Filters and then cache the object using the {{#crossLink "DisplayObject/cache"}}{{/crossLink}} method.
+	 * When a cached object changes, please use {{#crossLink "DisplayObject/updateCache"}}{{/crossLink}}.
+	 * When on a StageGL simply setting content in the `.filters` array will trigger an automatic and constantly updated cache.
 	 *
 	 * <h4>Example</h4>
 	 *
@@ -14219,13 +15203,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * margins that need to be applied in order to fully display the filter. For example, the {{#crossLink "BlurFilter"}}{{/crossLink}}
 	 * will cause an object to feather outwards, resulting in a margin around the shape.
 	 *
+	 * Any filter that consumes an external image stretches the image to cover the cached bounds. If this is an undesired
+	 * visual result, then use an intermediary cache to properly size and layout your data before passing it to a filter.
+	 *
+	 *
 	 * <h4>EaselJS Filters</h4>
 	 * EaselJS comes with a number of pre-built filters:
-	 * <ul><li>{{#crossLink "AlphaMapFilter"}}{{/crossLink}} : Map a greyscale image to the alpha channel of a display object</li>
-	 *      <li>{{#crossLink "AlphaMaskFilter"}}{{/crossLink}}: Map an image's alpha channel to the alpha channel of a display object</li>
-	 *      <li>{{#crossLink "BlurFilter"}}{{/crossLink}}: Apply vertical and horizontal blur to a display object</li>
-	 *      <li>{{#crossLink "ColorFilter"}}{{/crossLink}}: Color transform a display object</li>
-	 *      <li>{{#crossLink "ColorMatrixFilter"}}{{/crossLink}}: Transform an image using a {{#crossLink "ColorMatrix"}}{{/crossLink}}</li>
+	 * <ul>
+	 *     <li>{{#crossLink "AberrationFilter"}}{{/crossLink}} : Shift the RGB components separately along a given vector</li>
+	 *     <li>{{#crossLink "AlphaMapFilter"}}{{/crossLink}} : Map a greyscale image to the alpha channel of a display object</li>
+	 *     <li>{{#crossLink "AlphaMaskFilter"}}{{/crossLink}}: Map an image's alpha channel to the alpha channel of a display object</li>
+	 *     <li>{{#crossLink "BlurFilter"}}{{/crossLink}}: Apply vertical and horizontal blur to a display object</li>
+	 *     <li>{{#crossLink "ColorFilter"}}{{/crossLink}}: Color transform a display object</li>
+	 *     <li>{{#crossLink "ColorMatrixFilter"}}{{/crossLink}}: Transform an image using a {{#crossLink "ColorMatrix"}}{{/crossLink}}</li>
+	 *     <li>{{#crossLink "DisplacementFilter"}}{{/crossLink}}: Create localized distortions in supplied display object</li>
 	 * </ul>
 	 *
 	 * @class Filter
@@ -14253,7 +15244,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * Pre-processed template shader code. It will be parsed before being fed in into the shader compiler.
 		 * This should be based upon StageGL.SHADER_VERTEX_BODY_REGULAR
 		 * @property VTX_SHADER
-		 * @virtual
 		 * @type {String}
 		 * @readonly
 		 */
@@ -14263,13 +15253,36 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * Pre-processed template shader code. It will be parsed before being fed in into the shader compiler.
 		 * This should be based upon StageGL.SHADER_FRAGMENT_BODY_REGULAR
 		 * @property FRAG_SHADER
-		 * @virtual
 		 * @type {String}
 		 * @readonly
 		 */
 		this.FRAG_SHADER_BODY = null;
 	}
 	var p = Filter.prototype;
+
+// static methods:
+	/**
+	 * Check to see if an image source being provided is one that is valid.
+	 * <h4>Valid Sources:</h4>
+	 * <ul>
+	 *     <li>Image Object</li>
+	 *     <li>HTML Canvas Element</li>
+	 *     <li>`.cacheCanvas` on an object with the same stage</li>
+	 * </ul>
+	 * WebGLTextures CANNOT be shared between multiple WebGL contexts. This means the only safe source for a WebGLTexture
+	 * is an object cached using the same StageGL as the object trying to use it in a filter. This function does not
+	 * enforce that restriction, as it is difficult or expensive to detect. The render will crash or fail to load the
+	 * image data if the rule isn't followed.
+	 * @param {HTMLImageElement|HTMLCanvasElement|WebGLTexture} src The element to check for validity
+	 * @return Boolean Whether the source is valid
+	 */
+	Filter.isValidImageSource = function(src) {
+		return Boolean(src) && (
+			src instanceof Image ||
+			src instanceof WebGLTexture ||
+			src instanceof HTMLCanvasElement
+		);
+	};
 
 // public methods:
 	/**
@@ -14285,7 +15298,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 	/**
 	 * Assign any unique uniforms or other setup functionality here.
 	 * @method shaderParamSetup
-	 * @virtual
 	 * @param {WebGLContext} gl The context associated with the stage performing the render.
 	 * @param {StageGL} stage The stage instance that will be rendering.
 	 * @param {ShaderProgram} shaderProgram The compiled shader that is going to be used to perform the render.
@@ -14300,23 +15312,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {Number} y The y position to use for the source rect.
 	 * @param {Number} width The width to use for the source rect.
 	 * @param {Number} height The height to use for the source rect.
-	 * @param {CanvasRenderingContext2D} [targetCtx] The 2D context to draw the result to. Defaults to the context passed to ctx.
-	 * @param {Number} [targetX] The x position to draw the result to. Defaults to the value passed to x.
-	 * @param {Number} [targetY] The y position to draw the result to. Defaults to the value passed to y.
+	 * @param {CanvasRenderingContext2D} [targetCtx=ctx] The 2D context to draw the result to. Defaults to the context passed to ctx.
 	 * @return {Boolean} If the filter was applied successfully.
 	 **/
-	p.applyFilter = function(ctx, x, y, width, height, targetCtx, targetX, targetY) {
+	p.applyFilter = function(ctx, x, y, width, height, targetCtx) {
 		// this is the default behaviour because most filters access pixel data. It is overridden when not needed.
 		targetCtx = targetCtx || ctx;
-		if (targetX == null) { targetX = x; }
-		if (targetY == null) { targetY = y; }
 		try {
 			var imageData = ctx.getImageData(x, y, width, height);
 		} catch (e) {
 			return false;
 		}
 		if (this._applyFilter(imageData)) {
-			targetCtx.putImageData(imageData, targetX, targetY);
+			targetCtx.putImageData(imageData, x, y);
 			return true;
 		}
 		return false;
@@ -14339,7 +15347,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.clone = function() {
 		return new Filter();
 	};
-
+	
 // private methods:
 	/**
 	 * @method _applyFilter
@@ -14356,9 +15364,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // BitmapCache.js
 //##############################################################################
 
-(function() {
-	"use strict";
+this.createjs = this.createjs||{};
 
+(function() {
 
 // constructor:
 	/**
@@ -14377,8 +15385,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * Caching is also a co-requisite for applying filters to prevent expensive filters running constantly without need,
 	 * and to physically enable some effects. The BitmapCache is also responsible for applying filters to objects and
 	 * reads each {{#crossLink "Filter"}}{{/crossLink}} due to this relationship. Real-time Filters are not recommended
-	 * performance wise when dealing with a Context2D canvas. For best performance and to still allow for some visual
-	 * effects use a compositeOperation when possible.
+	 * performance wise when dealing with a Context2D canvas. On a StageGL performance is better so the presence of a
+	 * filter will automatically create a cache if one is not made manually.
+	 *
+	 * Some visual effects can be achieved with a {{#crossLink "DisplayObject/compositeOperation:property"}}{{/crossLink}}
+	 * so check out that setting before settling on a filter.
 	 * @class BitmapCache
 	 * @constructor
 	 **/
@@ -14462,6 +15473,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// protected:
 		/**
+		 * The number of filters found to process this update, used to optimize some decisions and surfaces
+		 * @type {number}
+		 * @private
+		 */
+		this._filterCount = 0;
+
+		/**
 		 * The relative offset of the filter's x position, used for drawing the cache onto its container.
 		 * Re-calculated every update call before drawing.
 		 * @property _filterOffY
@@ -14480,6 +15498,37 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 **/
 		this._filterOffY = 0;
+
+		/**
+		 * Internal tracking of the disabled state, use the getter/setters.
+		 * @property _disabled
+		 * @type {boolean}
+		 * @protected
+		 */
+		this._disabled = false;
+
+		/**
+		 * Internal tracking of whether this cache was automatically created and thus automatically controlled
+		 * @type {boolean}
+		 * @protected
+		 */
+		this._autoGenerated = false;
+
+		/**
+		 * Internal tracking of intended cacheCanvas, may or may not be assigned based on disabled state.
+		 * @property _cacheCanvas
+		 * @type {HTMLCanvasElement | WebGLTexture | Object}
+		 * @protected
+		 */
+		this._cacheCanvas = null;
+
+		/**
+		 * Output StageGL target for GL drawing
+		 * @property _stageGL
+		 * @type {StageGL}
+		 * @protected
+		 */
+		this._stageGL = null;
 
 		/**
 		 * The cacheID when a DataURL was requested.
@@ -14516,8 +15565,72 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 **/
 		this._drawHeight = 0;
+
+		/**
+		 * Internal tracking of the last requested bounds, may happen repeadtedly so stored to avoid object creation
+		 * @property _boundRect
+		 * @protected
+		 * @type {Rectangle}
+		 * @default 0
+		 **/
+		this._boundRect = new createjs.Rectangle();
+
+		// semi protected: not public API but modified by other classes
+		/**
+		 * Storage for the StageGL counter positioning matrix used on the object being cached
+		 * @property _counterMatrix
+		 * @type {Matrix2D}
+		 */
+		this._counterMatrix = null;
+
+		/**
+		 * One of the major render buffers used in composite blending and filter drawing. Do not expect this to always be the same object.
+		 * "What you're drawing to", object occasionally swaps with concat.
+		 * @property _bufferTextureOutput
+		 * @type {WebGLTexture}
+		 */
+		this._bufferTextureOutput = null;
+
+		/**
+		 * One of the major render buffers used in composite blending and filter drawing. Do not expect this to always be the same object.
+		 * "What you've draw before now", object occasionally swaps with output.
+		 * @property _bufferTextureConcat
+		 * @type {WebGLTexture}
+		 */
+		this._bufferTextureConcat = null;
+
+		/**
+		 * One of the major render buffers used only for composite blending draws.
+		 * "Temporary mixing surface"
+		 * @property _bufferTextureTemp
+		 * @type {WebGLTexture}
+		 */
+		this._bufferTextureTemp = null;
 	}
 	var p = BitmapCache.prototype;
+
+	p._get_disabled = function () {
+		return this._disabled;
+	};
+	p._set_disabled = function (value) {
+		this._disabled = !!value;
+		if (this.target) {
+			this.target.cacheCanvas = (this._disabled || this._autoGenerated) ? null : this._cacheCanvas;
+		}
+	};
+
+	try {
+		Object.defineProperties(p, {
+			/**
+			 * Disable or enable the BitmapCache from displaying. Does not cause or block cache or cache updates when toggled.
+			 * Best used if the cached state is always identical, but the object will need temporary uncaching.
+			 * @property autoPurge
+			 * @type {Boolean}
+			 * @default false
+			 */
+			disabled: { get: p._get_disabled, set: p._set_disabled }
+		});
+	} catch (e) {} // TODO: use Log
 
 	/**
 	 * Returns the bounds that surround all applied filters, relies on each filter to describe how it changes bounds.
@@ -14528,17 +15641,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @static
 	 **/
 	BitmapCache.getFilterBounds = function(target, output) {
-		if(!output){ output = new createjs.Rectangle(); }
+		if (!output){ output = new createjs.Rectangle(); }
 		var filters = target.filters;
 		var filterCount = filters && filters.length;
 		if (!!filterCount <= 0) { return output; }
 
-		for(var i=0; i<filterCount; i++) {
+		for (var i=0; i<filterCount; i++) {
 			var f = filters[i];
-			if(!f || !f.getBounds){ continue; }
+			if (!f || !f.getBounds){ continue; }
 			var test = f.getBounds();
-			if(!test){ continue; }
-			if(i==0) {
+			if (!test){ continue; }
+			if (i === 0) {
 				output.setValues(test.x, test.y, test.width, test.height);
 			} else {
 				output.extend(test.x, test.y, test.width, test.height);
@@ -14546,6 +15659,16 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 
 		return output;
+	};
+
+	/**
+	 * Utility function, use with `displayObject.filters.reduce(BitmapCache.filterCounter, 0);`
+	 * @param acc Accumulator
+	 * @param o Object
+	 * @returns {*}
+	 */
+	BitmapCache.filterCounter =  function (acc, o) {
+		var out = 1; while (o._multiPass) { o = o._multiPass; out++; } return acc + out;
 	};
 
 // public methods:
@@ -14564,8 +15687,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * specifics of how to use the options object.
 	 *
 	 * - If options.useGL is set to "new" a StageGL is created and contained on this for use when rendering the cache.
-	 * - If options.useGL is set to "stage" if the current stage is a StageGL it will be used. If not then it will default to "new".
-	 * - If options.useGL is a StageGL instance it will not create one but use the one provided.
+	 * - If options.useGL is set to "stage" if the current stage is a StageGL it will be used. Must be added to a stage first to work.
+	 * - If options.useGL is a StageGL instance then it will use it to cache. Warning, caches made on one StageGL will not render on any other StageGL.
 	 * - If options.useGL is undefined a Context 2D cache will be performed.
 	 *
 	 * This means you can use any combination of StageGL and 2D with either, neither, or both the stage and cache being
@@ -14594,19 +15717,24 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 *     var stageGL = new createjs.StageGL();
 	 *     var bmp = new createjs.Bitmap(src);
-	 *     bmp.cache(0, 0, bmp.width, bmp.height, 1, {gl: "stage"});       // use our StageGL to cache
+	 *
+	 *     // option 1
+	 *     stageGL.addChild(bmp);
+	 *     bmp.cache(0, 0, bmp.width, bmp.height, 1, {gl: "stage"});       // when added to the display list we can look it up
+	 *     // option 2
+	 *     bmp.cache(0, 0, bmp.width, bmp.height, 1, {gl: stageGL});       // we can specify it explicitly if we add it later
+	 *     stageGL.addChild(bmp);
 	 *
 	 *     var shape = new createjs.Shape();
 	 *     shape.graphics.clear().fill("red").drawRect(0,0,20,20);
 	 *     shape.cache(0, 0, 20, 20, 1);                             // cannot use WebGL cache
 	 *
 	 * You may wish to create your own StageGL instance to control factors like clear color, transparency, AA, and
-	 * others. If you do, pass a new instance in instead of "true", the library will automatically set the
-	 * {{#crossLink "StageGL/isCacheControlled"}}{{/crossLink}} to true on your instance. This will trigger it to behave
-	 * correctly, and not assume your main context is WebGL.
+	 * others. If the specified stage is not rendering content and just the cache set{{#crossLink "StageGL/isCacheControlled"}}{{/crossLink}}
+	 * to true on your instance. This will trigger it to behave correctly for rendering your output.
 	 *
 	 * @public
-	 * @method BitmapCache.cache
+	 * @method define
 	 * @param {Number} x The x coordinate origin for the cache region.
 	 * @param {Number} y The y coordinate origin for the cache region.
 	 * @param {Number} width The width of the cache region.
@@ -14620,7 +15748,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @for BitmapCache
 	 */
 	 p.define = function(target, x, y, width, height, scale, options) {
-		if(!target){ throw "No symbol to cache"; }
+		if (!target){ throw "No symbol to cache"; }
 		this._options = options;
 		this.target = target;
 
@@ -14642,16 +15770,37 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {String} [compositeOperation=null] The DisplayObject this cache is linked to.
 	 **/
 	p.update = function(compositeOperation) {
-		if(!this.target) { throw "define() must be called before update()"; }
+		if (!this.target) { throw "define() must be called before update()"; }
 
 		var filterBounds = BitmapCache.getFilterBounds(this.target);
-		var surface = this.target.cacheCanvas;
+		var surface = this._cacheCanvas;
 
 		this._drawWidth = Math.ceil(this.width*this.scale) + filterBounds.width;
 		this._drawHeight = Math.ceil(this.height*this.scale) + filterBounds.height;
+		this._filterCount = this.target.filters && this.target.filters.reduce(BitmapCache.filterCounter, 0);
 
-		if(!surface || this._drawWidth != surface.width || this._drawHeight != surface.height) {
+		if (!surface || this._drawWidth !== surface.width || this._drawHeight !== surface.height) {
 			this._updateSurface();
+		}
+
+		if (this._stageGL) {
+			if (this._bufferTextureOutput === null) {
+				this._bufferTextureOutput = this._stageGL.getRenderBufferTexture(this._drawWidth, this._drawHeight);
+			} else {
+				this._stageGL.resizeTexture(this._bufferTextureOutput, this._drawWidth, this._drawHeight);
+			}
+
+			if (this._cacheCanvas === null){
+				this._cacheCanvas = this._bufferTextureOutput;
+				this.disabled = this._disabled;
+			}
+			if (this._filterCount >= 1) {
+				if (this._bufferTextureConcat === null) {
+					this._bufferTextureConcat = this._stageGL.getRenderBufferTexture(this._drawWidth, this._drawHeight);
+				} else {
+					this._stageGL.resizeTexture(this._bufferTextureConcat, this._drawWidth, this._drawHeight);
+				}
+			}
 		}
 
 		this._filterOffX = filterBounds.x;
@@ -14669,24 +15818,21 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method release
 	 **/
 	p.release = function() {
-		if (this._webGLCache) {
-			// if it isn't cache controlled clean up after yourself
-			if (!this._webGLCache.isCacheControlled) {
-				if (this.__lastRT){ this.__lastRT = undefined; }
-				if (this.__rtA){ this._webGLCache._killTextureObject(this.__rtA); }
-				if (this.__rtB){ this._webGLCache._killTextureObject(this.__rtB); }
-				if (this.target && this.target.cacheCanvas){ this._webGLCache._killTextureObject(this.target.cacheCanvas); }
-			}
+		if (this._stageGL) {
+			if (this._bufferTextureOutput !== null){ this._stageGL._killTextureObject(this._bufferTextureOutput); }
+			if (this._bufferTextureConcat !== null){ this._stageGL._killTextureObject(this._bufferTextureConcat); }
+			if (this._bufferTextureTemp !== null){ this._stageGL._killTextureObject(this._bufferTextureTemp); }
 			// set the context to none and let the garbage collector get the rest when the canvas itself gets removed
-			this._webGLCache = false;
+			this._stageGL = false;
 		} else {
 			var stage = this.target.stage;
-			if (stage instanceof createjs.StageGL){
-				stage.releaseTexture(this.target.cacheCanvas);
+			if (stage instanceof createjs.StageGL) {
+				stage.releaseTexture(this._cacheCanvas);
 			}
 		}
 
-		this.target = this.target.cacheCanvas = null;
+		this.disabled = true;
+		this.target = this._cacheCanvas = null;
 		this.cacheID = this._cacheDataURLID = this._cacheDataURL = undefined;
 		this.width = this.height = this.x = this.y = this.offX = this.offY = 0;
 		this.scale = 1;
@@ -14699,12 +15845,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @method getCacheDataURL
 	 * @return {String} The image data url for the cache.
 	 **/
-	p.getCacheDataURL = function() {
-		var cacheCanvas = this.target && this.target.cacheCanvas;
+	p.getCacheDataURL = function(type, encoderOptions) {
+		var cacheCanvas = this.target && this._cacheCanvas;
 		if (!cacheCanvas) { return null; }
-		if (this.cacheID != this._cacheDataURLID) {
+		if (this.cacheID !== this._cacheDataURLID) {
 			this._cacheDataURLID = this.cacheID;
-			this._cacheDataURL = cacheCanvas.toDataURL?cacheCanvas.toDataURL():null;	// incase function is
+			this._cacheDataURL = cacheCanvas.getCacheDataURL ? cacheCanvas.getCacheDataURL(type, encoderOptions) : null;
 		}
 		return this._cacheDataURL;
 	};
@@ -14716,12 +15862,39 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @return {Boolean} Whether the draw was handled successfully.
 	 **/
 	p.draw = function(ctx) {
-		if(!this.target) { return false; }
-		ctx.drawImage(this.target.cacheCanvas,
+		if (!this.target) { return false; }
+		ctx.drawImage(this._cacheCanvas,
 			this.x + (this._filterOffX/this.scale),		this.y + (this._filterOffY/this.scale),
 			this._drawWidth/this.scale,					this._drawHeight/this.scale
 		);
 		return true;
+	};
+
+	/**
+	 * Determine the bounds of the shape in local space.
+	 * @method getBounds
+	 * @return {Rectangle}
+	 */
+	p.getBounds = function() {
+		var scale = this.scale;
+		return this._boundRect.setValues(
+			this.x,					this.y,
+			this.width/scale,		this.height/scale
+		);
+	};
+
+	/**
+	 * Fetch the correct filter in order, complicated by multipass filtering.
+	 * @param {Number} lookup The filter in the list to return
+	 */
+	p._getGLFilter = function(lookup) {
+		if (this.target.filters === null || lookup < 0){ return undefined; }
+		var i = 0;
+		var result = this.target.filters[i];
+		while (result && --lookup >= 0) {
+			result = result._multiPass ? result._multiPass : this.target.filters[++i];
+		}
+		return result;
 	};
 
 // private methods:
@@ -14733,12 +15906,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 **/
 	p._updateSurface = function() {
+		var surface;
+
 		if (!this._options || !this._options.useGL) {
-			var surface = this.target.cacheCanvas;
+			surface = this._cacheCanvas;
 
 			// create it if it's missing
-			if(!surface) {
-				surface = this.target.cacheCanvas = createjs.createCanvas?createjs.createCanvas():document.createElement("canvas");
+			if (!surface) {
+				surface = this._cacheCanvas = createjs.createCanvas?createjs.createCanvas():document.createElement("canvas");
+				this.disabled = this._disabled;
 			}
 
 			// now size it
@@ -14748,50 +15924,42 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 
 		// create it if it's missing
-		if (!this._webGLCache) {
+		if (!this._stageGL) {
 			if (this._options.useGL === "stage") {
-				if(!(this.target.stage && this.target.stage.isWebGL)){
+				var targetStage = this.target.stage;
+				// use the stage that this object belongs on as the WebGL context
+				if (!(targetStage && targetStage.isWebGL)){
 					var error = "Cannot use 'stage' for cache because the object's parent stage is ";
-					error += this.target.stage ? "non WebGL." : "not set, please addChild to the correct stage.";
+					error += targetStage ? "non WebGL." : "not set, please addChild to the correct stage.";
 					throw error;
 				}
-				this.target.cacheCanvas = true; // will be replaced with RenderTexture, temporary positive value for old "isCached" checks
-				this._webGLCache = this.target.stage;
+				this._stageGL = targetStage;
 
-			} else if(this._options.useGL === "new") {
-				this.target.cacheCanvas = document.createElement("canvas"); // we can turn off autopurge because we wont be making textures here
-				this._webGLCache = new createjs.StageGL(this.target.cacheCanvas, {antialias: true, transparent: true, autoPurge: -1});
-				this._webGLCache.isCacheControlled = true;	// use this flag to control stage sizing and final output
+			} else if (this._options.useGL === "new") {
+				// create a new WebGL context to run this cache
+				this._cacheCanvas = document.createElement("canvas"); // low autopurge in case of filter swapping and low texture count
+				this._stageGL = new createjs.StageGL(this._cacheCanvas, {antialias: true, transparent: true, autoPurge: 10});
+				if (!this._stageGL._webGLContext){ throw "GL Cache asked for but unavailable"; }
+				this._stageGL.isCacheControlled = true;	// use this flag to control stage sizing and final output
 
-			} else if(this._options.useGL instanceof createjs.StageGL) {
-				this.target.cacheCanvas = true; // will be replaced with RenderTexture, temporary positive value for old "isCached" checks
-				this._webGLCache = this._options.useGL;
-				this._webGLCache.isCacheControlled = true;	// use this flag to control stage sizing and final output
+			} else if (this._options.useGL instanceof createjs.StageGL) {
+				// use the provided WebGL context to run this cache, trust the user it works and is configured.
+				this._stageGL = this._options.useGL;
 
 			} else {
 				throw "Invalid option provided to useGL, expected ['stage', 'new', StageGL, undefined], got "+ this._options.useGL;
 			}
 		}
 
-		// now size render surfaces
-		var surface = this.target.cacheCanvas;
-		var stageGL = this._webGLCache;
+		this.disabled = this._disabled;
 
-		// if we have a dedicated stage we've gotta size it
+		// if we have a dedicated stage we've got to size it
+		var stageGL = this._stageGL;
 		if (stageGL.isCacheControlled) {
+			surface = this._cacheCanvas;
 			surface.width = this._drawWidth;
 			surface.height = this._drawHeight;
 			stageGL.updateViewport(this._drawWidth, this._drawHeight);
-		}
-		if (this.target.filters) {
-			// with filters we can't tell how many we'll need but the most we'll ever need is two, so make them now
-			stageGL.getTargetRenderTexture(this.target, this._drawWidth,this._drawHeight);
-			stageGL.getTargetRenderTexture(this.target, this._drawWidth,this._drawHeight);
-		} else {
-			// without filters then we only need one RenderTexture, and that's only if its not a dedicated stage
-			if (!stageGL.isCacheControlled) {
-				stageGL.getTargetRenderTexture(this.target, this._drawWidth,this._drawHeight);
-			}
 		}
 	};
 
@@ -14801,21 +15969,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 **/
 	p._drawToCache = function(compositeOperation) {
-		var surface = this.target.cacheCanvas;
+		var surface = this._cacheCanvas;
 		var target = this.target;
-		var webGL = this._webGLCache;
+		var webGL = this._stageGL;
 
-		if (webGL){
-			//TODO: auto split blur into an x/y pass
-			webGL.cacheDraw(target, target.filters, this);
-
-			// we may of swapped around which element the surface is, so we re-fetch it
-			surface = this.target.cacheCanvas;
-
-			surface.width = this._drawWidth;
-			surface.height = this._drawHeight;
+		if (webGL) {
+			webGL.cacheDraw(target, this);
 		} else {
-			var ctx = surface.getContext("2d");
+			var ctx = createjs.get2DContext(surface);
 
 			if (!compositeOperation) {
 				ctx.clearRect(0, 0, this._drawWidth+1, this._drawHeight+1);
@@ -14827,7 +15988,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 			ctx.translate(-this.x, -this.y);
 			target.draw(ctx, true);
 			ctx.restore();
-
 
 			if (target.filters && target.filters.length) {
 				this._applyFilters(ctx);
@@ -14851,14 +16011,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		var i = 0, filter = filters[i];
 		do { // this is safe because we wouldn't be in apply filters without a filter count of at least 1
-			if(filter.usesContext){
-				if(data) {
+			if (filter.usesContext){
+				if (data) {
 					ctx.putImageData(data, 0,0);
 					data = null;
 				}
 				filter.applyFilter(ctx, 0,0, w,h);
 			} else {
-				if(!data) {
+				if (!data) {
 					data = ctx.getImageData(0,0, w,h);
 				}
 				filter._applyFilter(data);
@@ -14869,7 +16029,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} while (filter);
 
 		//done
-		if(data) {
+		if (data) {
 			ctx.putImageData(data, 0,0);
 		}
 	};
@@ -14881,8 +16041,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // BlurFilter.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -14945,9 +16106,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._quality;
 		this._lastQuality = null;
 
-		/**
-		 * This is a template to generate the shader for {{#crossLink FRAG_SHADER_BODY}}{{/crossLink}}
-		 */
+		// This is a template to generate the shader for BlurFilter.FRAG_SHADER_BODY.
 		this.FRAG_SHADER_TEMPLATE = (
 			"uniform float xWeight[{{blurX}}];" +
 			"uniform float yWeight[{{blurY}}];" +
@@ -14961,7 +16120,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 				"for(int i=0; i<{{blurX}}; i++) {" +
 					"for(int j=0; j<{{blurY}}; j++) {" +
-						"sampleOffset = vRenderCoord + (textureOffset * vec2(float(i)-xAdj, float(j)-yAdj));" +
+						"sampleOffset = vTextureCoord + (textureOffset * vec2(float(i)-xAdj, float(j)-yAdj));" +
 						"color += texture2D(uSampler, sampleOffset) * (xWeight[i] * yWeight[j]);" +
 					"}" +
 				"}" +
@@ -15009,7 +16168,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		return this._compiledShader;
 	};
-	p._setShader = function() { this._compiledShader; };
+	p._setShader = function(value) { this._compiledShader = value; };
 
 	try {
 		Object.defineProperties(p, {
@@ -15054,7 +16213,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.FRAG_SHADER_BODY = result;
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.shaderParamSetup = function(gl, stage, shaderProgram) {
 		// load the normalized gaussian weight tables
 		gl.uniform1fv(
@@ -15093,7 +16252,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	BlurFilter.SHG_TABLE = [0, 9, 10, 11, 9, 12, 10, 11, 12, 9, 13, 13, 10, 9, 13, 13, 14, 14, 14, 14, 10, 13, 14, 14, 14, 13, 13, 13, 9, 14, 14, 14, 15, 14, 15, 14, 15, 15, 14, 15, 15, 15, 14, 15, 15, 15, 15, 15, 14, 15, 15, 15, 15, 15, 15, 12, 14, 15, 15, 13, 15, 15, 15, 15, 16, 16, 16, 15, 16, 14, 16, 16, 14, 16, 13, 16, 16, 16, 15, 16, 13, 16, 15, 16, 14, 9, 16, 16, 16, 16, 16, 16, 16, 16, 16, 13, 14, 16, 16, 15, 16, 16, 10, 16, 15, 16, 14, 16, 16, 14, 16, 16, 14, 16, 16, 14, 15, 16, 16, 16, 14, 15, 14, 15, 13, 16, 16, 15, 17, 17, 17, 17, 17, 17, 14, 15, 17, 17, 16, 16, 17, 16, 15, 17, 16, 17, 11, 17, 16, 17, 16, 17, 16, 17, 17, 16, 17, 17, 16, 17, 17, 16, 16, 17, 17, 17, 16, 14, 17, 17, 17, 17, 15, 16, 14, 16, 15, 16, 13, 16, 15, 16, 14, 16, 15, 16, 12, 16, 15, 16, 17, 17, 17, 17, 17, 13, 16, 15, 17, 17, 17, 16, 15, 17, 17, 17, 16, 15, 17, 17, 14, 16, 17, 17, 16, 17, 17, 16, 15, 17, 16, 14, 17, 16, 15, 17, 16, 17, 17, 16, 17, 15, 16, 17, 14, 17, 16, 15, 17, 16, 17, 13, 17, 16, 17, 17, 16, 17, 14, 17, 16, 17, 16, 17, 16, 17, 9];
 
 // public methods:
-	/** docced in super class **/
+	// Docced in superclass
 	p.getBounds = function (rect) {
 		var x = this.blurX|0, y = this.blurY| 0;
 		if(x <= 0 && y <= 0) { return rect; }
@@ -15101,12 +16260,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return (rect || new createjs.Rectangle()).pad(y*q+1,x*q+1,y*q+1,x*q+1);
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.clone = function() {
 		return new BlurFilter(this.blurX, this.blurY, this.quality);
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.toString = function() {
 		return "[BlurFilter]";
 	};
@@ -15114,7 +16273,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 // private methods:
 
-	/** docced in super class **/
+	// Docced in superclass
 	p._applyFilter = function (imageData) {
 		var radiusX = this._blurX >> 1;
 		if (isNaN(radiusX) || radiusX < 0) return false;
@@ -15272,7 +16431,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 							px[p+1] = ((g * ms) >>> ss );
 							px[p+2] = ((b * ms) >>> ss );
 						} else {
-							px[p] = px[p+1] = px[p+2] = 0
+							px[p] = px[p+1] = px[p+2] = 0;
 						}
 
 						p = ( x + (( ( p = y + ryp1) < h1 ? p : h1 ) * w )) << 2;
@@ -15298,7 +16457,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 							px[p+1] = ((g * ms) >>> ss ) * pa;
 							px[p+2] = ((b * ms) >>> ss ) * pa;
 						} else {
-							px[p] = px[p+1] = px[p+2] = 0
+							px[p] = px[p+1] = px[p+2] = 0;
 						}
 
 						p = ( x + (( ( p = y + ryp1) < h1 ? p : h1 ) * w )) << 2;
@@ -15326,8 +16485,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AlphaMapFilter.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 
 // constructor:
@@ -15357,11 +16517,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @class AlphaMapFilter
 	 * @extends Filter
 	 * @constructor
-	 * @param {HTMLImageElement|HTMLCanvasElement} alphaMap The greyscale image (or canvas) to use as the alpha value for the
+	 * @param {HTMLImageElement|HTMLCanvasElement|WebGLTexture} alphaMap The greyscale image (or canvas) to use as the alpha value for the
 	 * result. This should be exactly the same dimensions as the target.
 	 **/
 	function AlphaMapFilter(alphaMap) {
 		this.Filter_constructor();
+
+		if (!createjs.Filter.isValidImageSource(alphaMap)) {
+			throw "Must provide valid image source for alpha map, see Filter.isValidImageSource";
+		}
 
 	// public properties:
 		/**
@@ -15372,49 +16536,61 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 **/
 		this.alphaMap = alphaMap;
 
-
 	// private properties:
 		/**
-		 * @property _alphaMap
+		 * @property _map
 		 * @protected
 		 * @type HTMLImageElement|HTMLCanvasElement
 		 **/
-		this._alphaMap = null;
+		this._map = null;
 
 		/**
-		 * @property _mapData
+		 * @property _mapCtx
 		 * @protected
-		 * @type Uint8ClampedArray
+		 * @type CanvasRenderingContext2D
 		 **/
-		this._mapData = null;
+		this._mapCtx = null;
+
+		/**
+		 * @property _mapTexture
+		 * @protected
+		 * @type WebGLTexture
+		 */
 		this._mapTexture = null;
 
 		this.FRAG_SHADER_BODY = (
 			"uniform sampler2D uAlphaSampler;"+
 
 			"void main(void) {" +
-				"vec4 color = texture2D(uSampler, vRenderCoord);" +
+				"vec4 color = texture2D(uSampler, vTextureCoord);" +
 				"vec4 alphaMap = texture2D(uAlphaSampler, vTextureCoord);" +
 
 				// some image formats can have transparent white rgba(1,1,1, 0) when put on the GPU, this means we need a slight tweak
 				// using ceil ensure that the colour will be used so long as it exists but pure transparency will be treated black
-				"gl_FragColor = vec4(color.rgb, color.a * (alphaMap.r * ceil(alphaMap.a)));" +
+				"float newAlpha = alphaMap.r * ceil(alphaMap.a);" +
+				"gl_FragColor = vec4(clamp(color.rgb/color.a, 0.0, 1.0) * newAlpha, newAlpha);" +
 			"}"
 		);
+
+		if(alphaMap instanceof WebGLTexture) {
+			this._mapTexture = alphaMap;
+		}
 	}
 	var p = createjs.extend(AlphaMapFilter, createjs.Filter);
 
 	// TODO: deprecated
 	// p.initialize = function() {}; // searchable for devs wondering where it is. REMOVED. See docs for details.
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.shaderParamSetup = function(gl, stage, shaderProgram) {
-		if(!this._mapTexture) { this._mapTexture = gl.createTexture(); }
+		if(this._mapTexture === null) { this._mapTexture = gl.createTexture(); }
 
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, this._mapTexture);
 		stage.setTextureParams(gl);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.alphaMap);
+		if (this.alphaMap !== this._mapTexture) {
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.alphaMap);
+		}
 
 		gl.uniform1i(
 			gl.getUniformLocation(shaderProgram, "uAlphaSampler"),
@@ -15423,30 +16599,56 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 // public methods:
-	/** docced in super class **/
+	// Docced in superclass
 	p.clone = function () {
 		var o = new AlphaMapFilter(this.alphaMap);
-		o._alphaMap = this._alphaMap;
-		o._mapData = this._mapData;
 		return o;
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.toString = function () {
 		return "[AlphaMapFilter]";
 	};
 
 
 // private methods:
-	/** docced in super class **/
+	// Docced in superclass
 	p._applyFilter = function (imageData) {
-		if (!this.alphaMap) { return true; }
 		if (!this._prepAlphaMap()) { return false; }
 
-		// TODO: update to support scenarios where the target has different dimensions.
-		var data = imageData.data;
-		var map = this._mapData;
-		for(var i=0, l=data.length; i<l; i += 4) { data[i + 3] = map[i] || 0; }
+		var outArray = imageData.data;
+		var width = imageData.width;
+		var height = imageData.height;
+		var rowOffset, pixelStart;
+
+		var sampleData = this._mapCtx.getImageData(0,0, this._map.width,this._map.height);
+		var sampleArray = sampleData.data;
+		var sampleWidth = sampleData.width;
+		var sampleHeight = sampleData.height;
+		var sampleRowOffset, samplePixelStart;
+
+		var widthRatio = sampleWidth/width;
+		var heightRatio = sampleHeight/height;
+
+		// performance optimizing lookup
+
+		// the x and y need to stretch separately, nesting the for loops simplifies this logic even if the array is flat
+		for (var i=0; i<height; i++) {
+			rowOffset = i * width;
+			sampleRowOffset = ((i*heightRatio) |0) * sampleWidth;
+
+			// the arrays are int arrays, so a single pixel is [r,g,b,a, ...],so calculate the start of the pixel
+			for (var j=0; j<width; j++) {
+				pixelStart = (rowOffset + j) *4;
+				samplePixelStart = (sampleRowOffset + ((j*widthRatio) |0)) *4;
+
+				// modify the pixels
+				outArray[pixelStart] =   outArray[pixelStart];
+				outArray[pixelStart+1] = outArray[pixelStart+1];
+				outArray[pixelStart+2] = outArray[pixelStart+2];
+				outArray[pixelStart+3] = sampleArray[samplePixelStart];
+			}
+		}
 
 		return true;
 	};
@@ -15457,30 +16659,23 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p._prepAlphaMap = function () {
 		if (!this.alphaMap) { return false; }
-		if (this.alphaMap == this._alphaMap && this._mapData) { return true; }
+		if (this.alphaMap === this._map && this._mapCtx) { return true; }
 
-		this._mapData = null;
-		var map = this._alphaMap = this.alphaMap;
+		var map = this._map = this.alphaMap;
 		var canvas = map;
 		var ctx;
 		if (map instanceof HTMLCanvasElement) {
-			ctx = canvas.getContext("2d");
+			ctx = createjs.get2DContext(canvas);
 		} else {
 			canvas = createjs.createCanvas ? createjs.createCanvas() : document.createElement("canvas");
 			canvas.width = map.width;
 			canvas.height = map.height;
-			ctx = canvas.getContext("2d");
+			ctx = createjs.get2DContext(canvas);
 			ctx.drawImage(map, 0, 0);
 		}
 
-		try {
-			var imgData = ctx.getImageData(0, 0, map.width, map.height);
-		} catch (e) {
-			//if (!this.suppressCrossDomainErrors) throw new Error("unable to access local image data: " + e);
-			return false;
-		}
+		this._mapCtx = ctx;
 
-		this._mapData = imgData.data;
 		return true;
 	};
 
@@ -15492,8 +16687,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AlphaMaskFilter.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 
 // constructor:
@@ -15523,10 +16719,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @class AlphaMaskFilter
 	 * @extends Filter
 	 * @constructor
-	 * @param {HTMLImageElement|HTMLCanvasElement} mask
+	 * @param {HTMLImageElement|HTMLCanvasElement|WebGLTexture} mask
 	 **/
 	function AlphaMaskFilter(mask) {
 		this.Filter_constructor();
+
+		if (!createjs.Filter.isValidImageSource(mask)) {
+			throw "Must provide valid image source for alpha mask, see Filter.isValidImageSource";
+		}
 
 	// public properties:
 		/**
@@ -15536,17 +16736,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 **/
 		this.mask = mask;
 
-		/** docced in super class **/
+		// Docced in superclass
 		this.usesContext = true;
 
 		this.FRAG_SHADER_BODY = (
 			"uniform sampler2D uAlphaSampler;"+
 
 			"void main(void) {" +
-				"vec4 color = texture2D(uSampler, vRenderCoord);" +
+				"vec4 color = texture2D(uSampler, vTextureCoord);" +
 				"vec4 alphaMap = texture2D(uAlphaSampler, vTextureCoord);" +
 
-				"gl_FragColor = vec4(color.rgb, color.a * alphaMap.a);" +
+				"gl_FragColor = vec4(color.rgb * alphaMap.a, color.a * alphaMap.a);" +
 			"}"
 		);
 	}
@@ -15555,14 +16755,16 @@ createjs.deprecate = function(fallbackMethod, name) {
 	// TODO: deprecated
 	// p.initialize = function() {}; // searchable for devs wondering where it is. REMOVED. See docs for details.
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.shaderParamSetup = function(gl, stage, shaderProgram) {
 		if(!this._mapTexture) { this._mapTexture = gl.createTexture(); }
 
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, this._mapTexture);
 		stage.setTextureParams(gl);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mask);
+		if (this.mask !== this._mapTexture) {
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mask);
+		}
 
 		gl.uniform1i(
 			gl.getUniformLocation(shaderProgram, "uAlphaSampler"),
@@ -15582,40 +16784,38 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @param {Number} y The y position to use for the source rect.
 	 * @param {Number} width The width to use for the source rect.
 	 * @param {Number} height The height to use for the source rect.
-	 * @param {CanvasRenderingContext2D} [targetCtx] NOT SUPPORTED IN THIS FILTER. The 2D context to draw the result to. Defaults to the context passed to ctx.
-	 * @param {Number} [targetX] NOT SUPPORTED IN THIS FILTER. The x position to draw the result to. Defaults to the value passed to x.
-	 * @param {Number} [targetY] NOT SUPPORTED IN THIS FILTER. The y position to draw the result to. Defaults to the value passed to y.
+	 * @param {CanvasRenderingContext2D} [targetCtx] The 2D context to draw the result to. Defaults to the context passed to ctx.
 	 * @return {Boolean} If the filter was applied successfully.
 	 **/
-	p.applyFilter = function (ctx, x, y, width, height, targetCtx, targetX, targetY) {
+	p.applyFilter = function (ctx, x, y, width, height, targetCtx) {
 		if (!this.mask) { return true; }
-		targetCtx = targetCtx || ctx;
-		if (targetX == null) { targetX = x; }
-		if (targetY == null) { targetY = y; }
 
-		targetCtx.save();
-		if (ctx != targetCtx) {
-			// TODO: support targetCtx and targetX/Y
-			// clearRect, then draw the ctx in?
-			return false;
+		if (targetCtx === undefined) { targetCtx = ctx; }
+		if (targetCtx !== ctx) {
+			targetCtx.drawImage(ctx.canvas,
+				0, 0, ctx.canvas.width, ctx.canvas.height,
+				0, 0, targetCtx.canvas.width, targetCtx.canvas.height
+			);
 		}
 
+		targetCtx.save();
+
 		targetCtx.globalCompositeOperation = "destination-in";
-		targetCtx.drawImage(this.mask, targetX, targetY);
+		targetCtx.drawImage(this.mask, 0,0, this.mask.width,this.mask.height, x,y, width,height);
+
 		targetCtx.restore();
 		return true;
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.clone = function () {
 		return new AlphaMaskFilter(this.mask);
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.toString = function () {
 		return "[AlphaMaskFilter]";
 	};
-
 
 	createjs.AlphaMaskFilter = createjs.promote(AlphaMaskFilter, "Filter");
 }());
@@ -15624,8 +16824,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // ColorFilter.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -15671,49 +16872,49 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Number
 		 **/
 		this.redMultiplier = redMultiplier != null ? redMultiplier : 1;
-
+	
 		/**
 		 * Green channel multiplier.
 		 * @property greenMultiplier
 		 * @type Number
 		 **/
 		this.greenMultiplier = greenMultiplier != null ? greenMultiplier : 1;
-
+	
 		/**
 		 * Blue channel multiplier.
 		 * @property blueMultiplier
 		 * @type Number
 		 **/
 		this.blueMultiplier = blueMultiplier != null ? blueMultiplier : 1;
-
+	
 		/**
 		 * Alpha channel multiplier.
 		 * @property alphaMultiplier
 		 * @type Number
 		 **/
 		this.alphaMultiplier = alphaMultiplier != null ? alphaMultiplier : 1;
-
+	
 		/**
 		 * Red channel offset (added to value).
 		 * @property redOffset
 		 * @type Number
 		 **/
 		this.redOffset = redOffset || 0;
-
+	
 		/**
 		 * Green channel offset (added to value).
 		 * @property greenOffset
 		 * @type Number
 		 **/
 		this.greenOffset = greenOffset || 0;
-
+	
 		/**
 		 * Blue channel offset (added to value).
 		 * @property blueOffset
 		 * @type Number
 		 **/
 		this.blueOffset = blueOffset || 0;
-
+	
 		/**
 		 * Alpha channel offset (added to value).
 		 * @property alphaOffset
@@ -15726,9 +16927,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 			"uniform vec4 uColorOffset;" +
 
 			"void main(void) {" +
-				"vec4 color = texture2D(uSampler, vRenderCoord);" +
+				"vec4 color = texture2D(uSampler, vTextureCoord);" +
+				"color = clamp(vec4(0.0), vec4(1.0), vec4(vec3(color.rgb / color.a), color.a));" +
+				"color = clamp(vec4(0.0), vec4(1.0), color * uColorMultiplier + uColorOffset);" +
 
-				"gl_FragColor = (color * uColorMultiplier) + uColorOffset;" +
+				"gl_FragColor = vec4(color.rgb * color.a, color.a);" +
 			"}"
 		);
 
@@ -15740,7 +16943,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 
 // public methods:
-	/** docced in super class **/
+	// Docced in superclass
 	p.shaderParamSetup = function(gl, stage, shaderProgram) {
 		gl.uniform4f(
 			gl.getUniformLocation(shaderProgram, "uColorMultiplier"),
@@ -15753,12 +16956,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		);
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.toString = function() {
 		return "[ColorFilter]";
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.clone = function() {
 		return new ColorFilter(
 			this.redMultiplier, this.greenMultiplier, this.blueMultiplier, this.alphaMultiplier,
@@ -15767,7 +16970,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 // private methods:
-	/** docced in super class **/
+	// Docced in superclass
 	p._applyFilter = function(imageData) {
 		var data = imageData.data;
 		var l = data.length;
@@ -15788,8 +16991,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // ColorMatrix.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -15862,6 +17066,52 @@ createjs.deprecate = function(fallbackMethod, name) {
 	ColorMatrix.LENGTH = ColorMatrix.IDENTITY_MATRIX.length;
 
 
+// static methods:
+	/**
+	 * Create an instance of ColorMatrix using the Sepia preset
+	 * @returns {ColorMatrix}
+	 */
+	ColorMatrix.createSepiaPreset = function() {
+		return (new ColorMatrix()).copy([
+			0.4977, 0.9828, 0.1322, 0.0000, 14,
+			0.4977, 0.9828, 0.1322, 0.0000, -14,
+			0.4977, 0.9828, 0.1322, 0.0000, -47,
+			0.0000, 0.0000, 0.0000, 1.0000, 0,
+			0, 0, 0, 0, 1
+		]);
+	};
+
+	/**
+	 * Create an instance of ColorMatrix using an invert color preset
+	 * @returns {ColorMatrix}
+	 */
+	ColorMatrix.createInvertPreset = function() {
+		return (new ColorMatrix()).copy([
+			-1, 0.0000, 0.0000, 0.0000, 255,
+			0.0000, -1, 0.0000, 0.0000, 255,
+			0.0000, 0.0000, -1, 0.0000, 255,
+			0.0000, 0.0000, 0.0000, 1.0000, 0,
+			0, 0, 0, 0, 1
+		]);
+	};
+
+	/**
+	 * Create an instance of ColorMatrix using the Greyscale preset.
+	 * Note: -100 saturation accounts for perceived brightness, the greyscale preset treats all channels equally.
+	 * @returns {ColorMatrix}
+	 */
+	ColorMatrix.createGreyscalePreset = function() {
+		return (new ColorMatrix()).copy([
+			0.3333, 0.3334, 0.3333, 0.0000, 0,
+			0.3333, 0.3334, 0.3333, 0.0000, 0,
+			0.3333, 0.3334, 0.3333, 0.0000, 0,
+			0.0000, 0.0000, 0.0000, 1.0000, 0,
+			0, 0, 0, 0, 1
+		]);
+	};
+
+	//TODO: some "fun" filters
+
 // public methods:
 	/**
 	 * Resets the instance with the specified values.
@@ -15924,6 +17174,24 @@ createjs.deprecate = function(fallbackMethod, name) {
 			0,0,0,1,0,
 			0,0,0,0,1
 		]);
+		return this;
+	};
+
+	/**
+	 * Adjusts the colour offset of pixel color by adding the specified value to the red, green and blue channels.
+	 * Positive values will make the image brighter, negative values will make it darker.
+	 * @method adjustBrightness
+	 * @param {Number} r A value between -255 & 255 that will be added to the Red channel.
+	 * @param {Number} g A value between -255 & 255 that will be added to the Green channel.
+	 * @param {Number} b A value between -255 & 255 that will be added to the Blue channel.
+	 * @return {ColorMatrix} The ColorMatrix instance the method is called on (useful for chaining calls.)
+	 * @chainable
+	 **/
+	p.adjustOffset = function(r,g,b) {
+		if (isNaN(r) || isNaN(g) || isNaN(b)) { return this; }
+		this[4] = this._cleanValue(this[4] + r,255);
+		this[9] = this._cleanValue(this[9] + g,255);
+		this[14] = this._cleanValue(this[14] + b,255);
 		return this;
 	};
 
@@ -16004,7 +17272,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._multiplyMatrix([
 			lumR+cosVal*(1-lumR)+sinVal*(-lumR),lumG+cosVal*(-lumG)+sinVal*(-lumG),lumB+cosVal*(-lumB)+sinVal*(1-lumB),0,0,
 			lumR+cosVal*(-lumR)+sinVal*(0.143),lumG+cosVal*(1-lumG)+sinVal*(0.140),lumB+cosVal*(-lumB)+sinVal*(-0.283),0,0,
-			lumR+cosVal*(-lumR)+sinVal*(-(1-lumR)),lumG+cosVal*(-lumG)+sinVal*(lumG),lumB+cosVal*(1-lumB)+sinVal*(lumB),0,0,
+			lumR+cosVal*(-lumR)+sinVal*(-0.787),lumG+cosVal*(-lumG)+sinVal*(lumG),lumB+cosVal*(1-lumB)+sinVal*(lumB),0,0,
 			0,0,0,1,0,
 			0,0,0,0,1
 		]);
@@ -16061,14 +17329,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		return this;
 	};
-
+	
 	/**
 	 * Returns a string representation of this object.
 	 * @method toString
 	 * @return {String} a string representation of the instance.
 	 **/
 	p.toString = function() {
-		return "[ColorMatrix]";
+		var sz = "";
+		sz += "    "+ this[0].toFixed(4)+", "+this[1].toFixed(4)+", "+this[2].toFixed(4)+", "+this[3].toFixed(4)+", "+(this[4]|0)+",\n";
+		sz += "    "+ this[5].toFixed(4)+", "+this[6].toFixed(4)+", "+this[7].toFixed(4)+", "+this[8].toFixed(4)+", "+(this[9]|0)+",\n";
+		sz += "    "+ this[10].toFixed(4)+", "+this[11].toFixed(4)+", "+this[12].toFixed(4)+", "+this[13].toFixed(4)+", "+(this[14]|0)+",\n";
+		sz += "    "+ this[15].toFixed(4)+", "+this[16].toFixed(4)+", "+this[17].toFixed(4)+", "+this[18].toFixed(4)+", "+(this[19]|0)+",\n";
+		sz += "    "+ (this[20]|0)+", "+(this[21]|0)+", "+(this[22]|0)+", "+(this[23]|0)+", "+(this[24]|0)+"\n";
+		return "[ColorMatrix] {\n"+ sz +"}";
 	};
 
 
@@ -16122,7 +17396,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return matrix;
 	};
 
-
 	createjs.ColorMatrix = ColorMatrix;
 }());
 
@@ -16130,8 +17403,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // ColorMatrixFilter.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -16149,6 +17423,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *      var matrix = new createjs.ColorMatrix().adjustHue(180).adjustSaturation(100);
 	 *      shape.filters = [
 	 *          new createjs.ColorMatrixFilter(matrix)
+	 *      ];
+	 *
+	 *      shape.cache(-50, -50, 100, 100);
+	 *
+	 * <h4>Example</h4>
+	 * This example uses a preset to generate a sepia photograph effect
+	 *
+	 *      var shape = new createjs.Shape().set({x:100,y:100});
+	 *      shape.graphics.beginFill("#ff0000").drawCircle(0,0,50);
+	 *
+	 *      shape.filters = [
+	 *          new createjs.ColorMatrixFilter( createjs.ColorMatrix.createSepiaPreset() )
 	 *      ];
 	 *
 	 *      shape.cache(-50, -50, 100, 100);
@@ -16176,14 +17462,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 			"uniform vec4 uColorMatrixOffset;" +
 
 			"void main(void) {" +
-				"vec4 color = texture2D(uSampler, vRenderCoord);" +
+				"vec4 color = texture2D(uSampler, vTextureCoord);" +
 
 				"mat4 m = uColorMatrix;" +
-				"vec4 newColor = vec4(0,0,0,0);" +
-				"newColor.r = color.r*m[0][0] + color.g*m[0][1] + color.b*m[0][2] + color.a*m[0][3];" +
-				"newColor.g = color.r*m[1][0] + color.g*m[1][1] + color.b*m[1][2] + color.a*m[1][3];" +
-				"newColor.b = color.r*m[2][0] + color.g*m[2][1] + color.b*m[2][2] + color.a*m[2][3];" +
-				"newColor.a = color.r*m[3][0] + color.g*m[3][1] + color.b*m[3][2] + color.a*m[3][3];" +
+				"vec4 newColor = vec4(" +
+					"color.r*m[0][0] + color.g*m[0][1] + color.b*m[0][2] + color.a*m[0][3]," +
+					"color.r*m[1][0] + color.g*m[1][1] + color.b*m[1][2] + color.a*m[1][3]," +
+					"color.r*m[2][0] + color.g*m[2][1] + color.b*m[2][2] + color.a*m[2][3]," +
+					"color.r*m[3][0] + color.g*m[3][1] + color.b*m[3][2] + color.a*m[3][3]" +
+				");" +
 
 				"gl_FragColor = newColor + uColorMatrixOffset;" +
 			"}"
@@ -16194,7 +17481,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	// TODO: deprecated
 	// p.initialize = function() {}; // searchable for devs wondering where it is. REMOVED. See docs for details.
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.shaderParamSetup = function(gl, stage, shaderProgram) {
 		var mat = this.matrix;
 		var colorMatrix = new Float32Array([
@@ -16215,19 +17502,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 // public methods:
-	/** docced in super class **/
+	// Docced in superclass
 	p.toString = function() {
 		return "[ColorMatrixFilter]";
 	};
 
-	/** docced in super class **/
+	// Docced in superclass
 	p.clone = function() {
 		return new ColorMatrixFilter(this.matrix);
 	};
 
 // private methods:
-	/** docced in super class **/
-	p._applyFilter = function(imageData) {
+	// Docced in superclass
+	p._applyFilter = function(imageData) { 
 		var data = imageData.data;
 		var l = data.length;
 		var r,g,b,a;
@@ -16257,8 +17544,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Touch.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor:
@@ -16294,9 +17582,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @static
 	 **/
 	Touch.isSupported = function() {
-		return	!!(('ontouchstart' in window) // iOS & Android
-			|| (window.navigator['msPointerEnabled'] && window.navigator['msMaxTouchPoints'] > 0) // IE10
-			|| (window.navigator['pointerEnabled'] && window.navigator['maxTouchPoints'] > 0)); // IE11+
+		return !!(('ontouchstart' in window) // iOS & Android
+			|| (window.MSPointerEvent && window.navigator.msMaxTouchPoints > 0) // IE10
+			|| (window.PointerEvent && window.navigator.maxTouchPoints > 0)); // IE11+
 	};
 
 	/**
@@ -16323,7 +17611,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		// note that in the future we may need to disable the standard mouse event model before adding
 		// these to prevent duplicate calls. It doesn't seem to be an issue with iOS devices though.
 		if ('ontouchstart' in window) { Touch._IOS_enable(stage); }
-		else if (window.navigator['msPointerEnabled'] || window.navigator["pointerEnabled"]) { Touch._IE_enable(stage); }
+		else if (window.PointerEvent || window.MSPointerEvent) { Touch._IE_enable(stage); }
 		return true;
 	};
 
@@ -16334,10 +17622,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @static
 	 **/
 	Touch.disable = function(stage) {
-		if (!stage) { return; }
+		if (!stage||!stage.__touch) { return; }
 		if ('ontouchstart' in window) { Touch._IOS_disable(stage); }
-		else if (window.navigator['msPointerEnabled'] || window.navigator["pointerEnabled"]) { Touch._IE_disable(stage); }
-
+		else if (window.PointerEvent || window.MSPointerEvent) { Touch._IE_disable(stage); }
+		
 		delete stage.__touch;
 	};
 
@@ -16391,11 +17679,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 			var id = touch.identifier;
 			if (touch.target != stage.canvas) { continue; }
 
-			if (type == "touchstart") {
+			if (type === "touchstart") {
 				this._handleStart(stage, id, e, touch.pageX, touch.pageY);
-			} else if (type == "touchmove") {
+			} else if (type === "touchmove") {
 				this._handleMove(stage, id, e, touch.pageX, touch.pageY);
-			} else if (type == "touchend" || type == "touchcancel") {
+			} else if (type === "touchend" || type === "touchcancel") {
 				this._handleEnd(stage, id, e);
 			}
 		}
@@ -16411,7 +17699,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var canvas = stage.canvas;
 		var f = stage.__touch.f = function(e) { Touch._IE_handleEvent(stage,e); };
 
-		if (window.navigator["pointerEnabled"] === undefined) {
+		if (window.PointerEvent === undefined) {
 			canvas.addEventListener("MSPointerDown", f, false);
 			window.addEventListener("MSPointerMove", f, false);
 			window.addEventListener("MSPointerUp", f, false);
@@ -16437,7 +17725,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	Touch._IE_disable = function(stage) {
 		var f = stage.__touch.f;
 
-		if (window.navigator["pointerEnabled"] === undefined) {
+		if (window.PointerEvent === undefined) {
 			window.removeEventListener("MSPointerMove", f, false);
 			window.removeEventListener("MSPointerUp", f, false);
 			window.removeEventListener("MSPointerCancel", f, false);
@@ -16468,15 +17756,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var id = e.pointerId;
 		var ids = stage.__touch.activeIDs;
 
-		if (type == "MSPointerDown" || type == "pointerdown") {
+		if (type === "MSPointerDown" || type === "pointerdown") {
 			if (e.srcElement != stage.canvas) { return; }
 			ids[id] = true;
 			this._handleStart(stage, id, e, e.pageX, e.pageY);
 		} else if (ids[id]) { // it's an id we're watching
-			if (type == "MSPointerMove" || type == "pointermove") {
+			if (type === "MSPointerMove" || type === "pointermove") {
 				this._handleMove(stage, id, e, e.pageX, e.pageY);
-			} else if (type == "MSPointerUp" || type == "MSPointerCancel"
-					|| type == "pointerup" || type == "pointercancel") {
+			} else if (type === "MSPointerUp" || type === "MSPointerCancel"
+					|| type === "pointerup" || type === "pointercancel") {
 				delete(ids[id]);
 				this._handleEnd(stage, id, e);
 			}
@@ -16541,8 +17829,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // version.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function() {
-	"use strict";
 
 	/**
 	 * Static class holding library specific information such as the version and buildDate of
@@ -16557,7 +17846,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @static
 	 **/
-	s.version = /*=version*/"NEXT"; // injected by build process
+	s.version = /*=version*/"1.0.4"; // injected by build process
 
 	/**
 	 * The build date for this release in UTC format.
@@ -16565,16 +17854,46 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @static
 	 **/
-	s.buildDate = /*=date*/"Thu, 14 Sep 2017 22:19:48 GMT"; // injected by build process
+	s.buildDate = /*=date*/"Tue, 23 Dec 2025 16:43:46 GMT"; // injected by build process
 
 })();
+
+/*!
+* PreloadJS
+* Visit http://createjs.com/ for documentation, updates and examples.
+*
+* Copyright (c) 2010 gskinner.com, inc.
+*
+* Permission is hereby granted, free of charge, to any person
+* obtaining a copy of this software and associated documentation
+* files (the "Software"), to deal in the Software without
+* restriction, including without limitation the rights to use,
+* copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the
+* Software is furnished to do so, subject to the following
+* conditions:
+*
+* The above copyright notice and this permission notice shall be
+* included in all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+* OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+* HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+* WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+* FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+* OTHER DEALINGS IN THE SOFTWARE.
+*/
+
 
 //##############################################################################
 // version.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	/**
 	 * Static class holding library specific information such as the version and buildDate of the library.
@@ -16588,7 +17907,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type {String}
 	 * @static
 	 **/
-	s.version = /*=version*/"NEXT"; // injected by build process
+	s.version = /*=version*/"1.0.4"; // injected by build process
 
 	/**
 	 * The build date for this release in UTC format.
@@ -16596,13 +17915,150 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type {String}
 	 * @static
 	 **/
-	s.buildDate = /*=date*/"Thu, 14 Sep 2017 22:19:45 GMT"; // injected by build process
+	s.buildDate = /*=date*/"Wed, 24 Dec 2025 20:37:10 GMT"; // injected by build process
 
 })();
 
 //##############################################################################
+// extend.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Sets up the prototype chain and constructor property for a new class.
+ *
+ * This should be called right after creating the class constructor.
+ *
+ * 	function MySubClass() {}
+ * 	createjs.extend(MySubClass, MySuperClass);
+ * 	MySubClass.prototype.doSomething = function() { }
+ *
+ * 	var foo = new MySubClass();
+ * 	console.log(foo instanceof MySuperClass); // true
+ * 	console.log(Object.getPrototypeOf(foo).constructor === MySubClass); // true
+ *
+ * @method extend
+ * @param {Function} subclass The subclass.
+ * @param {Function} superclass The superclass to extend.
+ * @return {Function} Returns the subclass's new prototype.
+ */
+createjs.extend = function(subclass, superclass) {
+
+	function o() { this.constructor = subclass; }
+	o.prototype = superclass.prototype;
+	return (subclass.prototype = new o());
+};
+
+//##############################################################################
+// promote.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Promotes any methods on the super class that were overridden, by creating an alias in the format `prefix_methodName`.
+ * It is recommended to use the super class's name as the prefix.
+ * An alias to the super class's constructor is always added in the format `prefix_constructor`.
+ * This allows the subclass to call super class methods without using `function.call`, providing better performance.
+ *
+ * For example, if `MySubClass` extends `MySuperClass`, and both define a `draw` method, then calling `promote(MySubClass, "MySuperClass")`
+ * would add a `MySuperClass_constructor` method to MySubClass and promote the `draw` method on `MySuperClass` to the
+ * prototype of `MySubClass` as `MySuperClass_draw`.
+ *
+ * This should be called after the class's prototype is fully defined.
+ *
+ * 	function ClassA(name) {
+ * 		this.name = name;
+ * 	}
+ * 	ClassA.prototype.greet = function() {
+ * 		return "Hello "+this.name;
+ * 	}
+ *
+ * 	function ClassB(name, punctuation) {
+ * 		this.ClassA_constructor(name);
+ * 		this.punctuation = punctuation;
+ * 	}
+ * 	createjs.extend(ClassB, ClassA);
+ * 	ClassB.prototype.greet = function() {
+ * 		return this.ClassA_greet()+this.punctuation;
+ * 	}
+ * 	createjs.promote(ClassB, "ClassA");
+ *
+ * 	var foo = new ClassB("World", "!?!");
+ * 	console.log(foo.greet()); // Hello World!?!
+ *
+ * @method promote
+ * @param {Function} subclass The class to promote super class methods on.
+ * @param {String} prefix The prefix to add to the promoted method names. Usually the name of the superclass.
+ * @return {Function} Returns the subclass.
+ */
+createjs.promote = function(subclass, prefix) {
+
+	var subP = subclass.prototype, supP = (Object.getPrototypeOf&&Object.getPrototypeOf(subP))||subP.__proto__;
+	if (supP) {
+		subP[(prefix+="_") + "constructor"] = supP.constructor; // constructor is not always innumerable
+		for (var n in supP) {
+			if (subP.hasOwnProperty(n) && (typeof supP[n] == "function")) { subP[prefix + n] = supP[n]; }
+		}
+	}
+	return subclass;
+};
+
+//##############################################################################
+// deprecate.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Wraps deprecated methods so they still be used, but throw warnings to developers.
+ *
+ *	obj.deprecatedMethod = createjs.deprecate("Old Method Name", obj._fallbackMethod);
+ *
+ * The recommended approach for deprecated properties is:
+ *
+ *	try {
+ *		Obj	ect.defineProperties(object, {
+ *			readyOnlyProp: { get: createjs.deprecate("readOnlyProp", function() { return this.alternateProp; }) },
+ *			readWriteProp: {
+ *				get: createjs.deprecate("readOnlyProp", function() { return this.alternateProp; }),
+ *				set: createjs.deprecate("readOnlyProp", function(val) { this.alternateProp = val; })
+ *		});
+ *	} catch (e) {}
+ *
+ * @method deprecate
+ * @param {Function} [fallbackMethod=null] A method to call when the deprecated method is used. See the example for how
+ * @param {String} [name=null] The name of the method or property to display in the console warning.
+ * to deprecate properties.
+ * @return {Function} If a fallbackMethod is supplied, returns a closure that will call the fallback method after
+ * logging the warning in the console.
+ */
+createjs.deprecate = function(fallbackMethod, name) {
+	return function() {
+		var msg = "Deprecated property or method '"+name+"'. See docs for info.";
+		console && (console.warn ? console.warn(msg) : console.log(msg));
+		return fallbackMethod && fallbackMethod.apply(this, arguments);
+	}
+};
+
+//##############################################################################
 // proxy.js
 //##############################################################################
+
+this.createjs = this.createjs||{};
 
 /**
  * Various utilities that the CreateJS Suite uses. Utilities are created as separate files, and will be available on the
@@ -16617,7 +18073,6 @@ createjs.deprecate = function(fallbackMethod, name) {
  */
 
 (function() {
-	"use strict";
 
 	/**
 	 * A function proxy for methods. By default, JavaScript methods do not maintain scope, so passing a method as a
@@ -16646,16 +18101,261 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return function () {
 			return method.apply(scope, Array.prototype.slice.call(arguments, 0).concat(aArgs));
 		};
-	}
+	};
 
+}());
+
+//##############################################################################
+// indexOf.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Finds the first occurrence of a specified value searchElement in the passed in array, and returns the index of
+ * that value.  Returns -1 if value is not found.
+ *
+ *      var i = createjs.indexOf(myArray, myElementToFind);
+ *
+ * @method indexOf
+ * @param {Array} array Array to search for searchElement
+ * @param searchElement Element to find in array.
+ * @return {Number} The first index of searchElement in array.
+ */
+createjs.indexOf = function (array, searchElement){
+
+	for (var i = 0,l=array.length; i < l; i++) {
+		if (searchElement === array[i]) {
+			return i;
+		}
+	}
+	return -1;
+};
+
+//##############################################################################
+// Event.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+// constructor:
+	/**
+	 * Contains properties and methods shared by all events for use with
+	 * {{#crossLink "EventDispatcher"}}{{/crossLink}}.
+	 * 
+	 * Note that Event objects are often reused, so you should never
+	 * rely on an event object's state outside of the call stack it was received in.
+	 * @class Event
+	 * @param {String} type The event type.
+	 * @param {Boolean} [bubbles=false] Indicates whether the event will bubble through the display list.
+	 * @param {Boolean} [cancelable=false] Indicates whether the default behaviour of this event can be cancelled.
+	 * @constructor
+	 **/
+	function Event(type, bubbles, cancelable) {
+		
+	
+	// public properties:
+		/**
+		 * The type of event.
+		 * @property type
+		 * @type String
+		 **/
+		this.type = type;
+	
+		/**
+		 * The object that generated an event.
+		 * @property target
+		 * @type Object
+		 * @default null
+		 * @readonly
+		*/
+		this.target = null;
+	
+		/**
+		 * The current target that a bubbling event is being dispatched from. For non-bubbling events, this will
+		 * always be the same as target. For example, if childObj.parent = parentObj, and a bubbling event
+		 * is generated from childObj, then a listener on parentObj would receive the event with
+		 * target=childObj (the original target) and currentTarget=parentObj (where the listener was added).
+		 * @property currentTarget
+		 * @type Object
+		 * @default null
+		 * @readonly
+		*/
+		this.currentTarget = null;
+	
+		/**
+		 * For bubbling events, this indicates the current event phase:<OL>
+		 * 	<LI> capture phase: starting from the top parent to the target</LI>
+		 * 	<LI> at target phase: currently being dispatched from the target</LI>
+		 * 	<LI> bubbling phase: from the target to the top parent</LI>
+		 * </OL>
+		 * @property eventPhase
+		 * @type Number
+		 * @default 0
+		 * @readonly
+		*/
+		this.eventPhase = 0;
+	
+		/**
+		 * Indicates whether the event will bubble through the display list.
+		 * @property bubbles
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.bubbles = !!bubbles;
+	
+		/**
+		 * Indicates whether the default behaviour of this event can be cancelled via
+		 * {{#crossLink "Event/preventDefault"}}{{/crossLink}}. This is set via the Event constructor.
+		 * @property cancelable
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.cancelable = !!cancelable;
+	
+		/**
+		 * The epoch time at which this event was created.
+		 * @property timeStamp
+		 * @type Number
+		 * @default 0
+		 * @readonly
+		*/
+		this.timeStamp = (new Date()).getTime();
+	
+		/**
+		 * Indicates if {{#crossLink "Event/preventDefault"}}{{/crossLink}} has been called
+		 * on this event.
+		 * @property defaultPrevented
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.defaultPrevented = false;
+	
+		/**
+		 * Indicates if {{#crossLink "Event/stopPropagation"}}{{/crossLink}} or
+		 * {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called on this event.
+		 * @property propagationStopped
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.propagationStopped = false;
+	
+		/**
+		 * Indicates if {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called
+		 * on this event.
+		 * @property immediatePropagationStopped
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.immediatePropagationStopped = false;
+		
+		/**
+		 * Indicates if {{#crossLink "Event/remove"}}{{/crossLink}} has been called on this event.
+		 * @property removed
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.removed = false;
+	}
+	var p = Event.prototype;
+
+// public methods:
+	/**
+	 * Sets {{#crossLink "Event/defaultPrevented:property"}}{{/crossLink}} to true if the event is cancelable.
+	 * Mirrors the DOM level 2 event standard. In general, cancelable events that have `preventDefault()` called will
+	 * cancel the default behaviour associated with the event.
+	 * @method preventDefault
+	 **/
+	p.preventDefault = function() {
+		this.defaultPrevented = this.cancelable&&true;
+	};
+
+	/**
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} to true.
+	 * Mirrors the DOM event standard.
+	 * @method stopPropagation
+	 **/
+	p.stopPropagation = function() {
+		this.propagationStopped = true;
+	};
+
+	/**
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} and
+	 * {{#crossLink "Event/immediatePropagationStopped:property"}}{{/crossLink}} to true.
+	 * Mirrors the DOM event standard.
+	 * @method stopImmediatePropagation
+	 **/
+	p.stopImmediatePropagation = function() {
+		this.immediatePropagationStopped = this.propagationStopped = true;
+	};
+	
+	/**
+	 * Causes the active listener to be removed via removeEventListener();
+	 * 
+	 * 		myBtn.addEventListener("click", function(evt) {
+	 * 			// do stuff...
+	 * 			evt.remove(); // removes this listener.
+	 * 		});
+	 * 
+	 * @method remove
+	 **/
+	p.remove = function() {
+		this.removed = true;
+	};
+	
+	/**
+	 * Returns a clone of the Event instance.
+	 * @method clone
+	 * @return {Event} a clone of the Event instance.
+	 **/
+	p.clone = function() {
+		return new Event(this.type, this.bubbles, this.cancelable);
+	};
+	
+	/**
+	 * Provides a chainable shortcut method for setting a number of properties on the instance.
+	 *
+	 * @method set
+	 * @param {Object} props A generic object containing properties to copy to the instance.
+	 * @return {Event} Returns the instance the method is called on (useful for chaining calls.)
+	 * @chainable
+	*/
+	p.set = function(props) {
+		for (var n in props) { this[n] = props[n]; }
+		return this;
+	};
+
+	/**
+	 * Returns a string representation of this object.
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 **/
+	p.toString = function() {
+		return "[Event (type="+this.type+")]";
+	};
+
+	createjs.Event = Event;
 }());
 
 //##############################################################################
 // ErrorEvent.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 	/**
 	 * A general error {{#crossLink "Event"}}{{/crossLink}}, that describes an error that occurred, as well as any details.
@@ -16701,11 +18401,392 @@ createjs.deprecate = function(fallbackMethod, name) {
 }());
 
 //##############################################################################
+// EventDispatcher.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+
+// constructor:
+	/**
+	 * EventDispatcher provides methods for managing queues of event listeners and dispatching events.
+	 *
+	 * You can either extend EventDispatcher or mix its methods into an existing prototype or instance by using the
+	 * EventDispatcher {{#crossLink "EventDispatcher/initialize"}}{{/crossLink}} method.
+	 * 
+	 * Together with the CreateJS Event class, EventDispatcher provides an extended event model that is based on the
+	 * DOM Level 2 event model, including addEventListener, removeEventListener, and dispatchEvent. It supports
+	 * bubbling / capture, preventDefault, stopPropagation, stopImmediatePropagation, and handleEvent.
+	 * 
+	 * EventDispatcher also exposes a {{#crossLink "EventDispatcher/on"}}{{/crossLink}} method, which makes it easier
+	 * to create scoped listeners, listeners that only run once, and listeners with associated arbitrary data. The 
+	 * {{#crossLink "EventDispatcher/off"}}{{/crossLink}} method is merely an alias to
+	 * {{#crossLink "EventDispatcher/removeEventListener"}}{{/crossLink}}.
+	 * 
+	 * Another addition to the DOM Level 2 model is the {{#crossLink "EventDispatcher/removeAllEventListeners"}}{{/crossLink}}
+	 * method, which can be used to listeners for all events, or listeners for a specific event. The Event object also 
+	 * includes a {{#crossLink "Event/remove"}}{{/crossLink}} method which removes the active listener.
+	 *
+	 * <h4>Example</h4>
+	 * Add EventDispatcher capabilities to the "MyClass" class.
+	 *
+	 *      EventDispatcher.initialize(MyClass.prototype);
+	 *
+	 * Add an event (see {{#crossLink "EventDispatcher/addEventListener"}}{{/crossLink}}).
+	 *
+	 *      instance.addEventListener("eventName", handlerMethod);
+	 *      function handlerMethod(event) {
+	 *          console.log(event.target + " Was Clicked");
+	 *      }
+	 *
+	 * <b>Maintaining proper scope</b><br />
+	 * Scope (ie. "this") can be be a challenge with events. Using the {{#crossLink "EventDispatcher/on"}}{{/crossLink}}
+	 * method to subscribe to events simplifies this.
+	 *
+	 *      instance.addEventListener("click", function(event) {
+	 *          console.log(instance == this); // false, scope is ambiguous.
+	 *      });
+	 *      
+	 *      instance.on("click", function(event) {
+	 *          console.log(instance == this); // true, "on" uses dispatcher scope by default.
+	 *      });
+	 * 
+	 * If you want to use addEventListener instead, you may want to use function.bind() or a similar proxy to manage
+	 * scope.
+	 *
+	 * <b>Browser support</b>
+	 * The event model in CreateJS can be used separately from the suite in any project, however the inheritance model
+	 * requires modern browsers (IE9+).
+	 *      
+	 *
+	 * @class EventDispatcher
+	 * @constructor
+	 **/
+	function EventDispatcher() {
+	
+	
+	// private properties:
+		/**
+		 * @protected
+		 * @property _listeners
+		 * @type Object
+		 **/
+		this._listeners = null;
+		
+		/**
+		 * @protected
+		 * @property _captureListeners
+		 * @type Object
+		 **/
+		this._captureListeners = null;
+	}
+	var p = EventDispatcher.prototype;
+
+// static public methods:
+	/**
+	 * Static initializer to mix EventDispatcher methods into a target object or prototype.
+	 * 
+	 * 		EventDispatcher.initialize(MyClass.prototype); // add to the prototype of the class
+	 * 		EventDispatcher.initialize(myObject); // add to a specific instance
+	 * 
+	 * @method initialize
+	 * @static
+	 * @param {Object} target The target object to inject EventDispatcher methods into. This can be an instance or a
+	 * prototype.
+	 **/
+	EventDispatcher.initialize = function(target) {
+		target.addEventListener = p.addEventListener;
+		target.on = p.on;
+		target.removeEventListener = target.off =  p.removeEventListener;
+		target.removeAllEventListeners = p.removeAllEventListeners;
+		target.hasEventListener = p.hasEventListener;
+		target.dispatchEvent = p.dispatchEvent;
+		target._dispatchEvent = p._dispatchEvent;
+		target.willTrigger = p.willTrigger;
+	};
+	
+
+// public methods:
+	/**
+	 * Adds the specified event listener. Note that adding multiple listeners to the same function will result in
+	 * multiple callbacks getting fired.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      displayObject.addEventListener("click", handleClick);
+	 *      function handleClick(event) {
+	 *         // Click happened.
+	 *      }
+	 *
+	 * @method addEventListener
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
+	 * the event is dispatched.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 * @return {Function | Object} Returns the listener for chaining or assignment.
+	 **/
+	p.addEventListener = function(type, listener, useCapture) {
+		var listeners;
+		if (useCapture) {
+			listeners = this._captureListeners = this._captureListeners||{};
+		} else {
+			listeners = this._listeners = this._listeners||{};
+		}
+		var arr = listeners[type];
+		if (arr) { this.removeEventListener(type, listener, useCapture); }
+		arr = listeners[type]; // remove may have deleted the array
+		if (!arr) { listeners[type] = [listener];  }
+		else { arr.push(listener); }
+		return listener;
+	};
+	
+	/**
+	 * A shortcut method for using addEventListener that makes it easier to specify an execution scope, have a listener
+	 * only run once, associate arbitrary data with the listener, and remove the listener.
+	 * 
+	 * This method works by creating an anonymous wrapper function and subscribing it with addEventListener.
+	 * The wrapper function is returned for use with `removeEventListener` (or `off`).
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener, or use
+	 * {{#crossLink "Event/remove"}}{{/crossLink}}. Likewise, each time you call `on` a NEW wrapper function is subscribed, so multiple calls
+	 * to `on` with the same params will create multiple listeners.
+	 * 
+	 * <h4>Example</h4>
+	 * 
+	 * 		var listener = myBtn.on("click", handleClick, null, false, {count:3});
+	 * 		function handleClick(evt, data) {
+	 * 			data.count -= 1;
+	 * 			console.log(this == myBtn); // true - scope defaults to the dispatcher
+	 * 			if (data.count == 0) {
+	 * 				alert("clicked 3 times!");
+	 * 				myBtn.off("click", listener);
+	 * 				// alternately: evt.remove();
+	 * 			}
+	 * 		}
+	 * 
+	 * @method on
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
+	 * the event is dispatched.
+	 * @param {Object} [scope] The scope to execute the listener in. Defaults to the dispatcher/currentTarget for function listeners, and to the listener itself for object listeners (ie. using handleEvent).
+	 * @param {Boolean} [once=false] If true, the listener will remove itself after the first time it is triggered.
+	 * @param {*} [data] Arbitrary data that will be included as the second parameter when the listener is called.
+	 * @param {Boolean} [useCapture=false] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 * @return {Function} Returns the anonymous function that was created and assigned as the listener. This is needed to remove the listener later using .removeEventListener.
+	 **/
+	p.on = function(type, listener, scope, once, data, useCapture) {
+		if (listener.handleEvent) {
+			scope = scope||listener;
+			listener = listener.handleEvent;
+		}
+		scope = scope||this;
+		return this.addEventListener(type, function(evt) {
+				listener.call(scope, evt, data);
+				once&&evt.remove();
+			}, useCapture);
+	};
+
+	/**
+	 * Removes the specified event listener.
+	 *
+	 * <b>Important Note:</b> that you must pass the exact function reference used when the event was added. If a proxy
+	 * function, or function closure is used as the callback, the proxy/closure reference must be used - a new proxy or
+	 * closure will not work.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      displayObject.removeEventListener("click", handleClick);
+	 *
+	 * @method removeEventListener
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener The listener function or object.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 **/
+	p.removeEventListener = function(type, listener, useCapture) {
+		var listeners = useCapture ? this._captureListeners : this._listeners;
+		if (!listeners) { return; }
+		var arr = listeners[type];
+		if (!arr) { return; }
+		for (var i=0,l=arr.length; i<l; i++) {
+			if (arr[i] == listener) {
+				if (l==1) { delete(listeners[type]); } // allows for faster checks.
+				else { arr.splice(i,1); }
+				break;
+			}
+		}
+	};
+	
+	/**
+	 * A shortcut to the removeEventListener method, with the same parameters and return value. This is a companion to the
+	 * .on method.
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener. See 
+	 * {{#crossLink "EventDispatcher/on"}}{{/crossLink}} for an example.
+	 *
+	 * @method off
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener The listener function or object.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 **/
+	p.off = p.removeEventListener;
+
+	/**
+	 * Removes all listeners for the specified type, or all listeners of all types.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      // Remove all listeners
+	 *      displayObject.removeAllEventListeners();
+	 *
+	 *      // Remove all click listeners
+	 *      displayObject.removeAllEventListeners("click");
+	 *
+	 * @method removeAllEventListeners
+	 * @param {String} [type] The string type of the event. If omitted, all listeners for all types will be removed.
+	 **/
+	p.removeAllEventListeners = function(type) {
+		if (!type) { this._listeners = this._captureListeners = null; }
+		else {
+			if (this._listeners) { delete(this._listeners[type]); }
+			if (this._captureListeners) { delete(this._captureListeners[type]); }
+		}
+	};
+
+	/**
+	 * Dispatches the specified event to all listeners.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      // Use a string event
+	 *      this.dispatchEvent("complete");
+	 *
+	 *      // Use an Event instance
+	 *      var event = new createjs.Event("progress");
+	 *      this.dispatchEvent(event);
+	 *
+	 * @method dispatchEvent
+	 * @param {Object | String | Event} eventObj An object with a "type" property, or a string type.
+	 * While a generic object will work, it is recommended to use a CreateJS Event instance. If a string is used,
+	 * dispatchEvent will construct an Event instance if necessary with the specified type. This latter approach can
+	 * be used to avoid event object instantiation for non-bubbling events that may not have any listeners.
+	 * @param {Boolean} [bubbles] Specifies the `bubbles` value when a string was passed to eventObj.
+	 * @param {Boolean} [cancelable] Specifies the `cancelable` value when a string was passed to eventObj.
+	 * @return {Boolean} Returns false if `preventDefault()` was called on a cancelable event, true otherwise.
+	 **/
+	p.dispatchEvent = function(eventObj, bubbles, cancelable) {
+		if (typeof eventObj == "string") {
+			// skip everything if there's no listeners and it doesn't bubble:
+			var listeners = this._listeners;
+			if (!bubbles && (!listeners || !listeners[eventObj])) { return true; }
+			eventObj = new createjs.Event(eventObj, bubbles, cancelable);
+		} else if (eventObj.target && eventObj.clone) {
+			// redispatching an active event object, so clone it:
+			eventObj = eventObj.clone();
+		}
+		
+		// TODO: it would be nice to eliminate this. Maybe in favour of evtObj instanceof Event? Or !!evtObj.createEvent
+		try { eventObj.target = this; } catch (e) {} // try/catch allows redispatching of native events
+
+		if (!eventObj.bubbles || !this.parent) {
+			this._dispatchEvent(eventObj, 2);
+		} else {
+			var top=this, list=[top];
+			while (top.parent) { list.push(top = top.parent); }
+			var i, l=list.length;
+
+			// capture & atTarget
+			for (i=l-1; i>=0 && !eventObj.propagationStopped; i--) {
+				list[i]._dispatchEvent(eventObj, 1+(i==0));
+			}
+			// bubbling
+			for (i=1; i<l && !eventObj.propagationStopped; i++) {
+				list[i]._dispatchEvent(eventObj, 3);
+			}
+		}
+		return !eventObj.defaultPrevented;
+	};
+
+	/**
+	 * Indicates whether there is at least one listener for the specified event type.
+	 * @method hasEventListener
+	 * @param {String} type The string type of the event.
+	 * @return {Boolean} Returns true if there is at least one listener for the specified event.
+	 **/
+	p.hasEventListener = function(type) {
+		var listeners = this._listeners, captureListeners = this._captureListeners;
+		return !!((listeners && listeners[type]) || (captureListeners && captureListeners[type]));
+	};
+	
+	/**
+	 * Indicates whether there is at least one listener for the specified event type on this object or any of its
+	 * ancestors (parent, parent's parent, etc). A return value of true indicates that if a bubbling event of the
+	 * specified type is dispatched from this object, it will trigger at least one listener.
+	 * 
+	 * This is similar to {{#crossLink "EventDispatcher/hasEventListener"}}{{/crossLink}}, but it searches the entire
+	 * event flow for a listener, not just this object.
+	 * @method willTrigger
+	 * @param {String} type The string type of the event.
+	 * @return {Boolean} Returns `true` if there is at least one listener for the specified event.
+	 **/
+	p.willTrigger = function(type) {
+		var o = this;
+		while (o) {
+			if (o.hasEventListener(type)) { return true; }
+			o = o.parent;
+		}
+		return false;
+	};
+
+	/**
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 **/
+	p.toString = function() {
+		return "[EventDispatcher]";
+	};
+
+
+// private methods:
+	/**
+	 * @method _dispatchEvent
+	 * @param {Object | Event} eventObj
+	 * @param {Object} eventPhase
+	 * @protected
+	 **/
+	p._dispatchEvent = function(eventObj, eventPhase) {
+		var l, arr, listeners = (eventPhase <= 2) ? this._captureListeners : this._listeners;
+		if (eventObj && listeners && (arr = listeners[eventObj.type]) && (l=arr.length)) {
+			try { eventObj.currentTarget = this; } catch (e) {}
+			try { eventObj.eventPhase = eventPhase|0; } catch (e) {}
+			eventObj.removed = false;
+			
+			arr = arr.slice(); // to avoid issues with items being removed or added during the dispatch
+			for (var i=0; i<l && !eventObj.immediatePropagationStopped; i++) {
+				var o = arr[i];
+				if (o.handleEvent) { o.handleEvent(eventObj); }
+				else { o(eventObj); }
+				if (eventObj.removed) {
+					this.off(eventObj.type, o, eventPhase==1);
+					eventObj.removed = false;
+				}
+			}
+		}
+		if (eventPhase === 2) { this._dispatchEvent(eventObj, 2.1); }
+	};
+
+
+	createjs.EventDispatcher = EventDispatcher;
+}());
+
+//##############################################################################
 // ProgressEvent.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function (scope) {
-	"use strict";
 
 	// constructor
 	/**
@@ -16742,8 +18823,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 */
 		this.progress = (total == 0) ? 0 : this.loaded / this.total;
-	};
-
+	}
 	var p = createjs.extend(ProgressEvent, createjs.Event);
 
 	/**
@@ -16757,14 +18837,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	createjs.ProgressEvent = createjs.promote(ProgressEvent, "Event");
 
-}(window));
-
-//##############################################################################
-// json3.js
-//##############################################################################
-
-/*! JSON v3.3.2 | http://bestiejs.github.io/json3 | Copyright 2012-2014, Kit Cambridge | http://kit.mit-license.org */
-;(function () {
+}());
+(function () {
   // Detect the `define` function exposed by asynchronous module loaders. The
   // strict `define` check is necessary for compatibility with `r.js`.
   var isLoader = typeof define === "function" && define.amd;
@@ -16791,9 +18865,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 
   // Public: Initializes JSON 3 using the given `context` object, attaching the
   // `stringify` and `parse` functions to the specified `exports` object.
-  function runInContext(context, exports) {
+  function runInContext(context, exports$1) {
     context || (context = root["Object"]());
-    exports || (exports = root["Object"]());
+    exports$1 || (exports$1 = root["Object"]());
 
     // Native constructor aliases.
     var Number = context["Number"] || root["Number"],
@@ -16807,8 +18881,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 
     // Delegate to the native `stringify` and `parse` implementations.
     if (typeof nativeJSON == "object" && nativeJSON) {
-      exports.stringify = nativeJSON.stringify;
-      exports.parse = nativeJSON.parse;
+      exports$1.stringify = nativeJSON.stringify;
+      exports$1.parse = nativeJSON.parse;
     }
 
     // Convenience aliases.
@@ -16848,7 +18922,7 @@ createjs.deprecate = function(fallbackMethod, name) {
         var value, serialized = '{"a":[1,true,false,null,"\\u0000\\b\\n\\f\\r\\t"]}';
         // Test `JSON.stringify`.
         if (name == "json-stringify") {
-          var stringify = exports.stringify, stringifySupported = typeof stringify == "function" && isExtended;
+          var stringify = exports$1.stringify, stringifySupported = typeof stringify == "function" && isExtended;
           if (stringifySupported) {
             // A test function object with a custom `toJSON` method.
             (value = function () {
@@ -16916,7 +18990,7 @@ createjs.deprecate = function(fallbackMethod, name) {
         }
         // Test `JSON.parse`.
         if (name == "json-parse") {
-          var parse = exports.parse;
+          var parse = exports$1.parse;
           if (typeof parse == "function") {
             try {
               // FF 3.1b1, b2 will throw an exception if a bare literal is provided.
@@ -17278,7 +19352,7 @@ createjs.deprecate = function(fallbackMethod, name) {
         };
 
         // Public: `JSON.stringify`. See ES 5.1 section 15.12.3.
-        exports.stringify = function (source, filter, width) {
+        exports$1.stringify = function (source, filter, width) {
           var whitespace, callback, properties, className;
           if (objectTypes[typeof filter] && filter) {
             if ((className = getClass.call(filter)) == functionClass) {
@@ -17609,7 +19683,7 @@ createjs.deprecate = function(fallbackMethod, name) {
         };
 
         // Public: `JSON.parse`. See ES 5.1 section 15.12.2.
-        exports.parse = function (source, callback) {
+        exports$1.parse = function (source, callback) {
           var result, value;
           Index = 0;
           Source = "" + source;
@@ -17625,8 +19699,8 @@ createjs.deprecate = function(fallbackMethod, name) {
       }
     }
 
-    exports["runInContext"] = runInContext;
-    return exports;
+    exports$1["runInContext"] = runInContext;
+    return exports$1;
   }
 
   if (freeExports && !isLoader) {
@@ -17681,51 +19755,51 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	s.a = function() {
 		return s.el("a");
-	}
+	};
 
 	s.svg = function() {
 		return s.el("svg");
-	}
+	};
 
 	s.object = function() {
 		return s.el("object");
-	}
+	};
 
 	s.image = function() {
 		return s.el("image");
-	}
+	};
 
 	s.img = function() {
 		return s.el("img");
-	}
+	};
 
 	s.style = function() {
 		return s.el("style");
-	}
+	};
 
 	s.link = function() {
 		return s.el("link");
-	}
+	};
 
 	s.script = function() {
 		return s.el("script");
-	}
+	};
 
 	s.audio = function() {
 		return s.el("audio");
-	}
+	};
 
 	s.video = function() {
 		return s.el("video");
-	}
+	};
 
 	s.text = function(value) {
 		return document.createTextNode(value);
-	}
+	};
 
 	s.el = function(name) {
 		return document.createElement(name);
-	}
+	};
 
 	createjs.Elements = s;
 
@@ -17938,7 +20012,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	s.appendToHead = function (el) {
 		s.getHead().appendChild(el);
-	}
+	};
 
 	s.appendToBody = function (el) {
 		if (s.container == null) {
@@ -17953,21 +20027,21 @@ createjs.deprecate = function(fallbackMethod, name) {
 			s.getBody().appendChild(s.container);
 		}
 		s.container.appendChild(el);
-	}
+	};
 
 	s.getHead = function () {
 		return document.head || document.getElementsByTagName("head")[0];
-	}
+	};
 
 	s.getBody = function () {
 		return document.body || document.getElementsByTagName("body")[0];
-	}
+	};
 
 	s.removeChild = function(el) {
 		if (el.parent) {
 			el.parent.removeChild(el);
 		}
-	}
+	};
 
 	/**
 	 * Check if item is a valid HTMLImageElement
@@ -18089,7 +20163,26 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Types.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function() {
+
+	/**
+	 * Defines the load types that PreloadJS supports by default. This is typically used when passing a type override to
+	 * a {{#crossLink "LoadQueue"}}{{/crossLink}}.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 * 		queue.loadFile({src:"https://somecdn/wfossn3", type:createjs.Types.IMAGE});
+	 *
+	 * You can also use the string value:
+	 *
+	 * 		queue.loadFile({src:"https://somecdn/wfossn3", type:"image"});
+	 *
+	 * @class Types
+	 * @static
+	 */
+
 	var s = {};
 
 	/**
@@ -18268,7 +20361,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Methods.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function() {
+
+	/**
+	 * Defines the method types for XHR requests. Currently, PreloadJS only supports "POST" and "GET", however
+	 * any HTML method can be used with PreloadJS utilities.
+	 *
+	 * @class Methods
+	 * @static
+	 */
 	var s = {};
 
 	/**
@@ -18296,8 +20399,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // LoadItem.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	/**
 	 * All loaders accept an item containing the properties defined in this class. If a raw object is passed instead,
@@ -18426,8 +20530,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 8000 (8 seconds)
 		 */
 		this.loadTimeout = s.LOAD_TIMEOUT_DEFAULT;
-	};
-
+	}
 	var p = LoadItem.prototype = {};
 	var s = LoadItem;
 
@@ -18570,6 +20673,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			case "ogg":
 			case "mp3":
 			case "webm":
+			case "aac":
 				return createjs.Types.SOUND;
 			case "mp4":
 			case "webm":
@@ -18598,8 +20702,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AbstractLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 // constructor
 	/**
@@ -18753,8 +20858,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @private
 		 */
 		this._tag = null;
-	};
-
+	}
 	var p = createjs.extend(AbstractLoader, createjs.EventDispatcher);
 	var s = AbstractLoader;
 
@@ -19072,10 +21176,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	p._isCanceled = function () {
-		if (window.createjs == null || this.canceled) {
-			return true;
-		}
-		return false;
+		return this.canceled;
 	};
 
 	/**
@@ -19171,8 +21272,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AbstractMediaLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -19195,8 +21297,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._tagSrcAttribute = "src";
 
         this.on("initialize", this._updateXHR, this);
-	};
-
+	}
 	var p = createjs.extend(AbstractMediaLoader, createjs.AbstractLoader);
 
 	// static properties
@@ -19205,6 +21306,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		// TagRequest will handle most of this, but Sound / Video need a few custom properties, so just handle them here.
 		if (!this._tag) {
 			this._tag = this._createTag(this._item.src);
+		}
+
+		var crossOrigin = this._item.crossOrigin;
+		if (crossOrigin === true) { crossOrigin = "Anonymous"; }
+		if (crossOrigin != null && !createjs.URLUtils.isLocal(this._item)) {
+			this._tag.crossOrigin = crossOrigin;
 		}
 
 		this._tag.preload = "auto";
@@ -19271,8 +21378,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AbstractRequest.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	/**
 	 * A base class for actual data requests, such as {{#crossLink "XHRRequest"}}{{/crossLink}}, {{#crossLink "TagRequest"}}{{/crossLink}},
@@ -19315,8 +21423,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // TagRequest.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -19362,8 +21471,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 */
 		this._addedToDOM = false;
 
-	};
-
+	}
 	var p = createjs.extend(TagRequest, createjs.AbstractRequest);
 
 	// public methods
@@ -19481,8 +21589,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // MediaTagRequest.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -19500,10 +21609,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._tag = tag;
 		this._tagSrcAttribute = srcAttribute;
 		this._loadedHandler = createjs.proxy(this._handleTagComplete, this);
-	};
-
+	}
 	var p = createjs.extend(MediaTagRequest, createjs.TagRequest);
-	var s = MediaTagRequest;
 
 	// public methods
 	p.load = function () {
@@ -19571,8 +21678,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // XHRRequest.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 // constructor
 	/**
@@ -19648,11 +21756,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._handleLoadProxy = createjs.proxy(this._handleLoad, this);
 		this._handleReadyStateChangeProxy = createjs.proxy(this._handleReadyStateChange, this);
 
-		if (!this._createXHR(item)) {
-			//TODO: Throw error?
-		}
-	};
-
+		if (!this._createXHR(item)) ;
+	}
 	var p = createjs.extend(XHRRequest, createjs.AbstractRequest);
 
 // static properties
@@ -20061,7 +22166,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 
 		for (n in headers) {
-			req.setRequestHeader(n, headers[n])
+			req.setRequestHeader(n, headers[n]);
 		}
 
 		if (req instanceof XMLHttpRequest && item.withCredentials !== undefined) {
@@ -20112,6 +22217,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 // LoadQueue.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 /*
  TODO: WINDOWS ISSUES
  * No error for HTML audio in IE 678
@@ -20125,7 +22232,6 @@ createjs.deprecate = function(fallbackMethod, name) {
  */
 
 (function () {
-	"use strict";
 
 // constructor
 	/**
@@ -21298,11 +23404,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 				return null;
 
 				// Load as normal:
-			} else if (result === true) {
-				// Do Nothing
-
-				// Result is a loader class:
-			} else if (result != null) {
+			} else if (result === true) ; else if (result != null) {
 				item._loader = result;
 			}
 
@@ -21681,10 +23783,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	p._cleanLoadItem = function(loader) {
 		var item = loader.getItem();
+		loader.removeAllEventListeners();
 		if (item) {
 			delete item._loader;
 		}
-	}
+	};
 
 	/**
 	 * An item has dispatched progress. Propagate that progress, and update the LoadQueue's overall progress.
@@ -21821,8 +23924,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // TextLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -21834,9 +23938,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	function TextLoader(loadItem) {
 		this.AbstractLoader_constructor(loadItem, true, createjs.Types.TEXT);
-	};
-
-	var p = createjs.extend(TextLoader, createjs.AbstractLoader);
+	}
+	createjs.extend(TextLoader, createjs.AbstractLoader);
 	var s = TextLoader;
 
 	// static methods
@@ -21860,8 +23963,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // BinaryLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -21874,8 +23978,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	function BinaryLoader(loadItem) {
 		this.AbstractLoader_constructor(loadItem, true, createjs.Types.BINARY);
 		this.on("initialize", this._updateXHR, this);
-	};
-
+	}
 	var p = createjs.extend(BinaryLoader, createjs.AbstractLoader);
 	var s = BinaryLoader;
 
@@ -21911,8 +24014,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // CSSLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -21940,8 +24044,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		this._tag.rel = "stylesheet";
 		this._tag.type = "text/css";
-	};
-
+	}
 	var p = createjs.extend(CSSLoader, createjs.AbstractLoader);
 	var s = CSSLoader;
 
@@ -21993,8 +24096,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // FontLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 // constructor:
 	/**
@@ -22065,7 +24169,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.dispatchEvent("initialize");
 	}
 	var p = createjs.extend(FontLoader, createjs.AbstractLoader);
-
+    
     /**
      * Determines if the loader can load a specific item. This loader can only load items that are of type
      * {{#crossLink "Types/FONT:property"}}{{/crossLink}}.
@@ -22261,7 +24365,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	p._parseCSS = function(css) {
-		var regex = /@font-face\s*\{([^}]+)}/g
+		var regex = /@font-face\s*\{([^}]+)}/g;
 		while (true) {
 			var result = regex.exec(css);
 			if (!result) { break; }
@@ -22279,7 +24383,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var arr = this._item.src, css = "", def;
 		for (var i=arr.length-1; i>=0; i--) {
 			var o = arr[i];
-			if (typeof o === "string") { def = this._defFromSrc(o) }
+			if (typeof o === "string") { def = this._defFromSrc(o); }
 			else { def = this._defFromObj(o); }
 			this._watchFont(def);
 			css += this._cssFromDef(def)+"\n";
@@ -22425,7 +24529,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	p._defFromSrc = function(src) {
 		var re = /[- ._]+/g, name = src, ext = null, index;
-
+		
 		index = name.search(/[?#]/);
 		if (index !== -1) {
 			name = name.substr(0,index);
@@ -22439,7 +24543,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (index !== -1) {
 			name = name.substr(index+1);
 		}
-
+		
 		var family = name,
 				weight = family.match(FontLoader.WEIGHT_REGEX);
 		if (weight) {
@@ -22453,11 +24557,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 			style = "italic";
 		}
 		family = family.replace(re, "");
-
+		
 		var cssSrc = "local('"+name.replace(re," ")+"'), url('"+src+"')";
 		var format = FontLoader.FONT_FORMAT[ext];
 		if (format) { cssSrc += " format('"+format+"')"; }
-
+		
 		return this._defFromObj({
 			family: family,
 			weight: FontLoader.FONT_WEIGHT[weight]||weight,
@@ -22539,8 +24643,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // ImageLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -22576,8 +24681,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 
 		this.on("initialize", this._updateXHR, this);
-	};
-
+	}
 	var p = createjs.extend(ImageLoader, createjs.AbstractLoader);
 	var s = ImageLoader;
 
@@ -22597,12 +24701,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 	// public methods
 	p.load = function () {
 		if (this._tag.src != "" && this._tag.complete) {
+			this._request._handleTagComplete();
 			this._sendComplete();
 			return;
 		}
 
 		var crossOrigin = this._item.crossOrigin;
-		if (crossOrigin == true) { crossOrigin = "Anonymous"; }
+		if (crossOrigin === true) { crossOrigin = "Anonymous"; }
 		if (crossOrigin != null && !createjs.URLUtils.isLocal(this._item)) {
 			this._tag.crossOrigin = crossOrigin;
 		}
@@ -22649,10 +24754,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var tag = this._tag;
 		var URL = window.URL || window.webkitURL;
 
-		if (!this._preferXHR) {
-
-			//document.body.removeChild(tag);
-		} else if (URL) {
+		if (!this._preferXHR) ; else if (URL) {
 			var objURL = URL.createObjectURL(this.getResult(true));
 			tag.src = objURL;
 
@@ -22698,8 +24800,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // JavaScriptLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -22719,8 +24822,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		// protected properties
 		this._tagSrcAttribute = "src";
 		this.setTag(createjs.Elements.script());
-	};
-
+	}
 	var p = createjs.extend(JavaScriptLoader, createjs.AbstractLoader);
 	var s = JavaScriptLoader;
 
@@ -22761,8 +24863,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // JSONLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -22779,8 +24882,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// public properties
 		this.resultFormatter = this._formatResult;
-	};
-
+	}
 	var p = createjs.extend(JSONLoader, createjs.AbstractLoader);
 	var s = JSONLoader;
 
@@ -22826,8 +24928,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // JSONPLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -22876,8 +24979,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.AbstractLoader_constructor(loadItem, false, createjs.Types.JSONP);
 		this.setTag(createjs.Elements.script());
 		this.getTag().type = "text/javascript";
-	};
-
+	}
 	var p = createjs.extend(JSONPLoader, createjs.AbstractLoader);
 	var s = JSONPLoader;
 
@@ -22978,8 +25080,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // ManifestLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -23036,8 +25139,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @private
 		 */
 		this._manifestQueue = null;
-	};
-
+	}
 	var p = createjs.extend(ManifestLoader, createjs.AbstractLoader);
 	var s = ManifestLoader;
 
@@ -23179,8 +25281,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // SoundLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -23209,8 +25312,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (this._tag != null) {
 			this._preferXHR = false;
 		}
-	};
-
+	}
 	var p = createjs.extend(SoundLoader, createjs.AbstractMediaLoader);
 	var s = SoundLoader;
 
@@ -23246,8 +25348,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // VideoLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -23269,8 +25372,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} else {
 			this.setTag(this._createTag());
 		}
-	};
-
+	}
 	var p = createjs.extend(VideoLoader, createjs.AbstractMediaLoader);
 	var s = VideoLoader;
 
@@ -23305,8 +25407,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // SpriteSheetLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -23481,8 +25584,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // SVGLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -23508,8 +25612,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			this.setTag(createjs.Elements.object());
 			this.getTag().type = "image/svg+xml";
 		}
-	};
-
+	}
 	var p = createjs.extend(SVGLoader, createjs.AbstractLoader);
 	var s = SVGLoader;
 
@@ -23564,8 +25667,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // XMLLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	// constructor
 	/**
@@ -23580,8 +25684,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// public properties
 		this.resultFormatter = this._formatResult;
-	};
-
+	}
 	var p = createjs.extend(XMLLoader, createjs.AbstractLoader);
 	var s = XMLLoader;
 
@@ -23614,9 +25717,40 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 }());
 
+/*!
+* SoundJS
+* Visit http://createjs.com/ for documentation, updates and examples.
+*
+* Copyright (c) 2010 gskinner.com, inc.
+*
+* Permission is hereby granted, free of charge, to any person
+* obtaining a copy of this software and associated documentation
+* files (the "Software"), to deal in the Software without
+* restriction, including without limitation the rights to use,
+* copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the
+* Software is furnished to do so, subject to the following
+* conditions:
+*
+* The above copyright notice and this permission notice shall be
+* included in all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+* OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+* HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+* WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+* FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+* OTHER DEALINGS IN THE SOFTWARE.
+*/
+
+
 //##############################################################################
 // version.js
 //##############################################################################
+
+this.createjs = this.createjs || {};
 
 (function () {
 
@@ -23634,7 +25768,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @static
 	 **/
-	s.version = /*=version*/"NEXT"; // injected by build process
+	s.version = /*=version*/"1.0.4"; // injected by build process
 
 	/**
 	 * The build date for this release in UTC format.
@@ -23642,19 +25776,237 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @static
 	 **/
-	s.buildDate = /*=date*/"Thu, 14 Sep 2017 22:19:45 GMT"; // injected by build process
+	s.buildDate = /*=date*/"Wed, 24 Dec 2025 20:40:16 GMT"; // injected by build process
 
 })();
+
+//##############################################################################
+// extend.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Sets up the prototype chain and constructor property for a new class.
+ *
+ * This should be called right after creating the class constructor.
+ *
+ * 	function MySubClass() {}
+ * 	createjs.extend(MySubClass, MySuperClass);
+ * 	MySubClass.prototype.doSomething = function() { }
+ *
+ * 	var foo = new MySubClass();
+ * 	console.log(foo instanceof MySuperClass); // true
+ * 	console.log(Object.getPrototypeOf(foo).constructor === MySubClass); // true
+ *
+ * @method extend
+ * @param {Function} subclass The subclass.
+ * @param {Function} superclass The superclass to extend.
+ * @return {Function} Returns the subclass's new prototype.
+ */
+createjs.extend = function(subclass, superclass) {
+
+	function o() { this.constructor = subclass; }
+	o.prototype = superclass.prototype;
+	return (subclass.prototype = new o());
+};
+
+//##############################################################################
+// promote.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Promotes any methods on the super class that were overridden, by creating an alias in the format `prefix_methodName`.
+ * It is recommended to use the super class's name as the prefix.
+ * An alias to the super class's constructor is always added in the format `prefix_constructor`.
+ * This allows the subclass to call super class methods without using `function.call`, providing better performance.
+ *
+ * For example, if `MySubClass` extends `MySuperClass`, and both define a `draw` method, then calling `promote(MySubClass, "MySuperClass")`
+ * would add a `MySuperClass_constructor` method to MySubClass and promote the `draw` method on `MySuperClass` to the
+ * prototype of `MySubClass` as `MySuperClass_draw`.
+ *
+ * This should be called after the class's prototype is fully defined.
+ *
+ * 	function ClassA(name) {
+ * 		this.name = name;
+ * 	}
+ * 	ClassA.prototype.greet = function() {
+ * 		return "Hello "+this.name;
+ * 	}
+ *
+ * 	function ClassB(name, punctuation) {
+ * 		this.ClassA_constructor(name);
+ * 		this.punctuation = punctuation;
+ * 	}
+ * 	createjs.extend(ClassB, ClassA);
+ * 	ClassB.prototype.greet = function() {
+ * 		return this.ClassA_greet()+this.punctuation;
+ * 	}
+ * 	createjs.promote(ClassB, "ClassA");
+ *
+ * 	var foo = new ClassB("World", "!?!");
+ * 	console.log(foo.greet()); // Hello World!?!
+ *
+ * @method promote
+ * @param {Function} subclass The class to promote super class methods on.
+ * @param {String} prefix The prefix to add to the promoted method names. Usually the name of the superclass.
+ * @return {Function} Returns the subclass.
+ */
+createjs.promote = function(subclass, prefix) {
+
+	var subP = subclass.prototype, supP = (Object.getPrototypeOf&&Object.getPrototypeOf(subP))||subP.__proto__;
+	if (supP) {
+		subP[(prefix+="_") + "constructor"] = supP.constructor; // constructor is not always innumerable
+		for (var n in supP) {
+			if (subP.hasOwnProperty(n) && (typeof supP[n] == "function")) { subP[prefix + n] = supP[n]; }
+		}
+	}
+	return subclass;
+};
+
+//##############################################################################
+// deprecate.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Wraps deprecated methods so they still be used, but throw warnings to developers.
+ *
+ *	obj.deprecatedMethod = createjs.deprecate("Old Method Name", obj._fallbackMethod);
+ *
+ * The recommended approach for deprecated properties is:
+ *
+ *	try {
+ *		Obj	ect.defineProperties(object, {
+ *			readyOnlyProp: { get: createjs.deprecate("readOnlyProp", function() { return this.alternateProp; }) },
+ *			readWriteProp: {
+ *				get: createjs.deprecate("readOnlyProp", function() { return this.alternateProp; }),
+ *				set: createjs.deprecate("readOnlyProp", function(val) { this.alternateProp = val; })
+ *		});
+ *	} catch (e) {}
+ *
+ * @method deprecate
+ * @param {Function} [fallbackMethod=null] A method to call when the deprecated method is used. See the example for how
+ * @param {String} [name=null] The name of the method or property to display in the console warning.
+ * to deprecate properties.
+ * @return {Function} If a fallbackMethod is supplied, returns a closure that will call the fallback method after
+ * logging the warning in the console.
+ */
+createjs.deprecate = function(fallbackMethod, name) {
+	return function() {
+		var msg = "Deprecated property or method '"+name+"'. See docs for info.";
+		console && (console.warn ? console.warn(msg) : console.log(msg));
+		return fallbackMethod && fallbackMethod.apply(this, arguments);
+	}
+};
+
+//##############################################################################
+// indexOf.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Finds the first occurrence of a specified value searchElement in the passed in array, and returns the index of
+ * that value.  Returns -1 if value is not found.
+ *
+ *      var i = createjs.indexOf(myArray, myElementToFind);
+ *
+ * @method indexOf
+ * @param {Array} array Array to search for searchElement
+ * @param searchElement Element to find in array.
+ * @return {Number} The first index of searchElement in array.
+ */
+createjs.indexOf = function (array, searchElement){
+
+	for (var i = 0,l=array.length; i < l; i++) {
+		if (searchElement === array[i]) {
+			return i;
+		}
+	}
+	return -1;
+};
+
+//##############################################################################
+// proxy.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * Various utilities that the CreateJS Suite uses. Utilities are created as separate files, and will be available on the
+ * createjs namespace directly.
+ *
+ * <h4>Example</h4>
+ *
+ *      myObject.addEventListener("change", createjs.proxy(myMethod, scope));
+ *
+ * @class Utility Methods
+ * @main Utility Methods
+ */
+
+(function() {
+
+	/**
+	 * A function proxy for methods. By default, JavaScript methods do not maintain scope, so passing a method as a
+	 * callback will result in the method getting called in the scope of the caller. Using a proxy ensures that the
+	 * method gets called in the correct scope.
+	 *
+	 * Additional arguments can be passed that will be applied to the function when it is called.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      myObject.addEventListener("event", createjs.proxy(myHandler, this, arg1, arg2));
+	 *
+	 *      function myHandler(arg1, arg2) {
+	 *           // This gets called when myObject.myCallback is executed.
+	 *      }
+	 *
+	 * @method proxy
+	 * @param {Function} method The function to call
+	 * @param {Object} scope The scope to call the method name on
+	 * @param {mixed} [arg] * Arguments that are appended to the callback for additional params.
+	 * @public
+	 * @static
+	 */
+	createjs.proxy = function (method, scope) {
+		var aArgs = Array.prototype.slice.call(arguments, 2);
+		return function () {
+			return method.apply(scope, Array.prototype.slice.call(arguments, 0).concat(aArgs));
+		};
+	};
+
+}());
 
 //##############################################################################
 // BrowserDetect.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 /**
  * @class Utility Methods
  */
 (function() {
-	"use strict";
 
 	/**
 	 * An object that determines the current browser, version, operating system, and other environment
@@ -23680,8 +26032,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	function BrowserDetect() {
 		throw "BrowserDetect cannot be instantiated";
-	};
-
+	}
 	var agent = BrowserDetect.agent = window.navigator.userAgent;
 	BrowserDetect.isWindowPhone = (agent.indexOf("IEMobile") > -1) || (agent.indexOf("Windows Phone") > -1);
 	BrowserDetect.isFirefox = (agent.indexOf("Firefox") > -1);
@@ -23692,6 +26043,3178 @@ createjs.deprecate = function(fallbackMethod, name) {
 	BrowserDetect.isBlackberry = (agent.indexOf("Blackberry") > -1);
 
 	createjs.BrowserDetect = BrowserDetect;
+
+}());
+
+//##############################################################################
+// EventDispatcher.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+
+// constructor:
+	/**
+	 * EventDispatcher provides methods for managing queues of event listeners and dispatching events.
+	 *
+	 * You can either extend EventDispatcher or mix its methods into an existing prototype or instance by using the
+	 * EventDispatcher {{#crossLink "EventDispatcher/initialize"}}{{/crossLink}} method.
+	 * 
+	 * Together with the CreateJS Event class, EventDispatcher provides an extended event model that is based on the
+	 * DOM Level 2 event model, including addEventListener, removeEventListener, and dispatchEvent. It supports
+	 * bubbling / capture, preventDefault, stopPropagation, stopImmediatePropagation, and handleEvent.
+	 * 
+	 * EventDispatcher also exposes a {{#crossLink "EventDispatcher/on"}}{{/crossLink}} method, which makes it easier
+	 * to create scoped listeners, listeners that only run once, and listeners with associated arbitrary data. The 
+	 * {{#crossLink "EventDispatcher/off"}}{{/crossLink}} method is merely an alias to
+	 * {{#crossLink "EventDispatcher/removeEventListener"}}{{/crossLink}}.
+	 * 
+	 * Another addition to the DOM Level 2 model is the {{#crossLink "EventDispatcher/removeAllEventListeners"}}{{/crossLink}}
+	 * method, which can be used to listeners for all events, or listeners for a specific event. The Event object also 
+	 * includes a {{#crossLink "Event/remove"}}{{/crossLink}} method which removes the active listener.
+	 *
+	 * <h4>Example</h4>
+	 * Add EventDispatcher capabilities to the "MyClass" class.
+	 *
+	 *      EventDispatcher.initialize(MyClass.prototype);
+	 *
+	 * Add an event (see {{#crossLink "EventDispatcher/addEventListener"}}{{/crossLink}}).
+	 *
+	 *      instance.addEventListener("eventName", handlerMethod);
+	 *      function handlerMethod(event) {
+	 *          console.log(event.target + " Was Clicked");
+	 *      }
+	 *
+	 * <b>Maintaining proper scope</b><br />
+	 * Scope (ie. "this") can be be a challenge with events. Using the {{#crossLink "EventDispatcher/on"}}{{/crossLink}}
+	 * method to subscribe to events simplifies this.
+	 *
+	 *      instance.addEventListener("click", function(event) {
+	 *          console.log(instance == this); // false, scope is ambiguous.
+	 *      });
+	 *      
+	 *      instance.on("click", function(event) {
+	 *          console.log(instance == this); // true, "on" uses dispatcher scope by default.
+	 *      });
+	 * 
+	 * If you want to use addEventListener instead, you may want to use function.bind() or a similar proxy to manage
+	 * scope.
+	 *
+	 * <b>Browser support</b>
+	 * The event model in CreateJS can be used separately from the suite in any project, however the inheritance model
+	 * requires modern browsers (IE9+).
+	 *      
+	 *
+	 * @class EventDispatcher
+	 * @constructor
+	 **/
+	function EventDispatcher() {
+	
+	
+	// private properties:
+		/**
+		 * @protected
+		 * @property _listeners
+		 * @type Object
+		 **/
+		this._listeners = null;
+		
+		/**
+		 * @protected
+		 * @property _captureListeners
+		 * @type Object
+		 **/
+		this._captureListeners = null;
+	}
+	var p = EventDispatcher.prototype;
+
+// static public methods:
+	/**
+	 * Static initializer to mix EventDispatcher methods into a target object or prototype.
+	 * 
+	 * 		EventDispatcher.initialize(MyClass.prototype); // add to the prototype of the class
+	 * 		EventDispatcher.initialize(myObject); // add to a specific instance
+	 * 
+	 * @method initialize
+	 * @static
+	 * @param {Object} target The target object to inject EventDispatcher methods into. This can be an instance or a
+	 * prototype.
+	 **/
+	EventDispatcher.initialize = function(target) {
+		target.addEventListener = p.addEventListener;
+		target.on = p.on;
+		target.removeEventListener = target.off =  p.removeEventListener;
+		target.removeAllEventListeners = p.removeAllEventListeners;
+		target.hasEventListener = p.hasEventListener;
+		target.dispatchEvent = p.dispatchEvent;
+		target._dispatchEvent = p._dispatchEvent;
+		target.willTrigger = p.willTrigger;
+	};
+	
+
+// public methods:
+	/**
+	 * Adds the specified event listener. Note that adding multiple listeners to the same function will result in
+	 * multiple callbacks getting fired.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      displayObject.addEventListener("click", handleClick);
+	 *      function handleClick(event) {
+	 *         // Click happened.
+	 *      }
+	 *
+	 * @method addEventListener
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
+	 * the event is dispatched.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 * @return {Function | Object} Returns the listener for chaining or assignment.
+	 **/
+	p.addEventListener = function(type, listener, useCapture) {
+		var listeners;
+		if (useCapture) {
+			listeners = this._captureListeners = this._captureListeners||{};
+		} else {
+			listeners = this._listeners = this._listeners||{};
+		}
+		var arr = listeners[type];
+		if (arr) { this.removeEventListener(type, listener, useCapture); }
+		arr = listeners[type]; // remove may have deleted the array
+		if (!arr) { listeners[type] = [listener];  }
+		else { arr.push(listener); }
+		return listener;
+	};
+	
+	/**
+	 * A shortcut method for using addEventListener that makes it easier to specify an execution scope, have a listener
+	 * only run once, associate arbitrary data with the listener, and remove the listener.
+	 * 
+	 * This method works by creating an anonymous wrapper function and subscribing it with addEventListener.
+	 * The wrapper function is returned for use with `removeEventListener` (or `off`).
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener, or use
+	 * {{#crossLink "Event/remove"}}{{/crossLink}}. Likewise, each time you call `on` a NEW wrapper function is subscribed, so multiple calls
+	 * to `on` with the same params will create multiple listeners.
+	 * 
+	 * <h4>Example</h4>
+	 * 
+	 * 		var listener = myBtn.on("click", handleClick, null, false, {count:3});
+	 * 		function handleClick(evt, data) {
+	 * 			data.count -= 1;
+	 * 			console.log(this == myBtn); // true - scope defaults to the dispatcher
+	 * 			if (data.count == 0) {
+	 * 				alert("clicked 3 times!");
+	 * 				myBtn.off("click", listener);
+	 * 				// alternately: evt.remove();
+	 * 			}
+	 * 		}
+	 * 
+	 * @method on
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
+	 * the event is dispatched.
+	 * @param {Object} [scope] The scope to execute the listener in. Defaults to the dispatcher/currentTarget for function listeners, and to the listener itself for object listeners (ie. using handleEvent).
+	 * @param {Boolean} [once=false] If true, the listener will remove itself after the first time it is triggered.
+	 * @param {*} [data] Arbitrary data that will be included as the second parameter when the listener is called.
+	 * @param {Boolean} [useCapture=false] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 * @return {Function} Returns the anonymous function that was created and assigned as the listener. This is needed to remove the listener later using .removeEventListener.
+	 **/
+	p.on = function(type, listener, scope, once, data, useCapture) {
+		if (listener.handleEvent) {
+			scope = scope||listener;
+			listener = listener.handleEvent;
+		}
+		scope = scope||this;
+		return this.addEventListener(type, function(evt) {
+				listener.call(scope, evt, data);
+				once&&evt.remove();
+			}, useCapture);
+	};
+
+	/**
+	 * Removes the specified event listener.
+	 *
+	 * <b>Important Note:</b> that you must pass the exact function reference used when the event was added. If a proxy
+	 * function, or function closure is used as the callback, the proxy/closure reference must be used - a new proxy or
+	 * closure will not work.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      displayObject.removeEventListener("click", handleClick);
+	 *
+	 * @method removeEventListener
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener The listener function or object.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 **/
+	p.removeEventListener = function(type, listener, useCapture) {
+		var listeners = useCapture ? this._captureListeners : this._listeners;
+		if (!listeners) { return; }
+		var arr = listeners[type];
+		if (!arr) { return; }
+		for (var i=0,l=arr.length; i<l; i++) {
+			if (arr[i] == listener) {
+				if (l==1) { delete(listeners[type]); } // allows for faster checks.
+				else { arr.splice(i,1); }
+				break;
+			}
+		}
+	};
+	
+	/**
+	 * A shortcut to the removeEventListener method, with the same parameters and return value. This is a companion to the
+	 * .on method.
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener. See 
+	 * {{#crossLink "EventDispatcher/on"}}{{/crossLink}} for an example.
+	 *
+	 * @method off
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener The listener function or object.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 **/
+	p.off = p.removeEventListener;
+
+	/**
+	 * Removes all listeners for the specified type, or all listeners of all types.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      // Remove all listeners
+	 *      displayObject.removeAllEventListeners();
+	 *
+	 *      // Remove all click listeners
+	 *      displayObject.removeAllEventListeners("click");
+	 *
+	 * @method removeAllEventListeners
+	 * @param {String} [type] The string type of the event. If omitted, all listeners for all types will be removed.
+	 **/
+	p.removeAllEventListeners = function(type) {
+		if (!type) { this._listeners = this._captureListeners = null; }
+		else {
+			if (this._listeners) { delete(this._listeners[type]); }
+			if (this._captureListeners) { delete(this._captureListeners[type]); }
+		}
+	};
+
+	/**
+	 * Dispatches the specified event to all listeners.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      // Use a string event
+	 *      this.dispatchEvent("complete");
+	 *
+	 *      // Use an Event instance
+	 *      var event = new createjs.Event("progress");
+	 *      this.dispatchEvent(event);
+	 *
+	 * @method dispatchEvent
+	 * @param {Object | String | Event} eventObj An object with a "type" property, or a string type.
+	 * While a generic object will work, it is recommended to use a CreateJS Event instance. If a string is used,
+	 * dispatchEvent will construct an Event instance if necessary with the specified type. This latter approach can
+	 * be used to avoid event object instantiation for non-bubbling events that may not have any listeners.
+	 * @param {Boolean} [bubbles] Specifies the `bubbles` value when a string was passed to eventObj.
+	 * @param {Boolean} [cancelable] Specifies the `cancelable` value when a string was passed to eventObj.
+	 * @return {Boolean} Returns false if `preventDefault()` was called on a cancelable event, true otherwise.
+	 **/
+	p.dispatchEvent = function(eventObj, bubbles, cancelable) {
+		if (typeof eventObj == "string") {
+			// skip everything if there's no listeners and it doesn't bubble:
+			var listeners = this._listeners;
+			if (!bubbles && (!listeners || !listeners[eventObj])) { return true; }
+			eventObj = new createjs.Event(eventObj, bubbles, cancelable);
+		} else if (eventObj.target && eventObj.clone) {
+			// redispatching an active event object, so clone it:
+			eventObj = eventObj.clone();
+		}
+		
+		// TODO: it would be nice to eliminate this. Maybe in favour of evtObj instanceof Event? Or !!evtObj.createEvent
+		try { eventObj.target = this; } catch (e) {} // try/catch allows redispatching of native events
+
+		if (!eventObj.bubbles || !this.parent) {
+			this._dispatchEvent(eventObj, 2);
+		} else {
+			var top=this, list=[top];
+			while (top.parent) { list.push(top = top.parent); }
+			var i, l=list.length;
+
+			// capture & atTarget
+			for (i=l-1; i>=0 && !eventObj.propagationStopped; i--) {
+				list[i]._dispatchEvent(eventObj, 1+(i==0));
+			}
+			// bubbling
+			for (i=1; i<l && !eventObj.propagationStopped; i++) {
+				list[i]._dispatchEvent(eventObj, 3);
+			}
+		}
+		return !eventObj.defaultPrevented;
+	};
+
+	/**
+	 * Indicates whether there is at least one listener for the specified event type.
+	 * @method hasEventListener
+	 * @param {String} type The string type of the event.
+	 * @return {Boolean} Returns true if there is at least one listener for the specified event.
+	 **/
+	p.hasEventListener = function(type) {
+		var listeners = this._listeners, captureListeners = this._captureListeners;
+		return !!((listeners && listeners[type]) || (captureListeners && captureListeners[type]));
+	};
+	
+	/**
+	 * Indicates whether there is at least one listener for the specified event type on this object or any of its
+	 * ancestors (parent, parent's parent, etc). A return value of true indicates that if a bubbling event of the
+	 * specified type is dispatched from this object, it will trigger at least one listener.
+	 * 
+	 * This is similar to {{#crossLink "EventDispatcher/hasEventListener"}}{{/crossLink}}, but it searches the entire
+	 * event flow for a listener, not just this object.
+	 * @method willTrigger
+	 * @param {String} type The string type of the event.
+	 * @return {Boolean} Returns `true` if there is at least one listener for the specified event.
+	 **/
+	p.willTrigger = function(type) {
+		var o = this;
+		while (o) {
+			if (o.hasEventListener(type)) { return true; }
+			o = o.parent;
+		}
+		return false;
+	};
+
+	/**
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 **/
+	p.toString = function() {
+		return "[EventDispatcher]";
+	};
+
+
+// private methods:
+	/**
+	 * @method _dispatchEvent
+	 * @param {Object | Event} eventObj
+	 * @param {Object} eventPhase
+	 * @protected
+	 **/
+	p._dispatchEvent = function(eventObj, eventPhase) {
+		var l, arr, listeners = (eventPhase <= 2) ? this._captureListeners : this._listeners;
+		if (eventObj && listeners && (arr = listeners[eventObj.type]) && (l=arr.length)) {
+			try { eventObj.currentTarget = this; } catch (e) {}
+			try { eventObj.eventPhase = eventPhase|0; } catch (e) {}
+			eventObj.removed = false;
+			
+			arr = arr.slice(); // to avoid issues with items being removed or added during the dispatch
+			for (var i=0; i<l && !eventObj.immediatePropagationStopped; i++) {
+				var o = arr[i];
+				if (o.handleEvent) { o.handleEvent(eventObj); }
+				else { o(eventObj); }
+				if (eventObj.removed) {
+					this.off(eventObj.type, o, eventPhase==1);
+					eventObj.removed = false;
+				}
+			}
+		}
+		if (eventPhase === 2) { this._dispatchEvent(eventObj, 2.1); }
+	};
+
+
+	createjs.EventDispatcher = EventDispatcher;
+}());
+
+//##############################################################################
+// Event.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+// constructor:
+	/**
+	 * Contains properties and methods shared by all events for use with
+	 * {{#crossLink "EventDispatcher"}}{{/crossLink}}.
+	 * 
+	 * Note that Event objects are often reused, so you should never
+	 * rely on an event object's state outside of the call stack it was received in.
+	 * @class Event
+	 * @param {String} type The event type.
+	 * @param {Boolean} [bubbles=false] Indicates whether the event will bubble through the display list.
+	 * @param {Boolean} [cancelable=false] Indicates whether the default behaviour of this event can be cancelled.
+	 * @constructor
+	 **/
+	function Event(type, bubbles, cancelable) {
+		
+	
+	// public properties:
+		/**
+		 * The type of event.
+		 * @property type
+		 * @type String
+		 **/
+		this.type = type;
+	
+		/**
+		 * The object that generated an event.
+		 * @property target
+		 * @type Object
+		 * @default null
+		 * @readonly
+		*/
+		this.target = null;
+	
+		/**
+		 * The current target that a bubbling event is being dispatched from. For non-bubbling events, this will
+		 * always be the same as target. For example, if childObj.parent = parentObj, and a bubbling event
+		 * is generated from childObj, then a listener on parentObj would receive the event with
+		 * target=childObj (the original target) and currentTarget=parentObj (where the listener was added).
+		 * @property currentTarget
+		 * @type Object
+		 * @default null
+		 * @readonly
+		*/
+		this.currentTarget = null;
+	
+		/**
+		 * For bubbling events, this indicates the current event phase:<OL>
+		 * 	<LI> capture phase: starting from the top parent to the target</LI>
+		 * 	<LI> at target phase: currently being dispatched from the target</LI>
+		 * 	<LI> bubbling phase: from the target to the top parent</LI>
+		 * </OL>
+		 * @property eventPhase
+		 * @type Number
+		 * @default 0
+		 * @readonly
+		*/
+		this.eventPhase = 0;
+	
+		/**
+		 * Indicates whether the event will bubble through the display list.
+		 * @property bubbles
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.bubbles = !!bubbles;
+	
+		/**
+		 * Indicates whether the default behaviour of this event can be cancelled via
+		 * {{#crossLink "Event/preventDefault"}}{{/crossLink}}. This is set via the Event constructor.
+		 * @property cancelable
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.cancelable = !!cancelable;
+	
+		/**
+		 * The epoch time at which this event was created.
+		 * @property timeStamp
+		 * @type Number
+		 * @default 0
+		 * @readonly
+		*/
+		this.timeStamp = (new Date()).getTime();
+	
+		/**
+		 * Indicates if {{#crossLink "Event/preventDefault"}}{{/crossLink}} has been called
+		 * on this event.
+		 * @property defaultPrevented
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.defaultPrevented = false;
+	
+		/**
+		 * Indicates if {{#crossLink "Event/stopPropagation"}}{{/crossLink}} or
+		 * {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called on this event.
+		 * @property propagationStopped
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.propagationStopped = false;
+	
+		/**
+		 * Indicates if {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called
+		 * on this event.
+		 * @property immediatePropagationStopped
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.immediatePropagationStopped = false;
+		
+		/**
+		 * Indicates if {{#crossLink "Event/remove"}}{{/crossLink}} has been called on this event.
+		 * @property removed
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.removed = false;
+	}
+	var p = Event.prototype;
+
+// public methods:
+	/**
+	 * Sets {{#crossLink "Event/defaultPrevented:property"}}{{/crossLink}} to true if the event is cancelable.
+	 * Mirrors the DOM level 2 event standard. In general, cancelable events that have `preventDefault()` called will
+	 * cancel the default behaviour associated with the event.
+	 * @method preventDefault
+	 **/
+	p.preventDefault = function() {
+		this.defaultPrevented = this.cancelable&&true;
+	};
+
+	/**
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} to true.
+	 * Mirrors the DOM event standard.
+	 * @method stopPropagation
+	 **/
+	p.stopPropagation = function() {
+		this.propagationStopped = true;
+	};
+
+	/**
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} and
+	 * {{#crossLink "Event/immediatePropagationStopped:property"}}{{/crossLink}} to true.
+	 * Mirrors the DOM event standard.
+	 * @method stopImmediatePropagation
+	 **/
+	p.stopImmediatePropagation = function() {
+		this.immediatePropagationStopped = this.propagationStopped = true;
+	};
+	
+	/**
+	 * Causes the active listener to be removed via removeEventListener();
+	 * 
+	 * 		myBtn.addEventListener("click", function(evt) {
+	 * 			// do stuff...
+	 * 			evt.remove(); // removes this listener.
+	 * 		});
+	 * 
+	 * @method remove
+	 **/
+	p.remove = function() {
+		this.removed = true;
+	};
+	
+	/**
+	 * Returns a clone of the Event instance.
+	 * @method clone
+	 * @return {Event} a clone of the Event instance.
+	 **/
+	p.clone = function() {
+		return new Event(this.type, this.bubbles, this.cancelable);
+	};
+	
+	/**
+	 * Provides a chainable shortcut method for setting a number of properties on the instance.
+	 *
+	 * @method set
+	 * @param {Object} props A generic object containing properties to copy to the instance.
+	 * @return {Event} Returns the instance the method is called on (useful for chaining calls.)
+	 * @chainable
+	*/
+	p.set = function(props) {
+		for (var n in props) { this[n] = props[n]; }
+		return this;
+	};
+
+	/**
+	 * Returns a string representation of this object.
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 **/
+	p.toString = function() {
+		return "[Event (type="+this.type+")]";
+	};
+
+	createjs.Event = Event;
+}());
+
+//##############################################################################
+// ErrorEvent.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+	/**
+	 * A general error {{#crossLink "Event"}}{{/crossLink}}, that describes an error that occurred, as well as any details.
+	 * @class ErrorEvent
+	 * @param {String} [title] The error title
+	 * @param {String} [message] The error description
+	 * @param {Object} [data] Additional error data
+	 * @constructor
+	 */
+	function ErrorEvent(title, message, data) {
+		this.Event_constructor("error");
+
+		/**
+		 * The short error title, which indicates the type of error that occurred.
+		 * @property title
+		 * @type String
+		 */
+		this.title = title;
+
+		/**
+		 * The verbose error message, containing details about the error.
+		 * @property message
+		 * @type String
+		 */
+		this.message = message;
+
+		/**
+		 * Additional data attached to an error.
+		 * @property data
+		 * @type {Object}
+		 */
+		this.data = data;
+	}
+
+	var p = createjs.extend(ErrorEvent, createjs.Event);
+
+	p.clone = function() {
+		return new createjs.ErrorEvent(this.title, this.message, this.data);
+	};
+
+	createjs.ErrorEvent = createjs.promote(ErrorEvent, "Event");
+
+}());
+
+//##############################################################################
+// ProgressEvent.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function (scope) {
+
+	// constructor
+	/**
+	 * A CreateJS {{#crossLink "Event"}}{{/crossLink}} that is dispatched when progress changes.
+	 * @class ProgressEvent
+	 * @param {Number} loaded The amount that has been loaded. This can be any number relative to the total.
+	 * @param {Number} [total=1] The total amount that will load. This will default to 1, so if the `loaded` value is
+	 * a percentage (between 0 and 1), it can be omitted.
+	 * @todo Consider having this event be a "fileprogress" event as well
+	 * @constructor
+	 */
+	function ProgressEvent(loaded, total) {
+		this.Event_constructor("progress");
+
+		/**
+		 * The amount that has been loaded (out of a total amount)
+		 * @property loaded
+		 * @type {Number}
+		 */
+		this.loaded = loaded;
+
+		/**
+		 * The total "size" of the load.
+		 * @property total
+		 * @type {Number}
+		 * @default 1
+		 */
+		this.total = (total == null) ? 1 : total;
+
+		/**
+		 * The percentage (out of 1) that the load has been completed. This is calculated using `loaded/total`.
+		 * @property progress
+		 * @type {Number}
+		 * @default 0
+		 */
+		this.progress = (total == 0) ? 0 : this.loaded / this.total;
+	}
+	var p = createjs.extend(ProgressEvent, createjs.Event);
+
+	/**
+	 * Returns a clone of the ProgressEvent instance.
+	 * @method clone
+	 * @return {ProgressEvent} a clone of the Event instance.
+	 **/
+	p.clone = function() {
+		return new createjs.ProgressEvent(this.loaded, this.total);
+	};
+
+	createjs.ProgressEvent = createjs.promote(ProgressEvent, "Event");
+
+}());
+
+//##############################################################################
+// LoadItem.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+	/**
+	 * All loaders accept an item containing the properties defined in this class. If a raw object is passed instead,
+	 * it will not be affected, but it must contain at least a {{#crossLink "src:property"}}{{/crossLink}} property. A
+	 * string path or HTML tag is also acceptable, but it will be automatically converted to a LoadItem using the
+	 * {{#crossLink "create"}}{{/crossLink}} method by {{#crossLink "AbstractLoader"}}{{/crossLink}}
+	 * @class LoadItem
+	 * @constructor
+	 * @since 0.6.0
+	 */
+	function LoadItem() {
+		/**
+		 * The source of the file that is being loaded. This property is <b>required</b>. The source can either be a
+		 * string (recommended), or an HTML tag.
+		 * This can also be an object, but in that case it has to include a type and be handled by a plugin.
+		 * @property src
+		 * @type {String}
+		 * @default null
+		 */
+		this.src = null;
+
+		/**
+		 * The type file that is being loaded. The type of the file is usually inferred by the extension, but can also
+		 * be set manually. This is helpful in cases where a file does not have an extension.
+		 * @property type
+		 * @type {String}
+		 * @default null
+		 */
+		this.type = null;
+
+		/**
+		 * A string identifier which can be used to reference the loaded object. If none is provided, this will be
+		 * automatically set to the {{#crossLink "src:property"}}{{/crossLink}}.
+		 * @property id
+		 * @type {String}
+		 * @default null
+		 */
+		this.id = null;
+
+		/**
+		 * Determines if a manifest will maintain the order of this item, in relation to other items in the manifest
+		 * that have also set the `maintainOrder` property to `true`. This only applies when the max connections has
+		 * been set above 1 (using {{#crossLink "LoadQueue/setMaxConnections"}}{{/crossLink}}). Everything with this
+		 * property set to `false` will finish as it is loaded. Ordered items are combined with script tags loading in
+		 * order when {{#crossLink "LoadQueue/maintainScriptOrder:property"}}{{/crossLink}} is set to `true`.
+		 * @property maintainOrder
+		 * @type {Boolean}
+		 * @default false
+		 */
+		this.maintainOrder = false;
+
+		/**
+		 * A callback used by JSONP requests that defines what global method to call when the JSONP content is loaded.
+		 * @property callback
+		 * @type {String}
+		 * @default null
+		 */
+		this.callback = null;
+
+		/**
+		 * An arbitrary data object, which is included with the loaded object.
+		 * @property data
+		 * @type {Object}
+		 * @default null
+		 */
+		this.data = null;
+
+		/**
+		 * The request method used for HTTP calls. Both {{#crossLink "Methods/GET:property"}}{{/crossLink}} or
+		 * {{#crossLink "Methods/POST:property"}}{{/crossLink}} request types are supported, and are defined as
+		 * constants on {{#crossLink "AbstractLoader"}}{{/crossLink}}.
+		 * @property method
+		 * @type {String}
+		 * @default GET
+		 */
+		this.method = createjs.Methods.GET;
+
+		/**
+		 * An object hash of name/value pairs to send to the server.
+		 * @property values
+		 * @type {Object}
+		 * @default null
+		 */
+		this.values = null;
+
+		/**
+		 * An object hash of headers to attach to an XHR request. PreloadJS will automatically attach some default
+		 * headers when required, including "Origin", "Content-Type", and "X-Requested-With". You may override the
+		 * default headers by including them in your headers object.
+		 * @property headers
+		 * @type {Object}
+		 * @default null
+		 */
+		this.headers = null;
+
+		/**
+		 * Enable credentials for XHR requests.
+		 * @property withCredentials
+		 * @type {Boolean}
+		 * @default false
+		 */
+		this.withCredentials = false;
+
+		/**
+		 * Set the mime type of XHR-based requests. This is automatically set to "text/plain; charset=utf-8" for text
+		 * based files (json, xml, text, css, js).
+		 * @property mimeType
+		 * @type {String}
+		 * @default null
+		 */
+		this.mimeType = null;
+
+		/**
+		 * Sets the crossOrigin attribute for CORS-enabled images loading cross-domain.
+		 * @property crossOrigin
+		 * @type {boolean}
+		 * @default Anonymous
+		 */
+		this.crossOrigin = null;
+
+		/**
+		 * The duration in milliseconds to wait before a request times out. This only applies to tag-based and and XHR
+		 * (level one) loading, as XHR (level 2) provides its own timeout event.
+		 * @property loadTimeout
+		 * @type {Number}
+		 * @default 8000 (8 seconds)
+		 */
+		this.loadTimeout = s.LOAD_TIMEOUT_DEFAULT;
+	}
+	var p = LoadItem.prototype = {};
+	var s = LoadItem;
+
+	/**
+	 * Default duration in milliseconds to wait before a request times out. This only applies to tag-based and and XHR
+	 * (level one) loading, as XHR (level 2) provides its own timeout event.
+	 * @property LOAD_TIMEOUT_DEFAULT
+	 * @type {number}
+	 * @static
+	 */
+	s.LOAD_TIMEOUT_DEFAULT = 8000;
+
+	/**
+	 * Create a LoadItem.
+	 * <ul>
+	 *     <li>String-based items are converted to a LoadItem with a populated {{#crossLink "src:property"}}{{/crossLink}}.</li>
+	 *     <li>LoadItem instances are returned as-is</li>
+	 *     <li>Objects are returned with any needed properties added</li>
+	 * </ul>
+	 * @method create
+	 * @param {LoadItem|String|Object} value The load item value
+	 * @returns {LoadItem|Object}
+	 * @static
+	 */
+	s.create = function (value) {
+		if (typeof value == "string") {
+			var item = new LoadItem();
+			item.src = value;
+			return item;
+		} else if (value instanceof s) {
+			return value;
+		} else if (value instanceof Object && value.src) {
+			if (value.loadTimeout == null) {
+				value.loadTimeout = s.LOAD_TIMEOUT_DEFAULT;
+			}
+			return value;
+		} else {
+			throw new Error("Type not recognized.");
+		}
+	};
+
+	/**
+	 * Provides a chainable shortcut method for setting a number of properties on the instance.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      var loadItem = new createjs.LoadItem().set({src:"image.png", maintainOrder:true});
+	 *
+	 * @method set
+	 * @param {Object} props A generic object containing properties to copy to the LoadItem instance.
+	 * @return {LoadItem} Returns the instance the method is called on (useful for chaining calls.)
+	*/
+	p.set = function(props) {
+		for (var n in props) { this[n] = props[n]; }
+		return this;
+	};
+
+	createjs.LoadItem = s;
+
+}());
+
+//##############################################################################
+// Methods.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function() {
+
+	/**
+	 * Defines the method types for XHR requests. Currently, PreloadJS only supports "POST" and "GET", however
+	 * any HTML method can be used with PreloadJS utilities.
+	 *
+	 * @class Methods
+	 * @static
+	 */
+	var s = {};
+
+	/**
+	 * Defines a POST request, use for a method value when loading data.
+	 * @property POST
+	 * @type {string}
+	 * @default post
+	 * @static
+	 */
+	s.POST = "POST";
+
+	/**
+	 * Defines a GET request, use for a method value when loading data.
+	 * @property GET
+	 * @type {string}
+	 * @default get
+	 * @static
+	 */
+	s.GET = "GET";
+
+	createjs.Methods = s;
+}());
+
+//##############################################################################
+// Types.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function() {
+
+	/**
+	 * Defines the load types that PreloadJS supports by default. This is typically used when passing a type override to
+	 * a {{#crossLink "LoadQueue"}}{{/crossLink}}.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 * 		queue.loadFile({src:"https://somecdn/wfossn3", type:createjs.Types.IMAGE});
+	 *
+	 * You can also use the string value:
+	 *
+	 * 		queue.loadFile({src:"https://somecdn/wfossn3", type:"image"});
+	 *
+	 * @class Types
+	 * @static
+	 */
+
+	var s = {};
+
+	/**
+	 * The preload type for generic binary types. Note that images are loaded as binary files when using XHR.
+	 * @property BINARY
+	 * @type {String}
+	 * @default binary
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.BINARY = "binary";
+
+	/**
+	 * The preload type for css files. CSS files are loaded using a &lt;link&gt; when loaded with XHR, or a
+	 * &lt;style&gt; tag when loaded with tags.
+	 * @property CSS
+	 * @type {String}
+	 * @default css
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.CSS = "css";
+
+	/**
+	 * The preload type for font files.
+	 * @property FONT
+	 * @type {String}
+	 * @default font
+	 * @static
+	 * @since 0.9.0
+	 */
+	s.FONT = "font";
+
+	/**
+	 * The preload type for fonts specified with CSS (such as Google fonts)
+	 * @property FONTCSS
+	 * @type {String}
+	 * @default fontcss
+	 * @static
+	 * @since 0.9.0
+	 */
+	s.FONTCSS = "fontcss";
+
+	/**
+	 * The preload type for image files, usually png, gif, or jpg/jpeg. Images are loaded into an &lt;image&gt; tag.
+	 * @property IMAGE
+	 * @type {String}
+	 * @default image
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.IMAGE = "image";
+
+	/**
+	 * The preload type for javascript files, usually with the "js" file extension. JavaScript files are loaded into a
+	 * &lt;script&gt; tag.
+	 *
+	 * Since version 0.4.1+, due to how tag-loaded scripts work, all JavaScript files are automatically injected into
+	 * the body of the document to maintain parity between XHR and tag-loaded scripts. In version 0.4.0 and earlier,
+	 * only tag-loaded scripts are injected.
+	 * @property JAVASCRIPT
+	 * @type {String}
+	 * @default javascript
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.JAVASCRIPT = "javascript";
+
+	/**
+	 * The preload type for json files, usually with the "json" file extension. JSON data is loaded and parsed into a
+	 * JavaScript object. Note that if a `callback` is present on the load item, the file will be loaded with JSONP,
+	 * no matter what the {{#crossLink "LoadQueue/preferXHR:property"}}{{/crossLink}} property is set to, and the JSON
+	 * must contain a matching wrapper function.
+	 * @property JSON
+	 * @type {String}
+	 * @default json
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.JSON = "json";
+
+	/**
+	 * The preload type for jsonp files, usually with the "json" file extension. JSON data is loaded and parsed into a
+	 * JavaScript object. You are required to pass a callback parameter that matches the function wrapper in the JSON.
+	 * Note that JSONP will always be used if there is a callback present, no matter what the {{#crossLink "LoadQueue/preferXHR:property"}}{{/crossLink}}
+	 * property is set to.
+	 * @property JSONP
+	 * @type {String}
+	 * @default jsonp
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.JSONP = "jsonp";
+
+	/**
+	 * The preload type for json-based manifest files, usually with the "json" file extension. The JSON data is loaded
+	 * and parsed into a JavaScript object. PreloadJS will then look for a "manifest" property in the JSON, which is an
+	 * Array of files to load, following the same format as the {{#crossLink "LoadQueue/loadManifest"}}{{/crossLink}}
+	 * method. If a "callback" is specified on the manifest object, then it will be loaded using JSONP instead,
+	 * regardless of what the {{#crossLink "LoadQueue/preferXHR:property"}}{{/crossLink}} property is set to.
+	 * @property MANIFEST
+	 * @type {String}
+	 * @default manifest
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.MANIFEST = "manifest";
+
+	/**
+	 * The preload type for sound files, usually mp3, ogg, or wav. When loading via tags, audio is loaded into an
+	 * &lt;audio&gt; tag.
+	 * @property SOUND
+	 * @type {String}
+	 * @default sound
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.SOUND = "sound";
+
+	/**
+	 * The preload type for video files, usually mp4, ts, or ogg. When loading via tags, video is loaded into an
+	 * &lt;video&gt; tag.
+	 * @property VIDEO
+	 * @type {String}
+	 * @default video
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.VIDEO = "video";
+
+	/**
+	 * The preload type for SpriteSheet files. SpriteSheet files are JSON files that contain string image paths.
+	 * @property SPRITESHEET
+	 * @type {String}
+	 * @default spritesheet
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.SPRITESHEET = "spritesheet";
+
+	/**
+	 * The preload type for SVG files.
+	 * @property SVG
+	 * @type {String}
+	 * @default svg
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.SVG = "svg";
+
+	/**
+	 * The preload type for text files, which is also the default file type if the type can not be determined. Text is
+	 * loaded as raw text.
+	 * @property TEXT
+	 * @type {String}
+	 * @default text
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.TEXT = "text";
+
+	/**
+	 * The preload type for xml files. XML is loaded into an XML document.
+	 * @property XML
+	 * @type {String}
+	 * @default xml
+	 * @static
+	 * @since 0.6.0
+	 */
+	s.XML = "xml";
+
+	createjs.Types = s;
+}());
+
+//##############################################################################
+// Elements.js
+//##############################################################################
+
+(function () {
+
+	/**
+	 * Convenience methods for creating various elements used by PrelaodJS.
+	 *
+	 * @class DomUtils
+	 */
+	var s = {};
+
+	s.a = function() {
+		return s.el("a");
+	};
+
+	s.svg = function() {
+		return s.el("svg");
+	};
+
+	s.object = function() {
+		return s.el("object");
+	};
+
+	s.image = function() {
+		return s.el("image");
+	};
+
+	s.img = function() {
+		return s.el("img");
+	};
+
+	s.style = function() {
+		return s.el("style");
+	};
+
+	s.link = function() {
+		return s.el("link");
+	};
+
+	s.script = function() {
+		return s.el("script");
+	};
+
+	s.audio = function() {
+		return s.el("audio");
+	};
+
+	s.video = function() {
+		return s.el("video");
+	};
+
+	s.text = function(value) {
+		return document.createTextNode(value);
+	};
+
+	s.el = function(name) {
+		return document.createElement(name);
+	};
+
+	createjs.Elements = s;
+
+}());
+
+//##############################################################################
+// DomUtils.js
+//##############################################################################
+
+(function () {
+
+	/**
+	 * A few utilities for interacting with the dom.
+	 * @class DomUtils
+	 */
+	var s = {
+		container: null
+	};
+
+	s.appendToHead = function (el) {
+		s.getHead().appendChild(el);
+	};
+
+	s.appendToBody = function (el) {
+		if (s.container == null) {
+			s.container = document.createElement("div");
+			s.container.id = "preloadjs-container";
+			var style = s.container.style;
+			style.visibility = "hidden";
+			style.position = "absolute";
+			style.width = s.container.style.height = "10px";
+			style.overflow = "hidden";
+			style.transform = style.msTransform = style.webkitTransform = style.oTransform = "translate(-10px, -10px)"; //LM: Not working
+			s.getBody().appendChild(s.container);
+		}
+		s.container.appendChild(el);
+	};
+
+	s.getHead = function () {
+		return document.head || document.getElementsByTagName("head")[0];
+	};
+
+	s.getBody = function () {
+		return document.body || document.getElementsByTagName("body")[0];
+	};
+
+	s.removeChild = function(el) {
+		if (el.parent) {
+			el.parent.removeChild(el);
+		}
+	};
+
+	/**
+	 * Check if item is a valid HTMLImageElement
+	 * @method isImageTag
+	 * @param {Object} item
+	 * @returns {Boolean}
+	 * @static
+	 */
+	s.isImageTag = function(item) {
+		return item instanceof HTMLImageElement;
+	};
+
+	/**
+	 * Check if item is a valid HTMLAudioElement
+	 * @method isAudioTag
+	 * @param {Object} item
+	 * @returns {Boolean}
+	 * @static
+	 */
+	s.isAudioTag = function(item) {
+		if (window.HTMLAudioElement) {
+			return item instanceof HTMLAudioElement;
+		} else {
+			return false;
+		}
+	};
+
+	/**
+	 * Check if item is a valid HTMLVideoElement
+	 * @method isVideoTag
+	 * @param {Object} item
+	 * @returns {Boolean}
+	 * @static
+	 */
+	s.isVideoTag = function(item) {
+		if (window.HTMLVideoElement) {
+			return item instanceof HTMLVideoElement;
+		} else {
+			return false;
+		}
+	};
+
+	createjs.DomUtils = s;
+
+}());
+
+//##############################################################################
+// RequestUtils.js
+//##############################################################################
+
+(function () {
+
+	/**
+	 * Utilities that assist with parsing load items, and determining file types, etc.
+	 * @class RequestUtils
+	 */
+	var s = {};
+
+	/**
+	 * Determine if a specific type should be loaded as a binary file. Currently, only images and items marked
+	 * specifically as "binary" are loaded as binary. Note that audio is <b>not</b> a binary type, as we can not play
+	 * back using an audio tag if it is loaded as binary. Plugins can change the item type to binary to ensure they get
+	 * a binary result to work with. Binary files are loaded using XHR2. Types are defined as static constants on
+	 * {{#crossLink "AbstractLoader"}}{{/crossLink}}.
+	 * @method isBinary
+	 * @param {String} type The item type.
+	 * @return {Boolean} If the specified type is binary.
+	 * @static
+	 */
+	s.isBinary = function (type) {
+		switch (type) {
+			case createjs.Types.IMAGE:
+			case createjs.Types.BINARY:
+				return true;
+			default:
+				return false;
+		}
+	};
+
+	/**
+	 * Determine if a specific type is a text-based asset, and should be loaded as UTF-8.
+	 * @method isText
+	 * @param {String} type The item type.
+	 * @return {Boolean} If the specified type is text.
+	 * @static
+	 */
+	s.isText = function (type) {
+		switch (type) {
+			case createjs.Types.TEXT:
+			case createjs.Types.JSON:
+			case createjs.Types.MANIFEST:
+			case createjs.Types.XML:
+			case createjs.Types.CSS:
+			case createjs.Types.SVG:
+			case createjs.Types.JAVASCRIPT:
+			case createjs.Types.SPRITESHEET:
+				return true;
+			default:
+				return false;
+		}
+	};
+
+	/**
+	 * Determine the type of the object using common extensions. Note that the type can be passed in with the load item
+	 * if it is an unusual extension.
+	 * @method getTypeByExtension
+	 * @param {String} extension The file extension to use to determine the load type.
+	 * @return {String} The determined load type (for example, `createjs.Types.IMAGE`). Will return `null` if
+	 * the type can not be determined by the extension.
+	 * @static
+	 */
+	s.getTypeByExtension = function (extension) {
+		if (extension == null) {
+			return createjs.Types.TEXT;
+		}
+
+		switch (extension.toLowerCase()) {
+			case "jpeg":
+			case "jpg":
+			case "gif":
+			case "png":
+			case "webp":
+			case "bmp":
+				return createjs.Types.IMAGE;
+			case "ogg":
+			case "mp3":
+			case "webm":
+			case "aac":
+				return createjs.Types.SOUND;
+			case "mp4":
+			case "webm":
+			case "ts":
+				return createjs.Types.VIDEO;
+			case "json":
+				return createjs.Types.JSON;
+			case "xml":
+				return createjs.Types.XML;
+			case "css":
+				return createjs.Types.CSS;
+			case "js":
+				return createjs.Types.JAVASCRIPT;
+			case 'svg':
+				return createjs.Types.SVG;
+			default:
+				return createjs.Types.TEXT;
+		}
+	};
+
+	createjs.RequestUtils = s;
+
+}());
+
+//##############################################################################
+// URLUtils.js
+//##############################################################################
+
+(function () {
+
+	/**
+	 * Utilities that assist with parsing load items, and determining file types, etc.
+	 * @class URLUtils
+	 */
+	var s = {};
+
+	/**
+	 * The Regular Expression used to test file URLS for an absolute path.
+	 * @property ABSOLUTE_PATH
+	 * @type {RegExp}
+	 * @static
+	 */
+	s.ABSOLUTE_PATT = /^(?:\w+:)?\/{2}/i;
+
+	/**
+	 * The Regular Expression used to test file URLS for a relative path.
+	 * @property RELATIVE_PATH
+	 * @type {RegExp}
+	 * @static
+	 */
+	s.RELATIVE_PATT = (/^[./]*?\//i);
+
+	/**
+	 * The Regular Expression used to test file URLS for an extension. Note that URIs must already have the query string
+	 * removed.
+	 * @property EXTENSION_PATT
+	 * @type {RegExp}
+	 * @static
+	 */
+	s.EXTENSION_PATT = /\/?[^/]+\.(\w{1,5})$/i;
+
+	/**
+	 * Parse a file path to determine the information we need to work with it. Currently, PreloadJS needs to know:
+	 * <ul>
+	 *     <li>If the path is absolute. Absolute paths start with a protocol (such as `http://`, `file://`, or
+	 *     `//networkPath`)</li>
+	 *     <li>If the path is relative. Relative paths start with `../` or `/path` (or similar)</li>
+	 *     <li>The file extension. This is determined by the filename with an extension. Query strings are dropped, and
+	 *     the file path is expected to follow the format `name.ext`.</li>
+	 * </ul>
+	 *
+	 * @method parseURI
+	 * @param {String} path
+	 * @returns {Object} An Object with an `absolute` and `relative` Boolean values,
+	 * 	the pieces of the path (protocol, hostname, port, pathname, search, hash, host)
+	 * 	as well as an optional 'extension` property, which is the lowercase extension.
+	 *
+	 * @static
+	 */
+	s.parseURI = function (path) {
+		var info = {
+			absolute: false,
+			relative: false,
+			protocol: null,
+			hostname: null,
+			port: null,
+			pathname: null,
+			search: null,
+			hash: null,
+			host: null
+		};
+
+		if (path == null) { return info; }
+
+		// Inject the path parts.
+		var parser = createjs.Elements.a();
+		parser.href = path;
+
+		for (var n in info) {
+			if (n in parser) {
+				info[n] = parser[n];
+			}
+		}
+
+		// Drop the query string
+		var queryIndex = path.indexOf("?");
+		if (queryIndex > -1) {
+			path = path.substr(0, queryIndex);
+		}
+
+		// Absolute
+		var match;
+		if (s.ABSOLUTE_PATT.test(path)) {
+			info.absolute = true;
+
+			// Relative
+		} else if (s.RELATIVE_PATT.test(path)) {
+			info.relative = true;
+		}
+
+		// Extension
+		if (match = path.match(s.EXTENSION_PATT)) {
+			info.extension = match[1].toLowerCase();
+		}
+
+		return info;
+	};
+
+	/**
+	 * Formats an object into a query string for either a POST or GET request.
+	 * @method formatQueryString
+	 * @param {Object} data The data to convert to a query string.
+	 * @param {Array} [query] Existing name/value pairs to append on to this query.
+	 * @static
+	 */
+	s.formatQueryString = function (data, query) {
+		if (data == null) {
+			throw new Error("You must specify data.");
+		}
+		var params = [];
+		for (var n in data) {
+			params.push(n + "=" + escape(data[n]));
+		}
+		if (query) {
+			params = params.concat(query);
+		}
+		return params.join("&");
+	};
+
+	/**
+	 * A utility method that builds a file path using a source and a data object, and formats it into a new path.
+	 * @method buildURI
+	 * @param {String} src The source path to add values to.
+	 * @param {Object} [data] Object used to append values to this request as a query string. Existing parameters on the
+	 * path will be preserved.
+	 * @returns {string} A formatted string that contains the path and the supplied parameters.
+	 * @static
+	 */
+	s.buildURI = function (src, data) {
+		if (data == null) {
+			return src;
+		}
+
+		var query = [];
+		var idx = src.indexOf("?");
+
+		if (idx != -1) {
+			var q = src.slice(idx + 1);
+			query = query.concat(q.split("&"));
+		}
+
+		if (idx != -1) {
+			return src.slice(0, idx) + "?" + this.formatQueryString(data, query);
+		} else {
+			return src + "?" + this.formatQueryString(data, query);
+		}
+	};
+
+	/**
+	 * @method isCrossDomain
+	 * @param {LoadItem|Object} item A load item with a `src` property.
+	 * @return {Boolean} If the load item is loading from a different domain than the current location.
+	 * @static
+	 */
+	s.isCrossDomain = function (item) {
+		var target = createjs.Elements.a();
+		target.href = item.src;
+
+		var host = createjs.Elements.a();
+		host.href = location.href;
+
+		var crossdomain = (target.hostname != "") &&
+			(target.port != host.port ||
+			target.protocol != host.protocol ||
+			target.hostname != host.hostname);
+		return crossdomain;
+	};
+
+	/**
+	 * @method isLocal
+	 * @param {LoadItem|Object} item A load item with a `src` property
+	 * @return {Boolean} If the load item is loading from the "file:" protocol. Assume that the host must be local as
+	 * well.
+	 * @static
+	 */
+	s.isLocal = function (item) {
+		var target = createjs.Elements.a();
+		target.href = item.src;
+		return target.hostname == "" && target.protocol == "file:";
+	};
+
+	createjs.URLUtils = s;
+
+}());
+
+//##############################################################################
+// AbstractLoader.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+// constructor
+	/**
+	 * The base loader, which defines all the generic methods, properties, and events. All loaders extend this class,
+	 * including the {{#crossLink "LoadQueue"}}{{/crossLink}}.
+	 * @class AbstractLoader
+	 * @param {LoadItem|object|string} loadItem The item to be loaded.
+	 * @param {Boolean} [preferXHR] Determines if the LoadItem should <em>try</em> and load using XHR, or take a
+	 * tag-based approach, which can be better in cross-domain situations. Not all loaders can load using one or the
+	 * other, so this is a suggested directive.
+	 * @param {String} [type] The type of loader. Loader types are defined as constants on the AbstractLoader class,
+	 * such as {{#crossLink "IMAGE:property"}}{{/crossLink}}, {{#crossLink "CSS:property"}}{{/crossLink}}, etc.
+	 * @extends EventDispatcher
+	 */
+	function AbstractLoader(loadItem, preferXHR, type) {
+		this.EventDispatcher_constructor();
+
+		// public properties
+		/**
+		 * If the loader has completed loading. This provides a quick check, but also ensures that the different approaches
+		 * used for loading do not pile up resulting in more than one `complete` {{#crossLink "Event"}}{{/crossLink}}.
+		 * @property loaded
+		 * @type {Boolean}
+		 * @default false
+		 */
+		this.loaded = false;
+
+		/**
+		 * Determine if the loader was canceled. Canceled loads will not fire complete events. Note that this property
+		 * is readonly, so {{#crossLink "LoadQueue"}}{{/crossLink}} queues should be closed using {{#crossLink "LoadQueue/close"}}{{/crossLink}}
+		 * instead.
+		 * @property canceled
+		 * @type {Boolean}
+		 * @default false
+		 * @readonly
+		 */
+		this.canceled = false;
+
+		/**
+		 * The current load progress (percentage) for this item. This will be a number between 0 and 1.
+		 *
+		 * <h4>Example</h4>
+		 *
+		 *     var queue = new createjs.LoadQueue();
+		 *     queue.loadFile("largeImage.png");
+		 *     queue.on("progress", function() {
+		 *         console.log("Progress:", queue.progress, event.progress);
+		 *     });
+		 *
+		 * @property progress
+		 * @type {Number}
+		 * @default 0
+		 */
+		this.progress = 0;
+
+		/**
+		 * The type of item this loader will load. See {{#crossLink "AbstractLoader"}}{{/crossLink}} for a full list of
+		 * supported types.
+		 * @property type
+		 * @type {String}
+		 */
+		this.type = type;
+
+		/**
+		 * A formatter function that converts the loaded raw result into the final result. For example, the JSONLoader
+		 * converts a string of text into a JavaScript object. Not all loaders have a resultFormatter, and this property
+		 * can be overridden to provide custom formatting.
+		 *
+		 * Optionally, a resultFormatter can return a callback function in cases where the formatting needs to be
+		 * asynchronous, such as creating a new image. The callback function is passed 2 parameters, which are callbacks
+		 * to handle success and error conditions in the resultFormatter. Note that the resultFormatter method is
+		 * called in the current scope, as well as the success and error callbacks.
+		 *
+		 * <h4>Example asynchronous resultFormatter</h4>
+		 *
+		 * 	function _formatResult(loader) {
+		 * 		return function(success, error) {
+		 * 			if (errorCondition) { error(errorDetailEvent); }
+		 * 			success(result);
+		 * 		}
+		 * 	}
+		 * @property resultFormatter
+		 * @type {Function}
+		 * @default null
+		 */
+		this.resultFormatter = null;
+
+		// protected properties
+		/**
+		 * The {{#crossLink "LoadItem"}}{{/crossLink}} this loader represents. Note that this is null in a {{#crossLink "LoadQueue"}}{{/crossLink}},
+		 * but will be available on loaders such as {{#crossLink "XMLLoader"}}{{/crossLink}} and {{#crossLink "ImageLoader"}}{{/crossLink}}.
+		 * @property _item
+		 * @type {LoadItem|Object}
+		 * @private
+		 */
+		if (loadItem) {
+			this._item = createjs.LoadItem.create(loadItem);
+		} else {
+			this._item = null;
+		}
+
+		/**
+		 * Whether the loader will try and load content using XHR (true) or HTML tags (false).
+		 * @property _preferXHR
+		 * @type {Boolean}
+		 * @private
+		 */
+		this._preferXHR = preferXHR;
+
+		/**
+		 * The loaded result after it is formatted by an optional {{#crossLink "resultFormatter"}}{{/crossLink}}. For
+		 * items that are not formatted, this will be the same as the {{#crossLink "_rawResult:property"}}{{/crossLink}}.
+		 * The result is accessed using the {{#crossLink "getResult"}}{{/crossLink}} method.
+		 * @property _result
+		 * @type {Object|String}
+		 * @private
+		 */
+		this._result = null;
+
+		/**
+		 * The loaded result before it is formatted. The rawResult is accessed using the {{#crossLink "getResult"}}{{/crossLink}}
+		 * method, and passing `true`.
+		 * @property _rawResult
+		 * @type {Object|String}
+		 * @private
+		 */
+		this._rawResult = null;
+
+		/**
+		 * A list of items that loaders load behind the scenes. This does not include the main item the loader is
+		 * responsible for loading. Examples of loaders that have sub-items include the {{#crossLink "SpriteSheetLoader"}}{{/crossLink}} and
+		 * {{#crossLink "ManifestLoader"}}{{/crossLink}}.
+		 * @property _loadItems
+		 * @type {null}
+		 * @protected
+		 */
+		this._loadedItems = null;
+
+		/**
+		 * The attribute the items loaded using tags use for the source.
+		 * @type {string}
+		 * @default null
+		 * @private
+		 */
+		this._tagSrcAttribute = null;
+
+		/**
+		 * An HTML tag (or similar) that a loader may use to load HTML content, such as images, scripts, etc.
+		 * @property _tag
+		 * @type {Object}
+		 * @private
+		 */
+		this._tag = null;
+	}
+	var p = createjs.extend(AbstractLoader, createjs.EventDispatcher);
+	var s = AbstractLoader;
+
+	// Remove these @deprecated properties after 1.0
+	try {
+		Object.defineProperties(s, {
+			POST: { get: createjs.deprecate(function() { return createjs.Methods.POST; }, "AbstractLoader.POST") },
+			GET: { get: createjs.deprecate(function() { return createjs.Methods.GET; }, "AbstractLoader.GET") },
+
+			BINARY: { get: createjs.deprecate(function() { return createjs.Types.BINARY; }, "AbstractLoader.BINARY") },
+			CSS: { get: createjs.deprecate(function() { return createjs.Types.CSS; }, "AbstractLoader.CSS") },
+			FONT: { get: createjs.deprecate(function() { return createjs.Types.FONT; }, "AbstractLoader.FONT") },
+			FONTCSS: { get: createjs.deprecate(function() { return createjs.Types.FONTCSS; }, "AbstractLoader.FONTCSS") },
+			IMAGE: { get: createjs.deprecate(function() { return createjs.Types.IMAGE; }, "AbstractLoader.IMAGE") },
+			JAVASCRIPT: { get: createjs.deprecate(function() { return createjs.Types.JAVASCRIPT; }, "AbstractLoader.JAVASCRIPT") },
+			JSON: { get: createjs.deprecate(function() { return createjs.Types.JSON; }, "AbstractLoader.JSON") },
+			JSONP: { get: createjs.deprecate(function() { return createjs.Types.JSONP; }, "AbstractLoader.JSONP") },
+			MANIFEST: { get: createjs.deprecate(function() { return createjs.Types.MANIFEST; }, "AbstractLoader.MANIFEST") },
+			SOUND: { get: createjs.deprecate(function() { return createjs.Types.SOUND; }, "AbstractLoader.SOUND") },
+			VIDEO: { get: createjs.deprecate(function() { return createjs.Types.VIDEO; }, "AbstractLoader.VIDEO") },
+			SPRITESHEET: { get: createjs.deprecate(function() { return createjs.Types.SPRITESHEET; }, "AbstractLoader.SPRITESHEET") },
+			SVG: { get: createjs.deprecate(function() { return createjs.Types.SVG; }, "AbstractLoader.SVG") },
+			TEXT: { get: createjs.deprecate(function() { return createjs.Types.TEXT; }, "AbstractLoader.TEXT") },
+			XML: { get: createjs.deprecate(function() { return createjs.Types.XML; }, "AbstractLoader.XML") }
+		});
+	} catch (e) {}
+
+// Events
+	/**
+	 * The {{#crossLink "ProgressEvent"}}{{/crossLink}} that is fired when the overall progress changes. Prior to
+	 * version 0.6.0, this was just a regular {{#crossLink "Event"}}{{/crossLink}}.
+	 * @event progress
+	 * @since 0.3.0
+	 */
+
+	/**
+	 * The {{#crossLink "Event"}}{{/crossLink}} that is fired when a load starts.
+	 * @event loadstart
+	 * @param {Object} target The object that dispatched the event.
+	 * @param {String} type The event type.
+	 * @since 0.3.1
+	 */
+
+	/**
+	 * The {{#crossLink "Event"}}{{/crossLink}} that is fired when the entire queue has been loaded.
+	 * @event complete
+	 * @param {Object} target The object that dispatched the event.
+	 * @param {String} type The event type.
+	 * @since 0.3.0
+	 */
+
+	/**
+	 * The {{#crossLink "ErrorEvent"}}{{/crossLink}} that is fired when the loader encounters an error. If the error was
+	 * encountered by a file, the event will contain the item that caused the error. Prior to version 0.6.0, this was
+	 * just a regular {{#crossLink "Event"}}{{/crossLink}}.
+	 * @event error
+	 * @since 0.3.0
+	 */
+
+	/**
+	 * The {{#crossLink "Event"}}{{/crossLink}} that is fired when the loader encounters an internal file load error.
+	 * This enables loaders to maintain internal queues, and surface file load errors.
+	 * @event fileerror
+	 * @param {Object} target The object that dispatched the event.
+	 * @param {String} type The event type ("fileerror")
+	 * @param {LoadItem|object} The item that encountered the error
+	 * @since 0.6.0
+	 */
+
+	/**
+	 * The {{#crossLink "Event"}}{{/crossLink}} that is fired when a loader internally loads a file. This enables
+	 * loaders such as {{#crossLink "ManifestLoader"}}{{/crossLink}} to maintain internal {{#crossLink "LoadQueue"}}{{/crossLink}}s
+	 * and notify when they have loaded a file. The {{#crossLink "LoadQueue"}}{{/crossLink}} class dispatches a
+	 * slightly different {{#crossLink "LoadQueue/fileload:event"}}{{/crossLink}} event.
+	 * @event fileload
+	 * @param {Object} target The object that dispatched the event.
+	 * @param {String} type The event type ("fileload")
+	 * @param {Object} item The file item which was specified in the {{#crossLink "LoadQueue/loadFile"}}{{/crossLink}}
+	 * or {{#crossLink "LoadQueue/loadManifest"}}{{/crossLink}} call. If only a string path or tag was specified, the
+	 * object will contain that value as a `src` property.
+	 * @param {Object} result The HTML tag or parsed result of the loaded item.
+	 * @param {Object} rawResult The unprocessed result, usually the raw text or binary data before it is converted
+	 * to a usable object.
+	 * @since 0.6.0
+	 */
+
+	/**
+	 * The {{#crossLink "Event"}}{{/crossLink}} that is fired after the internal request is created, but before a load.
+	 * This allows updates to the loader for specific loading needs, such as binary or XHR image loading.
+	 * @event initialize
+	 * @param {Object} target The object that dispatched the event.
+	 * @param {String} type The event type ("initialize")
+	 * @param {AbstractLoader} loader The loader that has been initialized.
+	 */
+
+
+	/**
+	 * Get a reference to the manifest item that is loaded by this loader. In some cases this will be the value that was
+	 * passed into {{#crossLink "LoadQueue"}}{{/crossLink}} using {{#crossLink "LoadQueue/loadFile"}}{{/crossLink}} or
+	 * {{#crossLink "LoadQueue/loadManifest"}}{{/crossLink}}. However if only a String path was passed in, then it will
+	 * be a {{#crossLink "LoadItem"}}{{/crossLink}}.
+	 * @method getItem
+	 * @return {Object} The manifest item that this loader is responsible for loading.
+	 * @since 0.6.0
+	 */
+	p.getItem = function () {
+		return this._item;
+	};
+
+	/**
+	 * Get a reference to the content that was loaded by the loader (only available after the {{#crossLink "complete:event"}}{{/crossLink}}
+	 * event is dispatched.
+	 * @method getResult
+	 * @param {Boolean} [raw=false] Determines if the returned result will be the formatted content, or the raw loaded
+	 * data (if it exists).
+	 * @return {Object}
+	 * @since 0.6.0
+	 */
+	p.getResult = function (raw) {
+		return raw ? this._rawResult : this._result;
+	};
+
+	/**
+	 * Return the `tag` this object creates or uses for loading.
+	 * @method getTag
+	 * @return {Object} The tag instance
+	 * @since 0.6.0
+	 */
+	p.getTag = function () {
+		return this._tag;
+	};
+
+	/**
+	 * Set the `tag` this item uses for loading.
+	 * @method setTag
+	 * @param {Object} tag The tag instance
+	 * @since 0.6.0
+	 */
+	p.setTag = function(tag) {
+	  this._tag = tag;
+	};
+
+	/**
+	 * Begin loading the item. This method is required when using a loader by itself.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      var queue = new createjs.LoadQueue();
+	 *      queue.on("complete", handleComplete);
+	 *      queue.loadManifest(fileArray, false); // Note the 2nd argument that tells the queue not to start loading yet
+	 *      queue.load();
+	 *
+	 * @method load
+	 */
+	p.load = function () {
+		this._createRequest();
+
+		this._request.on("complete", this, this);
+		this._request.on("progress", this, this);
+		this._request.on("loadStart", this, this);
+		this._request.on("abort", this, this);
+		this._request.on("timeout", this, this);
+		this._request.on("error", this, this);
+
+		var evt = new createjs.Event("initialize");
+		evt.loader = this._request;
+		this.dispatchEvent(evt);
+
+		this._request.load();
+	};
+
+	/**
+	 * Close the the item. This will stop any open requests (although downloads using HTML tags may still continue in
+	 * the background), but events will not longer be dispatched.
+	 * @method cancel
+	 */
+	p.cancel = function () {
+		this.canceled = true;
+		this.destroy();
+	};
+
+	/**
+	 * Clean up the loader.
+	 * @method destroy
+	 */
+	p.destroy = function() {
+		if (this._request) {
+			this._request.removeAllEventListeners();
+			this._request.destroy();
+		}
+
+		this._request = null;
+
+		this._item = null;
+		this._rawResult = null;
+		this._result = null;
+
+		this._loadItems = null;
+
+		this.removeAllEventListeners();
+	};
+
+	/**
+	 * Get any items loaded internally by the loader. The enables loaders such as {{#crossLink "ManifestLoader"}}{{/crossLink}}
+	 * to expose items it loads internally.
+	 * @method getLoadedItems
+	 * @return {Array} A list of the items loaded by the loader.
+	 * @since 0.6.0
+	 */
+	p.getLoadedItems = function () {
+		return this._loadedItems;
+	};
+
+
+	// Private methods
+	/**
+	 * Create an internal request used for loading. By default, an {{#crossLink "XHRRequest"}}{{/crossLink}} or
+	 * {{#crossLink "TagRequest"}}{{/crossLink}} is created, depending on the value of {{#crossLink "preferXHR:property"}}{{/crossLink}}.
+	 * Other loaders may override this to use different request types, such as {{#crossLink "ManifestLoader"}}{{/crossLink}},
+	 * which uses {{#crossLink "JSONLoader"}}{{/crossLink}} or {{#crossLink "JSONPLoader"}}{{/crossLink}} under the hood.
+	 * @method _createRequest
+	 * @protected
+	 */
+	p._createRequest = function() {
+		if (!this._preferXHR) {
+			this._request = new createjs.TagRequest(this._item, this._tag || this._createTag(), this._tagSrcAttribute);
+		} else {
+			this._request = new createjs.XHRRequest(this._item);
+		}
+	};
+
+	/**
+	 * Create the HTML tag used for loading. This method does nothing by default, and needs to be implemented
+	 * by loaders that require tag loading.
+	 * @method _createTag
+	 * @param {String} src The tag source
+	 * @return {HTMLElement} The tag that was created
+	 * @protected
+	 */
+	p._createTag = function(src) { return null; };
+
+	/**
+	 * Dispatch a loadstart {{#crossLink "Event"}}{{/crossLink}}. Please see the {{#crossLink "AbstractLoader/loadstart:event"}}{{/crossLink}}
+	 * event for details on the event payload.
+	 * @method _sendLoadStart
+	 * @protected
+	 */
+	p._sendLoadStart = function () {
+		if (this._isCanceled()) { return; }
+		this.dispatchEvent("loadstart");
+	};
+
+	/**
+	 * Dispatch a {{#crossLink "ProgressEvent"}}{{/crossLink}}.
+	 * @method _sendProgress
+	 * @param {Number | Object} value The progress of the loaded item, or an object containing <code>loaded</code>
+	 * and <code>total</code> properties.
+	 * @protected
+	 */
+	p._sendProgress = function (value) {
+		if (this._isCanceled()) { return; }
+		var event = null;
+		if (typeof(value) == "number") {
+			this.progress = value;
+			event = new createjs.ProgressEvent(this.progress);
+		} else {
+			event = value;
+			this.progress = value.loaded / value.total;
+			event.progress = this.progress;
+			if (isNaN(this.progress) || this.progress == Infinity) { this.progress = 0; }
+		}
+		this.hasEventListener("progress") && this.dispatchEvent(event);
+	};
+
+	/**
+	 * Dispatch a complete {{#crossLink "Event"}}{{/crossLink}}. Please see the {{#crossLink "AbstractLoader/complete:event"}}{{/crossLink}} event
+	 * @method _sendComplete
+	 * @protected
+	 */
+	p._sendComplete = function () {
+		if (this._isCanceled()) { return; }
+
+		this.loaded = true;
+
+		var event = new createjs.Event("complete");
+		event.rawResult = this._rawResult;
+
+		if (this._result != null) {
+			event.result = this._result;
+		}
+
+		this.dispatchEvent(event);
+	};
+
+	/**
+	 * Dispatch an error {{#crossLink "Event"}}{{/crossLink}}. Please see the {{#crossLink "AbstractLoader/error:event"}}{{/crossLink}}
+	 * event for details on the event payload.
+	 * @method _sendError
+	 * @param {ErrorEvent} event The event object containing specific error properties.
+	 * @protected
+	 */
+	p._sendError = function (event) {
+		if (this._isCanceled() || !this.hasEventListener("error")) { return; }
+		if (event == null) {
+			event = new createjs.ErrorEvent("PRELOAD_ERROR_EMPTY"); // TODO: Populate error
+		}
+		this.dispatchEvent(event);
+	};
+
+	/**
+	 * Determine if the load has been canceled. This is important to ensure that method calls or asynchronous events
+	 * do not cause issues after the queue has been cleaned up.
+	 * @method _isCanceled
+	 * @return {Boolean} If the loader has been canceled.
+	 * @protected
+	 */
+	p._isCanceled = function () {
+		return this.canceled;
+	};
+
+	/**
+	 * A custom result formatter function, which is called just before a request dispatches its complete event. Most
+	 * loader types already have an internal formatter, but this can be user-overridden for custom formatting. The
+	 * formatted result will be available on Loaders using {{#crossLink "getResult"}}{{/crossLink}}, and passing `true`.
+	 * @property resultFormatter
+	 * @type Function
+	 * @return {Object} The formatted result
+	 * @since 0.6.0
+	 */
+	p.resultFormatter = null;
+
+	/**
+	 * Handle events from internal requests. By default, loaders will handle, and redispatch the necessary events, but
+	 * this method can be overridden for custom behaviours.
+	 * @method handleEvent
+	 * @param {Event} event The event that the internal request dispatches.
+	 * @protected
+	 * @since 0.6.0
+	 */
+	p.handleEvent = function (event) {
+		switch (event.type) {
+			case "complete":
+				this._rawResult = event.target._response;
+				var result = this.resultFormatter && this.resultFormatter(this);
+				// The resultFormatter is asynchronous
+				if (result instanceof Function) {
+					result.call(this,
+							createjs.proxy(this._resultFormatSuccess, this),
+							createjs.proxy(this._resultFormatFailed, this)
+					);
+				// The result formatter is synchronous
+				} else {
+					this._result =  result || this._rawResult;
+					this._sendComplete();
+				}
+				break;
+			case "progress":
+				this._sendProgress(event);
+				break;
+			case "error":
+				this._sendError(event);
+				break;
+			case "loadstart":
+				this._sendLoadStart();
+				break;
+			case "abort":
+			case "timeout":
+				if (!this._isCanceled()) {
+					this.dispatchEvent(new createjs.ErrorEvent("PRELOAD_" + event.type.toUpperCase() + "_ERROR"));
+				}
+				break;
+		}
+	};
+
+	/**
+	 * The "success" callback passed to {{#crossLink "AbstractLoader/resultFormatter"}}{{/crossLink}} asynchronous
+	 * functions.
+	 * @method _resultFormatSuccess
+	 * @param {Object} result The formatted result
+	 * @private
+	 */
+	p._resultFormatSuccess = function (result) {
+		this._result = result;
+		this._sendComplete();
+	};
+
+	/**
+	 * The "error" callback passed to {{#crossLink "AbstractLoader/resultFormatter"}}{{/crossLink}} asynchronous
+	 * functions.
+	 * @method _resultFormatSuccess
+	 * @param {Object} error The error event
+	 * @private
+	 */
+	p._resultFormatFailed = function (event) {
+		this._sendError(event);
+	};
+
+	/**
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 */
+	p.toString = function () {
+		return "[PreloadJS AbstractLoader]";
+	};
+
+	createjs.AbstractLoader = createjs.promote(AbstractLoader, "EventDispatcher");
+
+}());
+
+//##############################################################################
+// AbstractMediaLoader.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+	// constructor
+	/**
+	 * The AbstractMediaLoader is a base class that handles some of the shared methods and properties of loaders that
+	 * handle HTML media elements, such as Video and Audio.
+	 * @class AbstractMediaLoader
+	 * @param {LoadItem|Object} loadItem
+	 * @param {Boolean} preferXHR
+	 * @param {String} type The type of media to load. Usually "video" or "audio".
+	 * @extends AbstractLoader
+	 * @constructor
+	 */
+	function AbstractMediaLoader(loadItem, preferXHR, type) {
+		this.AbstractLoader_constructor(loadItem, preferXHR, type);
+
+		// public properties
+		this.resultFormatter = this._formatResult;
+
+		// protected properties
+		this._tagSrcAttribute = "src";
+
+        this.on("initialize", this._updateXHR, this);
+	}
+	var p = createjs.extend(AbstractMediaLoader, createjs.AbstractLoader);
+
+	// static properties
+	// public methods
+	p.load = function () {
+		// TagRequest will handle most of this, but Sound / Video need a few custom properties, so just handle them here.
+		if (!this._tag) {
+			this._tag = this._createTag(this._item.src);
+		}
+
+		var crossOrigin = this._item.crossOrigin;
+		if (crossOrigin === true) { crossOrigin = "Anonymous"; }
+		if (crossOrigin != null && !createjs.URLUtils.isLocal(this._item)) {
+			this._tag.crossOrigin = crossOrigin;
+		}
+
+		this._tag.preload = "auto";
+		this._tag.load();
+
+		this.AbstractLoader_load();
+	};
+
+	// protected methods
+	/**
+	 * Creates a new tag for loading if it doesn't exist yet.
+	 * @method _createTag
+	 * @private
+	 */
+	p._createTag = function () {};
+
+
+	p._createRequest = function() {
+		if (!this._preferXHR) {
+			this._request = new createjs.MediaTagRequest(this._item, this._tag || this._createTag(), this._tagSrcAttribute);
+		} else {
+			this._request = new createjs.XHRRequest(this._item);
+		}
+	};
+
+    // protected methods
+    /**
+     * Before the item loads, set its mimeType and responseType.
+     * @property _updateXHR
+     * @param {Event} event
+     * @private
+     */
+    p._updateXHR = function (event) {
+        // Only exists for XHR
+        if (event.loader.setResponseType) {
+            event.loader.setResponseType("blob");
+        }
+    };
+
+	/**
+	 * The result formatter for media files.
+	 * @method _formatResult
+	 * @param {AbstractLoader} loader
+	 * @returns {HTMLVideoElement|HTMLAudioElement}
+	 * @private
+	 */
+	p._formatResult = function (loader) {
+		this._tag.removeEventListener && this._tag.removeEventListener("canplaythrough", this._loadedHandler);
+		this._tag.onstalled = null;
+		if (this._preferXHR) {
+            var URL = window.URL || window.webkitURL;
+            var result = loader.getResult(true);
+
+			loader.getTag().src = URL.createObjectURL(result);
+		}
+		return loader.getTag();
+	};
+
+	createjs.AbstractMediaLoader = createjs.promote(AbstractMediaLoader, "AbstractLoader");
+
+}());
+
+//##############################################################################
+// AbstractRequest.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+	/**
+	 * A base class for actual data requests, such as {{#crossLink "XHRRequest"}}{{/crossLink}}, {{#crossLink "TagRequest"}}{{/crossLink}},
+	 * and {{#crossLink "MediaRequest"}}{{/crossLink}}. PreloadJS loaders will typically use a data loader under the
+	 * hood to get data.
+	 * @class AbstractRequest
+	 * @param {LoadItem} item
+	 * @constructor
+	 */
+	var AbstractRequest = function (item) {
+		this._item = item;
+	};
+
+	var p = createjs.extend(AbstractRequest, createjs.EventDispatcher);
+
+	// public methods
+	/**
+	 * Begin a load.
+	 * @method load
+	 */
+	p.load =  function() {};
+
+	/**
+	 * Clean up a request.
+	 * @method destroy
+	 */
+	p.destroy = function() {};
+
+	/**
+	 * Cancel an in-progress request.
+	 * @method cancel
+	 */
+	p.cancel = function() {};
+
+	createjs.AbstractRequest = createjs.promote(AbstractRequest, "EventDispatcher");
+
+}());
+
+//##############################################################################
+// TagRequest.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+	// constructor
+	/**
+	 * An {{#crossLink "AbstractRequest"}}{{/crossLink}} that loads HTML tags, such as images and scripts.
+	 * @class TagRequest
+	 * @param {LoadItem} loadItem
+	 * @param {HTMLElement} tag
+	 * @param {String} srcAttribute The tag attribute that specifies the source, such as "src", "href", etc.
+	 */
+	function TagRequest(loadItem, tag, srcAttribute) {
+		this.AbstractRequest_constructor(loadItem);
+
+		// protected properties
+		/**
+		 * The HTML tag instance that is used to load.
+		 * @property _tag
+		 * @type {HTMLElement}
+		 * @protected
+		 */
+		this._tag = tag;
+
+		/**
+		 * The tag attribute that specifies the source, such as "src", "href", etc.
+		 * @property _tagSrcAttribute
+		 * @type {String}
+		 * @protected
+		 */
+		this._tagSrcAttribute = srcAttribute;
+
+		/**
+		 * A method closure used for handling the tag load event.
+		 * @property _loadedHandler
+		 * @type {Function}
+		 * @private
+		 */
+		this._loadedHandler = createjs.proxy(this._handleTagComplete, this);
+
+		/**
+		 * Determines if the element was added to the DOM automatically by PreloadJS, so it can be cleaned up after.
+		 * @property _addedToDOM
+		 * @type {Boolean}
+		 * @private
+		 */
+		this._addedToDOM = false;
+
+	}
+	var p = createjs.extend(TagRequest, createjs.AbstractRequest);
+
+	// public methods
+	p.load = function () {
+		this._tag.onload = createjs.proxy(this._handleTagComplete, this);
+		this._tag.onreadystatechange = createjs.proxy(this._handleReadyStateChange, this);
+		this._tag.onerror = createjs.proxy(this._handleError, this);
+
+		var evt = new createjs.Event("initialize");
+		evt.loader = this._tag;
+
+		this.dispatchEvent(evt);
+
+		this._loadTimeout = setTimeout(createjs.proxy(this._handleTimeout, this), this._item.loadTimeout);
+
+		this._tag[this._tagSrcAttribute] = this._item.src;
+
+		// wdg:: Append the tag AFTER setting the src, or SVG loading on iOS will fail.
+		if (this._tag.parentNode == null) {
+			createjs.DomUtils.appendToBody(this._tag);
+			this._addedToDOM = true;
+		}
+	};
+
+	p.destroy = function() {
+		this._clean();
+		this._tag = null;
+
+		this.AbstractRequest_destroy();
+	};
+
+	// private methods
+	/**
+	 * Handle the readyStateChange event from a tag. We need this in place of the `onload` callback (mainly SCRIPT
+	 * and LINK tags), but other cases may exist.
+	 * @method _handleReadyStateChange
+	 * @private
+	 */
+	p._handleReadyStateChange = function () {
+		clearTimeout(this._loadTimeout);
+		// This is strictly for tags in browsers that do not support onload.
+		var tag = this._tag;
+
+		// Complete is for old IE support.
+		if (tag.readyState == "loaded" || tag.readyState == "complete") {
+			this._handleTagComplete();
+		}
+	};
+
+	/**
+	 * Handle any error events from the tag.
+	 * @method _handleError
+	 * @protected
+	 */
+	p._handleError = function() {
+		this._clean();
+		this.dispatchEvent("error");
+	};
+
+	/**
+	 * Handle the tag's onload callback.
+	 * @method _handleTagComplete
+	 * @private
+	 */
+	p._handleTagComplete = function () {
+		this._rawResult = this._tag;
+		this._result = this.resultFormatter && this.resultFormatter(this) || this._rawResult;
+
+		this._clean();
+
+		this.dispatchEvent("complete");
+	};
+
+	/**
+	 * The tag request has not loaded within the time specified in loadTimeout.
+	 * @method _handleError
+	 * @param {Object} event The XHR error event.
+	 * @private
+	 */
+	p._handleTimeout = function () {
+		this._clean();
+		this.dispatchEvent(new createjs.Event("timeout"));
+	};
+
+	/**
+	 * Remove event listeners, but don't destroy the request object
+	 * @method _clean
+	 * @private
+	 */
+	p._clean = function() {
+		this._tag.onload = null;
+		this._tag.onreadystatechange = null;
+		this._tag.onerror = null;
+		if (this._addedToDOM && this._tag.parentNode != null) {
+			this._tag.parentNode.removeChild(this._tag);
+		}
+		clearTimeout(this._loadTimeout);
+	};
+
+	/**
+	 * Handle a stalled audio event. The main place this happens is with HTMLAudio in Chrome when playing back audio
+	 * that is already in a load, but not complete.
+	 * @method _handleStalled
+	 * @private
+	 */
+	p._handleStalled = function () {
+		//Ignore, let the timeout take care of it. Sometimes its not really stopped.
+	};
+
+	createjs.TagRequest = createjs.promote(TagRequest, "AbstractRequest");
+
+}());
+
+//##############################################################################
+// MediaTagRequest.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+	// constructor
+	/**
+	 * An {{#crossLink "TagRequest"}}{{/crossLink}} that loads HTML tags for video and audio.
+	 * @class MediaTagRequest
+	 * @param {LoadItem} loadItem
+	 * @param {HTMLAudioElement|HTMLVideoElement} tag
+	 * @param {String} srcAttribute The tag attribute that specifies the source, such as "src", "href", etc.
+	 * @constructor
+	 */
+	function MediaTagRequest(loadItem, tag, srcAttribute) {
+		this.AbstractRequest_constructor(loadItem);
+
+		// protected properties
+		this._tag = tag;
+		this._tagSrcAttribute = srcAttribute;
+		this._loadedHandler = createjs.proxy(this._handleTagComplete, this);
+	}
+	var p = createjs.extend(MediaTagRequest, createjs.TagRequest);
+
+	// public methods
+	p.load = function () {
+		var sc = createjs.proxy(this._handleStalled, this);
+		this._stalledCallback = sc;
+
+		var pc = createjs.proxy(this._handleProgress, this);
+		this._handleProgress = pc;
+
+		this._tag.addEventListener("stalled", sc);
+		this._tag.addEventListener("progress", pc);
+
+		// This will tell us when audio is buffered enough to play through, but not when its loaded.
+		// The tag doesn't keep loading in Chrome once enough has buffered, and we have decided that behaviour is sufficient.
+		this._tag.addEventListener && this._tag.addEventListener("canplaythrough", this._loadedHandler, false); // canplaythrough callback doesn't work in Chrome, so we use an event.
+
+		this.TagRequest_load();
+	};
+
+	// private methods
+	p._handleReadyStateChange = function () {
+		clearTimeout(this._loadTimeout);
+		// This is strictly for tags in browsers that do not support onload.
+		var tag = this._tag;
+
+		// Complete is for old IE support.
+		if (tag.readyState == "loaded" || tag.readyState == "complete") {
+			this._handleTagComplete();
+		}
+	};
+
+	p._handleStalled = function () {
+		//Ignore, let the timeout take care of it. Sometimes its not really stopped.
+	};
+
+	/**
+	 * An XHR request has reported progress.
+	 * @method _handleProgress
+	 * @param {Object} event The XHR progress event.
+	 * @private
+	 */
+	p._handleProgress = function (event) {
+		if (!event || event.loaded > 0 && event.total == 0) {
+			return; // Sometimes we get no "total", so just ignore the progress event.
+		}
+
+		var newEvent = new createjs.ProgressEvent(event.loaded, event.total);
+		this.dispatchEvent(newEvent);
+	};
+
+	// protected methods
+	p._clean = function () {
+		this._tag.removeEventListener && this._tag.removeEventListener("canplaythrough", this._loadedHandler);
+		this._tag.removeEventListener("stalled", this._stalledCallback);
+		this._tag.removeEventListener("progress", this._progressCallback);
+
+		this.TagRequest__clean();
+	};
+
+	createjs.MediaTagRequest = createjs.promote(MediaTagRequest, "TagRequest");
+
+}());
+
+//##############################################################################
+// XHRRequest.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+// constructor
+	/**
+	 * A preloader that loads items using XHR requests, usually XMLHttpRequest. However XDomainRequests will be used
+	 * for cross-domain requests if possible, and older versions of IE fall back on to ActiveX objects when necessary.
+	 * XHR requests load the content as text or binary data, provide progress and consistent completion events, and
+	 * can be canceled during load. Note that XHR is not supported in IE 6 or earlier, and is not recommended for
+	 * cross-domain loading.
+	 * @class XHRRequest
+	 * @constructor
+	 * @param {Object} item The object that defines the file to load. Please see the {{#crossLink "LoadQueue/loadFile"}}{{/crossLink}}
+	 * for an overview of supported file properties.
+	 * @extends AbstractLoader
+	 */
+	function XHRRequest (item) {
+		this.AbstractRequest_constructor(item);
+
+		// protected properties
+		/**
+		 * A reference to the XHR request used to load the content.
+		 * @property _request
+		 * @type {XMLHttpRequest | XDomainRequest | ActiveX.XMLHTTP}
+		 * @private
+		 */
+		this._request = null;
+
+		/**
+		 * A manual load timeout that is used for browsers that do not support the onTimeout event on XHR (XHR level 1,
+		 * typically IE9).
+		 * @property _loadTimeout
+		 * @type {Number}
+		 * @private
+		 */
+		this._loadTimeout = null;
+
+		/**
+		 * The browser's XHR (XMLHTTPRequest) version. Supported versions are 1 and 2. There is no official way to detect
+		 * the version, so we use capabilities to make a best guess.
+		 * @property _xhrLevel
+		 * @type {Number}
+		 * @default 1
+		 * @private
+		 */
+		this._xhrLevel = 1;
+
+		/**
+		 * The response of a loaded file. This is set because it is expensive to look up constantly. This property will be
+		 * null until the file is loaded.
+		 * @property _response
+		 * @type {mixed}
+		 * @private
+		 */
+		this._response = null;
+
+		/**
+		 * The response of the loaded file before it is modified. In most cases, content is converted from raw text to
+		 * an HTML tag or a formatted object which is set to the <code>result</code> property, but the developer may still
+		 * want to access the raw content as it was loaded.
+		 * @property _rawResponse
+		 * @type {String|Object}
+		 * @private
+		 */
+		this._rawResponse = null;
+
+		this._canceled = false;
+
+		// Setup our event handlers now.
+		this._handleLoadStartProxy = createjs.proxy(this._handleLoadStart, this);
+		this._handleProgressProxy = createjs.proxy(this._handleProgress, this);
+		this._handleAbortProxy = createjs.proxy(this._handleAbort, this);
+		this._handleErrorProxy = createjs.proxy(this._handleError, this);
+		this._handleTimeoutProxy = createjs.proxy(this._handleTimeout, this);
+		this._handleLoadProxy = createjs.proxy(this._handleLoad, this);
+		this._handleReadyStateChangeProxy = createjs.proxy(this._handleReadyStateChange, this);
+
+		if (!this._createXHR(item)) ;
+	}
+	var p = createjs.extend(XHRRequest, createjs.AbstractRequest);
+
+// static properties
+	/**
+	 * A list of XMLHTTP object IDs to try when building an ActiveX object for XHR requests in earlier versions of IE.
+	 * @property ACTIVEX_VERSIONS
+	 * @type {Array}
+	 * @since 0.4.2
+	 * @private
+	 */
+	XHRRequest.ACTIVEX_VERSIONS = [
+		"Msxml2.XMLHTTP.6.0",
+		"Msxml2.XMLHTTP.5.0",
+		"Msxml2.XMLHTTP.4.0",
+		"MSXML2.XMLHTTP.3.0",
+		"MSXML2.XMLHTTP",
+		"Microsoft.XMLHTTP"
+	];
+
+// Public methods
+	/**
+	 * Look up the loaded result.
+	 * @method getResult
+	 * @param {Boolean} [raw=false] Return a raw result instead of a formatted result. This applies to content
+	 * loaded via XHR such as scripts, XML, CSS, and Images. If there is no raw result, the formatted result will be
+	 * returned instead.
+	 * @return {Object} A result object containing the content that was loaded, such as:
+	 * <ul>
+	 *      <li>An image tag (&lt;image /&gt;) for images</li>
+	 *      <li>A script tag for JavaScript (&lt;script /&gt;). Note that scripts loaded with tags may be added to the
+	 *      HTML head.</li>
+	 *      <li>A style tag for CSS (&lt;style /&gt;)</li>
+	 *      <li>Raw text for TEXT</li>
+	 *      <li>A formatted JavaScript object defined by JSON</li>
+	 *      <li>An XML document</li>
+	 *      <li>An binary arraybuffer loaded by XHR</li>
+	 * </ul>
+	 * Note that if a raw result is requested, but not found, the result will be returned instead.
+	 */
+	p.getResult = function (raw) {
+		if (raw && this._rawResponse) {
+			return this._rawResponse;
+		}
+		return this._response;
+	};
+
+	// Overrides abstract method in AbstractRequest
+	p.cancel = function () {
+		this.canceled = true;
+		this._clean();
+		this._request.abort();
+	};
+
+	// Overrides abstract method in AbstractLoader
+	p.load = function () {
+		if (this._request == null) {
+			this._handleError();
+			return;
+		}
+
+		//Events
+		if (this._request.addEventListener != null) {
+			this._request.addEventListener("loadstart", this._handleLoadStartProxy, false);
+			this._request.addEventListener("progress", this._handleProgressProxy, false);
+			this._request.addEventListener("abort", this._handleAbortProxy, false);
+			this._request.addEventListener("error", this._handleErrorProxy, false);
+			this._request.addEventListener("timeout", this._handleTimeoutProxy, false);
+
+			// Note: We don't get onload in all browsers (earlier FF and IE). onReadyStateChange handles these.
+			this._request.addEventListener("load", this._handleLoadProxy, false);
+			this._request.addEventListener("readystatechange", this._handleReadyStateChangeProxy, false);
+		} else {
+			// IE9 support
+			this._request.onloadstart = this._handleLoadStartProxy;
+			this._request.onprogress = this._handleProgressProxy;
+			this._request.onabort = this._handleAbortProxy;
+			this._request.onerror = this._handleErrorProxy;
+			this._request.ontimeout = this._handleTimeoutProxy;
+
+			// Note: We don't get onload in all browsers (earlier FF and IE). onReadyStateChange handles these.
+			this._request.onload = this._handleLoadProxy;
+			this._request.onreadystatechange = this._handleReadyStateChangeProxy;
+		}
+
+		// Set up a timeout if we don't have XHR2
+		if (this._xhrLevel == 1) {
+			this._loadTimeout = setTimeout(createjs.proxy(this._handleTimeout, this), this._item.loadTimeout);
+		}
+
+		// Sometimes we get back 404s immediately, particularly when there is a cross origin request.  // note this does not catch in Chrome
+		try {
+			if (!this._item.values) {
+				this._request.send();
+			} else {
+				this._request.send(createjs.URLUtils.formatQueryString(this._item.values));
+			}
+		} catch (error) {
+			this.dispatchEvent(new createjs.ErrorEvent("XHR_SEND", null, error));
+		}
+	};
+
+	p.setResponseType = function (type) {
+		// Some old browsers doesn't support blob, so we convert arraybuffer to blob after response is downloaded
+		if (type === 'blob') {
+			type = window.URL ? 'blob' : 'arraybuffer';
+			this._responseType = type;
+		}
+		this._request.responseType = type;
+	};
+
+	/**
+	 * Get all the response headers from the XmlHttpRequest.
+	 *
+	 * <strong>From the docs:</strong> Return all the HTTP headers, excluding headers that are a case-insensitive match
+	 * for Set-Cookie or Set-Cookie2, as a single string, with each header line separated by a U+000D CR U+000A LF pair,
+	 * excluding the status line, and with each header name and header value separated by a U+003A COLON U+0020 SPACE
+	 * pair.
+	 * @method getAllResponseHeaders
+	 * @return {String}
+	 * @since 0.4.1
+	 */
+	p.getAllResponseHeaders = function () {
+		if (this._request.getAllResponseHeaders instanceof Function) {
+			return this._request.getAllResponseHeaders();
+		} else {
+			return null;
+		}
+	};
+
+	/**
+	 * Get a specific response header from the XmlHttpRequest.
+	 *
+	 * <strong>From the docs:</strong> Returns the header field value from the response of which the field name matches
+	 * header, unless the field name is Set-Cookie or Set-Cookie2.
+	 * @method getResponseHeader
+	 * @param {String} header The header name to retrieve.
+	 * @return {String}
+	 * @since 0.4.1
+	 */
+	p.getResponseHeader = function (header) {
+		if (this._request.getResponseHeader instanceof Function) {
+			return this._request.getResponseHeader(header);
+		} else {
+			return null;
+		}
+	};
+
+// protected methods
+	/**
+	 * The XHR request has reported progress.
+	 * @method _handleProgress
+	 * @param {Object} event The XHR progress event.
+	 * @private
+	 */
+	p._handleProgress = function (event) {
+		if (!event || event.loaded > 0 && event.total == 0) {
+			return; // Sometimes we get no "total", so just ignore the progress event.
+		}
+
+		var newEvent = new createjs.ProgressEvent(event.loaded, event.total);
+		this.dispatchEvent(newEvent);
+	};
+
+	/**
+	 * The XHR request has reported a load start.
+	 * @method _handleLoadStart
+	 * @param {Object} event The XHR loadStart event.
+	 * @private
+	 */
+	p._handleLoadStart = function (event) {
+		clearTimeout(this._loadTimeout);
+		this.dispatchEvent("loadstart");
+	};
+
+	/**
+	 * The XHR request has reported an abort event.
+	 * @method handleAbort
+	 * @param {Object} event The XHR abort event.
+	 * @private
+	 */
+	p._handleAbort = function (event) {
+		this._clean();
+		this.dispatchEvent(new createjs.ErrorEvent("XHR_ABORTED", null, event));
+	};
+
+	/**
+	 * The XHR request has reported an error event.
+	 * @method _handleError
+	 * @param {Object} event The XHR error event.
+	 * @private
+	 */
+	p._handleError = function (event) {
+		this._clean();
+		this.dispatchEvent(new createjs.ErrorEvent(event.message));
+	};
+
+	/**
+	 * The XHR request has reported a readyState change. Note that older browsers (IE 7 & 8) do not provide an onload
+	 * event, so we must monitor the readyStateChange to determine if the file is loaded.
+	 * @method _handleReadyStateChange
+	 * @param {Object} event The XHR readyStateChange event.
+	 * @private
+	 */
+	p._handleReadyStateChange = function (event) {
+		if (this._request.readyState == 4) {
+			this._handleLoad();
+		}
+	};
+
+	/**
+	 * The XHR request has completed. This is called by the XHR request directly, or by a readyStateChange that has
+	 * <code>request.readyState == 4</code>. Only the first call to this method will be processed.
+	 *
+	 * Note that This method uses {{#crossLink "_checkError"}}{{/crossLink}} to determine if the server has returned an
+	 * error code.
+	 * @method _handleLoad
+	 * @param {Object} event The XHR load event.
+	 * @private
+	 */
+	p._handleLoad = function (event) {
+		if (this.loaded) {
+			return;
+		}
+		this.loaded = true;
+
+		var error = this._checkError();
+		if (error) {
+			this._handleError(error);
+			return;
+		}
+
+		this._response = this._getResponse();
+		// Convert arraybuffer back to blob
+		if (this._responseType === 'arraybuffer') {
+			try {
+				this._response = new Blob([this._response]);
+			} catch (e) {
+				// Fallback to use BlobBuilder if Blob constructor is not supported
+				// Tested on Android 2.3 ~ 4.2 and iOS5 safari
+				window.BlobBuilder = window.BlobBuilder || window.WebKitBlobBuilder || window.MozBlobBuilder || window.MSBlobBuilder;
+				if (e.name === 'TypeError' && window.BlobBuilder) {
+					var builder = new BlobBuilder();
+					builder.append(this._response);
+					this._response = builder.getBlob();
+				}
+			}
+		}
+		this._clean();
+
+		this.dispatchEvent(new createjs.Event("complete"));
+	};
+
+	/**
+	 * The XHR request has timed out. This is called by the XHR request directly, or via a <code>setTimeout</code>
+	 * callback.
+	 * @method _handleTimeout
+	 * @param {Object} [event] The XHR timeout event. This is occasionally null when called by the backup setTimeout.
+	 * @private
+	 */
+	p._handleTimeout = function (event) {
+		this._clean();
+		this.dispatchEvent(new createjs.ErrorEvent("PRELOAD_TIMEOUT", null, event));
+	};
+
+// Protected
+	/**
+	 * Determine if there is an error in the current load.
+	 * Currently this checks the status of the request for problem codes, and not actual response content:
+	 * <ul>
+	 *     <li>Status codes between 400 and 599 (HTTP error range)</li>
+	 *     <li>A status of 0, but *only when the application is running on a server*. If the application is running
+	 *     on `file:`, then it may incorrectly treat an error on local (or embedded applications) as a successful
+	 *     load.</li>
+	 * </ul>
+	 * @method _checkError
+	 * @return {Error} An error with the status code in the `message` argument.
+	 * @private
+	 */
+	p._checkError = function () {
+		var status = parseInt(this._request.status);
+		if (status >= 400 && status <= 599) {
+			return new Error(status);
+		} else if (status == 0) {
+			if ((/^https?:/).test(location.protocol)) { return new Error(0); }
+			return null; // Likely an embedded app.
+		} else {
+			return null;
+		}
+	};
+
+
+	/**
+	 * Validate the response. Different browsers have different approaches, some of which throw errors when accessed
+	 * in other browsers. If there is no response, the <code>_response</code> property will remain null.
+	 * @method _getResponse
+	 * @private
+	 */
+	p._getResponse = function () {
+		if (this._response != null) {
+			return this._response;
+		}
+
+		if (this._request.response != null) {
+			return this._request.response;
+		}
+
+		// Android 2.2 uses .responseText
+		try {
+			if (this._request.responseText != null) {
+				return this._request.responseText;
+			}
+		} catch (e) {
+		}
+
+		// When loading XML, IE9 does not return .response, instead it returns responseXML.xml
+		try {
+			if (this._request.responseXML != null) {
+				return this._request.responseXML;
+			}
+		} catch (e) {
+		}
+
+		return null;
+	};
+
+	/**
+	 * Create an XHR request. Depending on a number of factors, we get totally different results.
+	 * <ol><li>Some browsers get an <code>XDomainRequest</code> when loading cross-domain.</li>
+	 *      <li>XMLHttpRequest are created when available.</li>
+	 *      <li>ActiveX.XMLHTTP objects are used in older IE browsers.</li>
+	 *      <li>Text requests override the mime type if possible</li>
+	 *      <li>Origin headers are sent for crossdomain requests in some browsers.</li>
+	 *      <li>Binary loads set the response type to "arraybuffer"</li></ol>
+	 * @method _createXHR
+	 * @param {Object} item The requested item that is being loaded.
+	 * @return {Boolean} If an XHR request or equivalent was successfully created.
+	 * @private
+	 */
+	p._createXHR = function (item) {
+		// Check for cross-domain loads. We can't fully support them, but we can try.
+		var crossdomain = createjs.URLUtils.isCrossDomain(item);
+		var headers = {};
+
+		// Create the request. Fallback to whatever support we have.
+		var req = null;
+		if (window.XMLHttpRequest) {
+			req = new XMLHttpRequest();
+			// This is 8 or 9, so use XDomainRequest instead.
+			if (crossdomain && req.withCredentials === undefined && window.XDomainRequest) {
+				req = new XDomainRequest();
+			}
+		} else { // Old IE versions use a different approach
+			for (var i = 0, l = s.ACTIVEX_VERSIONS.length; i < l; i++) {
+				var axVersion = s.ACTIVEX_VERSIONS[i];
+				try {
+					req = new ActiveXObject(axVersion);
+					break;
+				} catch (e) {
+				}
+			}
+			if (req == null) {
+				return false;
+			}
+		}
+
+		// Default to utf-8 for Text requests.
+		if (item.mimeType == null && createjs.RequestUtils.isText(item.type)) {
+			item.mimeType = "text/plain; charset=utf-8";
+		}
+
+		// IE9 doesn't support overrideMimeType(), so we need to check for it.
+		if (item.mimeType && req.overrideMimeType) {
+			req.overrideMimeType(item.mimeType);
+		}
+
+		// Determine the XHR level
+		this._xhrLevel = (typeof req.responseType === "string") ? 2 : 1;
+
+		var src = null;
+		if (item.method == createjs.Methods.GET) {
+			src = createjs.URLUtils.buildURI(item.src, item.values);
+		} else {
+			src = item.src;
+		}
+
+		// Open the request.  Set cross-domain flags if it is supported (XHR level 1 only)
+		req.open(item.method || createjs.Methods.GET, src, true);
+
+		if (crossdomain && req instanceof XMLHttpRequest && this._xhrLevel == 1) {
+			headers["Origin"] = location.origin;
+		}
+
+		// To send data we need to set the Content-type header)
+		if (item.values && item.method == createjs.Methods.POST) {
+			headers["Content-Type"] = "application/x-www-form-urlencoded";
+		}
+
+		if (!crossdomain && !headers["X-Requested-With"]) {
+			headers["X-Requested-With"] = "XMLHttpRequest";
+		}
+
+		if (item.headers) {
+			for (var n in item.headers) {
+				headers[n] = item.headers[n];
+			}
+		}
+
+		for (n in headers) {
+			req.setRequestHeader(n, headers[n]);
+		}
+
+		if (req instanceof XMLHttpRequest && item.withCredentials !== undefined) {
+			req.withCredentials = item.withCredentials;
+		}
+
+		this._request = req;
+
+		return true;
+	};
+
+	/**
+	 * A request has completed (or failed or canceled), and needs to be disposed.
+	 * @method _clean
+	 * @private
+	 */
+	p._clean = function () {
+		clearTimeout(this._loadTimeout);
+
+		if (this._request.removeEventListener != null) {
+			this._request.removeEventListener("loadstart", this._handleLoadStartProxy);
+			this._request.removeEventListener("progress", this._handleProgressProxy);
+			this._request.removeEventListener("abort", this._handleAbortProxy);
+			this._request.removeEventListener("error", this._handleErrorProxy);
+			this._request.removeEventListener("timeout", this._handleTimeoutProxy);
+			this._request.removeEventListener("load", this._handleLoadProxy);
+			this._request.removeEventListener("readystatechange", this._handleReadyStateChangeProxy);
+		} else {
+			this._request.onloadstart = null;
+			this._request.onprogress = null;
+			this._request.onabort = null;
+			this._request.onerror = null;
+			this._request.ontimeout = null;
+			this._request.onload = null;
+			this._request.onreadystatechange = null;
+		}
+	};
+
+	p.toString = function () {
+		return "[PreloadJS XHRRequest]";
+	};
+
+	createjs.XHRRequest = createjs.promote(XHRRequest, "AbstractRequest");
+
+}());
+
+//##############################################################################
+// SoundLoader.js
+//##############################################################################
+
+this.createjs = this.createjs || {};
+
+(function () {
+
+	// constructor
+	/**
+	 * A loader for HTML audio files. PreloadJS can not load WebAudio files, as a WebAudio context is required, which
+	 * should be created by either a library playing the sound (such as <a href="http://soundjs.com">SoundJS</a>, or an
+	 * external framework that handles audio playback. To load content that can be played by WebAudio, use the
+	 * {{#crossLink "BinaryLoader"}}{{/crossLink}}, and handle the audio context decoding manually.
+	 * @class SoundLoader
+	 * @param {LoadItem|Object} loadItem
+	 * @param {Boolean} preferXHR
+	 * @extends AbstractMediaLoader
+	 * @constructor
+	 */
+	function SoundLoader(loadItem, preferXHR) {
+		this.AbstractMediaLoader_constructor(loadItem, preferXHR, createjs.Types.SOUND);
+
+		// protected properties
+		if (createjs.DomUtils.isAudioTag(loadItem)) {
+			this._tag = loadItem;
+		} else if (createjs.DomUtils.isAudioTag(loadItem.src)) {
+			this._tag = loadItem;
+		} else if (createjs.DomUtils.isAudioTag(loadItem.tag)) {
+			this._tag = createjs.DomUtils.isAudioTag(loadItem) ? loadItem : loadItem.src;
+		}
+
+		if (this._tag != null) {
+			this._preferXHR = false;
+		}
+	}
+	var p = createjs.extend(SoundLoader, createjs.AbstractMediaLoader);
+	var s = SoundLoader;
+
+	// static methods
+	/**
+	 * Determines if the loader can load a specific item. This loader can only load items that are of type
+	 * {{#crossLink "Types/SOUND:property"}}{{/crossLink}}.
+	 * @method canLoadItem
+	 * @param {LoadItem|Object} item The LoadItem that a LoadQueue is trying to load.
+	 * @returns {Boolean} Whether the loader can load the item.
+	 * @static
+	 */
+	s.canLoadItem = function (item) {
+		return item.type == createjs.Types.SOUND;
+	};
+
+	// protected methods
+	p._createTag = function (src) {
+		var tag = createjs.Elements.audio();
+		tag.autoplay = false;
+		tag.preload = "none";
+
+		//LM: Firefox fails when this the preload="none" for other tags, but it needs to be "none" to ensure PreloadJS works.
+		tag.src = src;
+		return tag;
+	};
+
+	createjs.SoundLoader = createjs.promote(SoundLoader, "AbstractMediaLoader");
 
 }());
 
@@ -23769,8 +29292,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // PlayPropsConfig.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 	/**
 	 * A class to store the optional play properties passed in {{#crossLink "Sound/play"}}{{/crossLink}} and
 	 * {{#crossLink "AbstractSoundInstance/play"}}{{/crossLink}} calls.
@@ -23930,8 +29454,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Sound.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
+
+
 (function () {
-	"use strict";
 
 	/**
 	 * The Sound class is the public API for creating sounds, controlling the overall sound levels, and managing plugins.
@@ -24310,6 +29837,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @property volume
 	 * @type {Number}
 	 * @default 1
+	 * @static
 	 * @since 0.6.1
 	 */
 
@@ -24332,6 +29860,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	s._getMasterVolume = function() {
 		return this._masterVolume;
 	};
+
+	/**
+	 * Use the {{#crossLink "Sound/volume:property"}}{{/crossLink}} property instead.
+	 * @method getMasterVolume
+	 * @deprecated
+	 */
 	// Sound.getMasterVolume is @deprecated. Remove for 1.1+
 	s.getVolume = createjs.deprecate(s._getMasterVolume, "Sound.getVolume");
 	/**
@@ -24351,7 +29885,13 @@ createjs.deprecate = function(fallbackMethod, name) {
 			}
 		}
 	};
-	// Sound.stMasterVolume is @deprecated. Remove for 1.1+
+
+	/**
+	 * Use the {{#crossLink "Sound/volume:property"}}{{/crossLink}} property instead.
+	 * @method setVolume
+	 * @deprecated
+	 */
+	// Sound.setVolume is @deprecated. Remove for 1.1+
 	s.setVolume = createjs.deprecate(s._setMasterVolume, "Sound.setVolume");
 
 	/**
@@ -24367,6 +29907,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @property muted
 	 * @type {Boolean}
 	 * @default false
+	 * @static
 	 * @since 0.6.1
 	 */
 	s._masterMute = false;
@@ -24381,6 +29922,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 	s._getMute = function () {
 		return this._masterMute;
 	};
+
+	/**
+	 * Use the {{#crossLink "Sound/muted:property"}}{{/crossLink}} property instead.
+	 * @method getMute
+	 * @deprecated
+	 */
 	// Sound.getMute is @deprecated. Remove for 1.1+
 	s.getMute = createjs.deprecate(s._getMute, "Sound.getMute");
 
@@ -24401,6 +29948,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 			}
 		}
 	};
+
+	/**
+	 * Use the {{#crossLink "Sound/muted:property"}}{{/crossLink}} property instead.
+	 * @method setMute
+	 * @deprecated
+	 */
 	// Sound.setMute is @deprecated. Remove for 1.1+
 	s.setMute = createjs.deprecate(s._setMute, "Sound.setMute");
 
@@ -24448,6 +30001,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (s.activePlugin == null) { return null; }
 		return s.activePlugin._capabilities;
 	};
+
+	/**
+	 * Use the {{#crossLink "Sound/capabilities:property"}}{{/crossLink}} property instead.
+	 * @method getCapabilities
+	 * @deprecated
+	 */
 	// Sound.getCapabilities is @deprecated. Remove for 1.1+
 	s.getCapabilities = createjs.deprecate(s._getCapabilities, "Sound.getCapabilities");
 
@@ -24783,8 +30342,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 				}
 			}
 		}
-		if (loadItem.id != null) {s._idHash[loadItem.id] = {src: loadItem.src}};
-		var loader = s.activePlugin.register(loadItem);
+		if (loadItem.id != null) {s._idHash[loadItem.id] = {src: loadItem.src};}		var loader = s.activePlugin.register(loadItem);
 
 		SoundChannel.create(loadItem.src, numChannels);
 
@@ -24837,13 +30395,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @since 0.4.0
 	 */
 	s.registerSound = function (src, id, data, basePath, defaultPlayProps) {
-		var loadItem = {src: src, id: id, data:data, defaultPlayProps:defaultPlayProps};
+		var loadItem;
 		if (src instanceof Object && src.src) {
 			basePath = id;
 			loadItem = src;
+		} else {
+			loadItem = {src: src, id: id, data:data, defaultPlayProps:defaultPlayProps};
 		}
 		loadItem = createjs.LoadItem.create(loadItem);
-		loadItem.path = basePath;
+		loadItem.path = basePath || "";
 
 		if (basePath != null && !(loadItem.src instanceof Object)) {loadItem.src = basePath + loadItem.src;}
 
@@ -25277,8 +30837,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	s._playInstance = function (instance, playProps) {
 		var defaultPlayProps = s._defaultPlayPropsHash[instance.src] || {};
-		if (playProps.interrupt == null) {playProps.interrupt = defaultPlayProps.interrupt || s.defaultInterruptBehavior};
-		if (playProps.delay == null) {playProps.delay = defaultPlayProps.delay || 0;}
+		if (playProps.interrupt == null) {playProps.interrupt = defaultPlayProps.interrupt || s.defaultInterruptBehavior;}		if (playProps.delay == null) {playProps.delay = defaultPlayProps.delay || 0;}
 		if (playProps.offset == null) {playProps.offset = instance.position;}
 		if (playProps.loop == null) {playProps.loop = instance.loop;}
 		if (playProps.volume == null) {playProps.volume = instance.volume;}
@@ -25632,6 +31191,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AbstractSoundInstance.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 /**
  * A AbstractSoundInstance is created when any calls to the Sound API method {{#crossLink "Sound/play"}}{{/crossLink}} or
  * {{#crossLink "Sound/createInstance"}}{{/crossLink}} are made. The AbstractSoundInstance is returned by the active plugin
@@ -25674,7 +31235,6 @@ createjs.deprecate = function(fallbackMethod, name) {
  */
 
 (function () {
-	"use strict";
 
 
 // Constructor:
@@ -25738,6 +31298,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getVolume,
 			set: this._setVolume
 		});
+		this.getVolume = createjs.deprecate(this._getVolume, "AbstractSoundInstance.getVolume");
+		this.setVolume = createjs.deprecate(this._setVolume, "AbstractSoundInstance.setVolume");
 
 		/**
 		 * The pan of the sound, between -1 (left) and 1 (right). Note that pan is not supported by HTML Audio.
@@ -25752,6 +31314,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getPan,
 			set: this._setPan
 		});
+		this.getPan = createjs.deprecate(this._getPan, "AbstractSoundInstance.getPan");
+		this.setPan = createjs.deprecate(this._setPan, "AbstractSoundInstance.setPan");
 
 		/**
 		 * Audio sprite property used to determine the starting offset.
@@ -25765,6 +31329,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getStartTime,
 			set: this._setStartTime
 		});
+		this.getStartTime = createjs.deprecate(this._getStartTime, "AbstractSoundInstance.getStartTime");
+		this.setStartTime = createjs.deprecate(this._setStartTime, "AbstractSoundInstance.setStartTime");
 
 		/**
 		 * Sets or gets the length of the audio clip, value is in milliseconds.
@@ -25779,6 +31345,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getDuration,
 			set: this._setDuration
 		});
+		this.getDuration = createjs.deprecate(this._getDuration, "AbstractSoundInstance.getDuration");
+		this.setDuration = createjs.deprecate(this._setDuration, "AbstractSoundInstance.setDuration");
 
 		/**
 		 * Object that holds plugin specific resource need for audio playback.
@@ -25795,6 +31363,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			set: this._setPlaybackResource
 		});
 		if(playbackResource !== false && playbackResource !== true) { this._setPlaybackResource(playbackResource); }
+		this.getPlaybackResource = createjs.deprecate(this._getPlaybackResource, "AbstractSoundInstance.getPlaybackResource");
+		this.setPlaybackResource = createjs.deprecate(this._setPlaybackResource, "AbstractSoundInstance.setPlaybackResource");
 
 		/**
 		 * The position of the playhead in milliseconds. This can be set while a sound is playing, paused, or stopped.
@@ -25809,6 +31379,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getPosition,
 			set: this._setPosition
 		});
+		this.getPosition = createjs.deprecate(this._getPosition, "AbstractSoundInstance.getPosition");
+		this.setPosition = createjs.deprecate(this._setPosition, "AbstractSoundInstance.setPosition");
 
 		/**
 		 * The number of play loops remaining. Negative values will loop infinitely.
@@ -25824,6 +31396,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getLoop,
 			set: this._setLoop
 		});
+		this.getLoop = createjs.deprecate(this._getLoop, "AbstractSoundInstance.getLoop");
+		this.setLoop = createjs.deprecate(this._setLoop, "AbstractSoundInstance.setLoop");
 
 		/**
 		 * Mutes or unmutes the current audio instance.
@@ -25838,6 +31412,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getMuted,
 			set: this._setMuted
 		});
+		this.getMuted = createjs.deprecate(this._getMuted, "AbstractSoundInstance.getMuted");
+		this.setMuted = createjs.deprecate(this._setMuted, "AbstractSoundInstance.setMuted");
 
 		/**
 		 * Pauses or resumes the current audio instance.
@@ -25850,6 +31426,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 			get: this._getPaused,
 			set: this._setPaused
 		});
+		this.getPaused = createjs.deprecate(this._getPaused, "AbstractSoundInstance.getPaused");
+		this.setPaused = createjs.deprecate(this._setPaused, "AbstractSoundInstance.setPaused");
 
 
 	// Events
@@ -25975,7 +31553,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @return {AbstractSoundInstance} A reference to itself, intended for chaining calls.
 	 */
 	p.applyPlayProps = function(playProps) {
-		if (playProps.offset != null) { this._setPosition(playProps.offset) }
+		if (playProps.offset != null) { this._setPosition(playProps.offset); }
 		if (playProps.loop != null) { this._setLoop(playProps.loop); }
 		if (playProps.volume != null) { this._setVolume(playProps.volume); }
 		if (playProps.pan != null) { this._setPan(playProps.pan); }
@@ -26495,8 +32073,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // AbstractPlugin.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 
 // constructor:
@@ -26692,7 +32271,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			this._soundInstances[src].push(si);
 		}
 
-		// Plugins that don't have a setVolume should implement a setMasterVolune/setMasterMute
+		// Plugins that don't have a setVolume should implement a setMasterVolume/setMasterMute
 		// So we have to check that here.
 		si.setMasterVolume && si.setMasterVolume(createjs.Sound.volume);
 		si.setMasterMute && si.setMasterMute(createjs.Sound.muted);
@@ -26749,14 +32328,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	p._handlePreloadComplete = function (event) {
-		var src = event.target.getItem().src;
-		this._audioSources[src] = event.result;
-		for (var i = 0, l = this._soundInstances[src].length; i < l; i++) {
-			var item = this._soundInstances[src][i];
-			item.setPlaybackResource(this._audioSources[src]);
-			// ToDo consider adding play call here if playstate == playfailed
-			this._soundInstances[src] = null;
+		var src = event.target.getItem().src,
+				result = event.result,
+				instances = this._soundInstances[src];
+		this._audioSources[src] = result;
+
+		if (instances != null && instances.length > 0) {
+			for (var i=0, l=instances.length; i<l; i++) {
+				instances[i].playbackResource = result;
+				// TODO consider adding play call here if playstate == playfailed
+				// LM: SoundJS policy is not to play sounds late that previously failed, as it could play unexpectedly.
+			}
 		}
+		this._soundInstances[src] = null;
 	};
 
 	/**
@@ -26766,7 +32350,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	p._handlePreloadError = function(event) {
-		//delete(this._audioSources[src]);
+		//delete(this._audioSources[src]); //LM: Not sure why this was commented out.
 	};
 
 	/**
@@ -26785,8 +32369,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // WebAudioLoader.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	/**
 	 * Loader provides a mechanism to preload Web Audio content via PreloadJS or internally. Instances are returned to
@@ -26800,8 +32385,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	function Loader(loadItem) {
 		this.AbstractLoader_constructor(loadItem, true, createjs.Types.SOUND);
 
-	};
-	var p = createjs.extend(Loader, createjs.AbstractLoader);
+	}	var p = createjs.extend(Loader, createjs.AbstractLoader);
 
 	/**
 	 * web audio context required for decoding audio
@@ -26850,6 +32434,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 // WebAudioSoundInstance.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 /**
  * WebAudioSoundInstance extends the base api of {{#crossLink "AbstractSoundInstance"}}{{/crossLink}} and is used by
  * {{#crossLink "WebAudioPlugin"}}{{/crossLink}}.
@@ -26865,7 +32451,6 @@ createjs.deprecate = function(fallbackMethod, name) {
  * @constructor
  */
 (function () {
-	"use strict";
 
 	function WebAudioSoundInstance(src, startTime, duration, playbackResource) {
 		this.AbstractSoundInstance_constructor(src, startTime, duration, playbackResource);
@@ -26942,8 +32527,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 		// Proxies, make removing listeners easier.
 		this._endedHandler = createjs.proxy(this._handleSoundComplete, this);
-	};
-	var p = createjs.extend(WebAudioSoundInstance, createjs.AbstractSoundInstance);
+	}	var p = createjs.extend(WebAudioSoundInstance, createjs.AbstractSoundInstance);
 	var s = WebAudioSoundInstance;
 
 	/**
@@ -26958,7 +32542,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * Note this is only intended for use by advanced users.
-	 * <br />The scratch buffer that will be assigned to the buffer property of a source node on close.
+	 * <br />The scratch buffer that will be assigned to the buffer property of a source node on close.  
 	 * This is and should be the same scratch buffer referenced by {{#crossLink "WebAudioPlugin"}}{{/crossLink}}.
   	 * @property _scratchBuffer
 	 * @type {AudioBufferSourceNode}
@@ -27156,9 +32740,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // WebAudioPlugin.js
 //##############################################################################
 
-(function () {
+this.createjs = this.createjs || {};
 
-	"use strict";
+(function () {
 
 	/**
 	 * Play sounds using Web Audio in the browser. The WebAudioPlugin is currently the default plugin, and will be used
@@ -27207,8 +32791,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type {Number / String}
 		 * @protected
 		 */
-		this._panningModel = s._panningModel;;
-
+		this._panningModel = s._panningModel;
 		/**
 		 * The web audio context, which WebAudio uses to play audio. All nodes that interact with the WebAudioPlugin
 		 * need to be created within this context.
@@ -27368,26 +32951,37 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @static
 	 */
 	s._isFileXHRSupported = function() {
-		// it's much easier to detect when something goes wrong, so let's start optimistically
-		var supported = true;
 
-		var xhr = new XMLHttpRequest();
-		try {
-			xhr.open("GET", "WebAudioPluginTest.fail", false); // loading non-existant file triggers 404 only if it could load (synchronous call)
-		} catch (error) {
-			// catch errors in cases where the onerror is passed by
-			supported = false;
-			return supported;
-		}
-		xhr.onerror = function() { supported = false; }; // cause irrelevant
-		// with security turned off, we can get empty success results, which is actually a failed read (status code 0?)
-		xhr.onload = function() { supported = this.status == 404 || (this.status == 200 || (this.status == 0 && this.response != "")); };
-		try {
-			xhr.send();
-		} catch (error) {
-			// catch errors in cases where the onerror is passed by
-			supported = false;
-		}
+		// CHANGE - Dan Zen 3/27/21
+		// The commented code was giving error locally finding test file
+		// XHR is supported as far as I can tell in all browsers now
+		// The line below will turn it off for local files as that is what the commented test seemed to do
+		// but not sure if this is needed
+		// maybe we can just set supported to true as that seems to work for sound - did not test, though
+
+		var supported = document.location.host;
+        
+		// // it's much easier to detect when something goes wrong, so let's start optimistically
+		// var supported = true;
+        
+		// var xhr = new XMLHttpRequest();
+       		// xhr.onerror = function() { supported = false; }; // cause irrelevant
+		// // with security turned off, we can get empty success results, which is actually a failed read (status code 0?)
+		// xhr.onload = function() { supported = this.status == 404 || (this.status == 200 || (this.status == 0 && this.response != "")); };
+    
+		// try {
+		// 	xhr.open("GET", "WebAudioPluginTest.fail", false); // loading non-existant file triggers 404 only if it could load (synchronous call)
+		// } catch (error) {
+		// 	// catch errors in cases where the onerror is passed by
+		// 	supported = false;
+		// 	return supported;
+		// }
+		// try {
+		// 	xhr.send();
+		// } catch (error) {
+		// 	// catch errors in cases where the onerror is passed by
+		// 	supported = true;
+		// }
 
 		return supported;
 	};
@@ -27463,6 +33057,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var AudioCtor = (window.AudioContext || window.webkitAudioContext);
 		if (AudioCtor == null) { return null; }
 		var context = new AudioCtor();
+		console.warn("The AudioContext is ready"); // Dan Zen 3/27/21
 
 		// Check if hack is necessary. Only occurs in iOS6+ devices
 		// and only when you first boot the iPhone, or play a audio/video
@@ -27475,12 +33070,12 @@ createjs.deprecate = function(fallbackMethod, name) {
 			dummy.connect(context.destination);
 			dummy.start(0);
 			dummy.disconnect();
-			context.close() // dispose old context
+			context.close(); // dispose old context
 
 			context = new AudioCtor();
 		}
 		return context;
-	}
+	};
 
 	/**
 	 * Set up compatibility if only deprecated web audio calls are supported.
@@ -27578,8 +33173,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // HTMLAudioTagPool.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	/**
 	 * HTMLAudioTagPool is an object pool for HTMLAudio tag instances.
@@ -27711,8 +33307,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._tags = [];
-	};
-
+	}
 	var p = TagPool.prototype;
 	p.constructor = TagPool;
 
@@ -27775,8 +33370,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // HTMLAudioSoundInstance.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function () {
-	"use strict";
 
 	/**
 	 * HTMLAudioSoundInstance extends the base api of {{#crossLink "AbstractSoundInstance"}}{{/crossLink}} and is used by
@@ -28017,9 +33613,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // HTMLAudioPlugin.js
 //##############################################################################
 
-(function () {
+this.createjs = this.createjs || {};
 
-	"use strict";
+(function () {
 
 	/**
 	 * Play sounds using HTML &lt;audio&gt; tags in the browser. This plugin is the second priority plugin installed
@@ -28233,12 +33829,1376 @@ createjs.deprecate = function(fallbackMethod, name) {
 	createjs.HTMLAudioPlugin = createjs.promote(HTMLAudioPlugin, "AbstractPlugin");
 }());
 
+/*!
+* TweenJS
+* Visit http://createjs.com/ for documentation, updates and examples.
+*
+* Copyright (c) 2010 gskinner.com, inc.
+*
+* Permission is hereby granted, free of charge, to any person
+* obtaining a copy of this software and associated documentation
+* files (the "Software"), to deal in the Software without
+* restriction, including without limitation the rights to use,
+* copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the
+* Software is furnished to do so, subject to the following
+* conditions:
+*
+* The above copyright notice and this permission notice shall be
+* included in all copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+* OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+* NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+* HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+* WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+* FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+* OTHER DEALINGS IN THE SOFTWARE.
+*/
+
+
+//##############################################################################
+// extend.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Sets up the prototype chain and constructor property for a new class.
+ *
+ * This should be called right after creating the class constructor.
+ *
+ * 	function MySubClass() {}
+ * 	createjs.extend(MySubClass, MySuperClass);
+ * 	MySubClass.prototype.doSomething = function() { }
+ *
+ * 	var foo = new MySubClass();
+ * 	console.log(foo instanceof MySuperClass); // true
+ * 	console.log(Object.getPrototypeOf(foo).constructor === MySubClass); // true
+ *
+ * @method extend
+ * @param {Function} subclass The subclass.
+ * @param {Function} superclass The superclass to extend.
+ * @return {Function} Returns the subclass's new prototype.
+ */
+createjs.extend = function(subclass, superclass) {
+
+	function o() { this.constructor = subclass; }
+	o.prototype = superclass.prototype;
+	return (subclass.prototype = new o());
+};
+
+//##############################################################################
+// promote.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Promotes any methods on the super class that were overridden, by creating an alias in the format `prefix_methodName`.
+ * It is recommended to use the super class's name as the prefix.
+ * An alias to the super class's constructor is always added in the format `prefix_constructor`.
+ * This allows the subclass to call super class methods without using `function.call`, providing better performance.
+ *
+ * For example, if `MySubClass` extends `MySuperClass`, and both define a `draw` method, then calling `promote(MySubClass, "MySuperClass")`
+ * would add a `MySuperClass_constructor` method to MySubClass and promote the `draw` method on `MySuperClass` to the
+ * prototype of `MySubClass` as `MySuperClass_draw`.
+ *
+ * This should be called after the class's prototype is fully defined.
+ *
+ * 	function ClassA(name) {
+ * 		this.name = name;
+ * 	}
+ * 	ClassA.prototype.greet = function() {
+ * 		return "Hello "+this.name;
+ * 	}
+ *
+ * 	function ClassB(name, punctuation) {
+ * 		this.ClassA_constructor(name);
+ * 		this.punctuation = punctuation;
+ * 	}
+ * 	createjs.extend(ClassB, ClassA);
+ * 	ClassB.prototype.greet = function() {
+ * 		return this.ClassA_greet()+this.punctuation;
+ * 	}
+ * 	createjs.promote(ClassB, "ClassA");
+ *
+ * 	var foo = new ClassB("World", "!?!");
+ * 	console.log(foo.greet()); // Hello World!?!
+ *
+ * @method promote
+ * @param {Function} subclass The class to promote super class methods on.
+ * @param {String} prefix The prefix to add to the promoted method names. Usually the name of the superclass.
+ * @return {Function} Returns the subclass.
+ */
+createjs.promote = function(subclass, prefix) {
+
+	var subP = subclass.prototype, supP = (Object.getPrototypeOf&&Object.getPrototypeOf(subP))||subP.__proto__;
+	if (supP) {
+		subP[(prefix+="_") + "constructor"] = supP.constructor; // constructor is not always innumerable
+		for (var n in supP) {
+			if (subP.hasOwnProperty(n) && (typeof supP[n] == "function")) { subP[prefix + n] = supP[n]; }
+		}
+	}
+	return subclass;
+};
+
+//##############################################################################
+// deprecate.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+/**
+ * @class Utility Methods
+ */
+
+/**
+ * Wraps deprecated methods so they still be used, but throw warnings to developers.
+ *
+ *	obj.deprecatedMethod = createjs.deprecate("Old Method Name", obj._fallbackMethod);
+ *
+ * The recommended approach for deprecated properties is:
+ *
+ *	try {
+ *		Obj	ect.defineProperties(object, {
+ *			readyOnlyProp: { get: createjs.deprecate("readOnlyProp", function() { return this.alternateProp; }) },
+ *			readWriteProp: {
+ *				get: createjs.deprecate("readOnlyProp", function() { return this.alternateProp; }),
+ *				set: createjs.deprecate("readOnlyProp", function(val) { this.alternateProp = val; })
+ *		});
+ *	} catch (e) {}
+ *
+ * @method deprecate
+ * @param {Function} [fallbackMethod=null] A method to call when the deprecated method is used. See the example for how
+ * @param {String} [name=null] The name of the method or property to display in the console warning.
+ * to deprecate properties.
+ * @return {Function} If a fallbackMethod is supplied, returns a closure that will call the fallback method after
+ * logging the warning in the console.
+ */
+createjs.deprecate = function(fallbackMethod, name) {
+	return function() {
+		var msg = "Deprecated property or method '"+name+"'. See docs for info.";
+		console && (console.warn ? console.warn(msg) : console.log(msg));
+		return fallbackMethod && fallbackMethod.apply(this, arguments);
+	}
+};
+
+//##############################################################################
+// Event.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+// constructor:
+	/**
+	 * Contains properties and methods shared by all events for use with
+	 * {{#crossLink "EventDispatcher"}}{{/crossLink}}.
+	 * 
+	 * Note that Event objects are often reused, so you should never
+	 * rely on an event object's state outside of the call stack it was received in.
+	 * @class Event
+	 * @param {String} type The event type.
+	 * @param {Boolean} [bubbles=false] Indicates whether the event will bubble through the display list.
+	 * @param {Boolean} [cancelable=false] Indicates whether the default behaviour of this event can be cancelled.
+	 * @constructor
+	 **/
+	function Event(type, bubbles, cancelable) {
+		
+	
+	// public properties:
+		/**
+		 * The type of event.
+		 * @property type
+		 * @type String
+		 **/
+		this.type = type;
+	
+		/**
+		 * The object that generated an event.
+		 * @property target
+		 * @type Object
+		 * @default null
+		 * @readonly
+		*/
+		this.target = null;
+	
+		/**
+		 * The current target that a bubbling event is being dispatched from. For non-bubbling events, this will
+		 * always be the same as target. For example, if childObj.parent = parentObj, and a bubbling event
+		 * is generated from childObj, then a listener on parentObj would receive the event with
+		 * target=childObj (the original target) and currentTarget=parentObj (where the listener was added).
+		 * @property currentTarget
+		 * @type Object
+		 * @default null
+		 * @readonly
+		*/
+		this.currentTarget = null;
+	
+		/**
+		 * For bubbling events, this indicates the current event phase:<OL>
+		 * 	<LI> capture phase: starting from the top parent to the target</LI>
+		 * 	<LI> at target phase: currently being dispatched from the target</LI>
+		 * 	<LI> bubbling phase: from the target to the top parent</LI>
+		 * </OL>
+		 * @property eventPhase
+		 * @type Number
+		 * @default 0
+		 * @readonly
+		*/
+		this.eventPhase = 0;
+	
+		/**
+		 * Indicates whether the event will bubble through the display list.
+		 * @property bubbles
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.bubbles = !!bubbles;
+	
+		/**
+		 * Indicates whether the default behaviour of this event can be cancelled via
+		 * {{#crossLink "Event/preventDefault"}}{{/crossLink}}. This is set via the Event constructor.
+		 * @property cancelable
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.cancelable = !!cancelable;
+	
+		/**
+		 * The epoch time at which this event was created.
+		 * @property timeStamp
+		 * @type Number
+		 * @default 0
+		 * @readonly
+		*/
+		this.timeStamp = (new Date()).getTime();
+	
+		/**
+		 * Indicates if {{#crossLink "Event/preventDefault"}}{{/crossLink}} has been called
+		 * on this event.
+		 * @property defaultPrevented
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.defaultPrevented = false;
+	
+		/**
+		 * Indicates if {{#crossLink "Event/stopPropagation"}}{{/crossLink}} or
+		 * {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called on this event.
+		 * @property propagationStopped
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.propagationStopped = false;
+	
+		/**
+		 * Indicates if {{#crossLink "Event/stopImmediatePropagation"}}{{/crossLink}} has been called
+		 * on this event.
+		 * @property immediatePropagationStopped
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.immediatePropagationStopped = false;
+		
+		/**
+		 * Indicates if {{#crossLink "Event/remove"}}{{/crossLink}} has been called on this event.
+		 * @property removed
+		 * @type Boolean
+		 * @default false
+		 * @readonly
+		*/
+		this.removed = false;
+	}
+	var p = Event.prototype;
+
+// public methods:
+	/**
+	 * Sets {{#crossLink "Event/defaultPrevented:property"}}{{/crossLink}} to true if the event is cancelable.
+	 * Mirrors the DOM level 2 event standard. In general, cancelable events that have `preventDefault()` called will
+	 * cancel the default behaviour associated with the event.
+	 * @method preventDefault
+	 **/
+	p.preventDefault = function() {
+		this.defaultPrevented = this.cancelable&&true;
+	};
+
+	/**
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} to true.
+	 * Mirrors the DOM event standard.
+	 * @method stopPropagation
+	 **/
+	p.stopPropagation = function() {
+		this.propagationStopped = true;
+	};
+
+	/**
+	 * Sets {{#crossLink "Event/propagationStopped:property"}}{{/crossLink}} and
+	 * {{#crossLink "Event/immediatePropagationStopped:property"}}{{/crossLink}} to true.
+	 * Mirrors the DOM event standard.
+	 * @method stopImmediatePropagation
+	 **/
+	p.stopImmediatePropagation = function() {
+		this.immediatePropagationStopped = this.propagationStopped = true;
+	};
+	
+	/**
+	 * Causes the active listener to be removed via removeEventListener();
+	 * 
+	 * 		myBtn.addEventListener("click", function(evt) {
+	 * 			// do stuff...
+	 * 			evt.remove(); // removes this listener.
+	 * 		});
+	 * 
+	 * @method remove
+	 **/
+	p.remove = function() {
+		this.removed = true;
+	};
+	
+	/**
+	 * Returns a clone of the Event instance.
+	 * @method clone
+	 * @return {Event} a clone of the Event instance.
+	 **/
+	p.clone = function() {
+		return new Event(this.type, this.bubbles, this.cancelable);
+	};
+	
+	/**
+	 * Provides a chainable shortcut method for setting a number of properties on the instance.
+	 *
+	 * @method set
+	 * @param {Object} props A generic object containing properties to copy to the instance.
+	 * @return {Event} Returns the instance the method is called on (useful for chaining calls.)
+	 * @chainable
+	*/
+	p.set = function(props) {
+		for (var n in props) { this[n] = props[n]; }
+		return this;
+	};
+
+	/**
+	 * Returns a string representation of this object.
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 **/
+	p.toString = function() {
+		return "[Event (type="+this.type+")]";
+	};
+
+	createjs.Event = Event;
+}());
+
+//##############################################################################
+// EventDispatcher.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+
+// constructor:
+	/**
+	 * EventDispatcher provides methods for managing queues of event listeners and dispatching events.
+	 *
+	 * You can either extend EventDispatcher or mix its methods into an existing prototype or instance by using the
+	 * EventDispatcher {{#crossLink "EventDispatcher/initialize"}}{{/crossLink}} method.
+	 * 
+	 * Together with the CreateJS Event class, EventDispatcher provides an extended event model that is based on the
+	 * DOM Level 2 event model, including addEventListener, removeEventListener, and dispatchEvent. It supports
+	 * bubbling / capture, preventDefault, stopPropagation, stopImmediatePropagation, and handleEvent.
+	 * 
+	 * EventDispatcher also exposes a {{#crossLink "EventDispatcher/on"}}{{/crossLink}} method, which makes it easier
+	 * to create scoped listeners, listeners that only run once, and listeners with associated arbitrary data. The 
+	 * {{#crossLink "EventDispatcher/off"}}{{/crossLink}} method is merely an alias to
+	 * {{#crossLink "EventDispatcher/removeEventListener"}}{{/crossLink}}.
+	 * 
+	 * Another addition to the DOM Level 2 model is the {{#crossLink "EventDispatcher/removeAllEventListeners"}}{{/crossLink}}
+	 * method, which can be used to listeners for all events, or listeners for a specific event. The Event object also 
+	 * includes a {{#crossLink "Event/remove"}}{{/crossLink}} method which removes the active listener.
+	 *
+	 * <h4>Example</h4>
+	 * Add EventDispatcher capabilities to the "MyClass" class.
+	 *
+	 *      EventDispatcher.initialize(MyClass.prototype);
+	 *
+	 * Add an event (see {{#crossLink "EventDispatcher/addEventListener"}}{{/crossLink}}).
+	 *
+	 *      instance.addEventListener("eventName", handlerMethod);
+	 *      function handlerMethod(event) {
+	 *          console.log(event.target + " Was Clicked");
+	 *      }
+	 *
+	 * <b>Maintaining proper scope</b><br />
+	 * Scope (ie. "this") can be be a challenge with events. Using the {{#crossLink "EventDispatcher/on"}}{{/crossLink}}
+	 * method to subscribe to events simplifies this.
+	 *
+	 *      instance.addEventListener("click", function(event) {
+	 *          console.log(instance == this); // false, scope is ambiguous.
+	 *      });
+	 *      
+	 *      instance.on("click", function(event) {
+	 *          console.log(instance == this); // true, "on" uses dispatcher scope by default.
+	 *      });
+	 * 
+	 * If you want to use addEventListener instead, you may want to use function.bind() or a similar proxy to manage
+	 * scope.
+	 *
+	 * <b>Browser support</b>
+	 * The event model in CreateJS can be used separately from the suite in any project, however the inheritance model
+	 * requires modern browsers (IE9+).
+	 *      
+	 *
+	 * @class EventDispatcher
+	 * @constructor
+	 **/
+	function EventDispatcher() {
+	
+	
+	// private properties:
+		/**
+		 * @protected
+		 * @property _listeners
+		 * @type Object
+		 **/
+		this._listeners = null;
+		
+		/**
+		 * @protected
+		 * @property _captureListeners
+		 * @type Object
+		 **/
+		this._captureListeners = null;
+	}
+	var p = EventDispatcher.prototype;
+
+// static public methods:
+	/**
+	 * Static initializer to mix EventDispatcher methods into a target object or prototype.
+	 * 
+	 * 		EventDispatcher.initialize(MyClass.prototype); // add to the prototype of the class
+	 * 		EventDispatcher.initialize(myObject); // add to a specific instance
+	 * 
+	 * @method initialize
+	 * @static
+	 * @param {Object} target The target object to inject EventDispatcher methods into. This can be an instance or a
+	 * prototype.
+	 **/
+	EventDispatcher.initialize = function(target) {
+		target.addEventListener = p.addEventListener;
+		target.on = p.on;
+		target.removeEventListener = target.off =  p.removeEventListener;
+		target.removeAllEventListeners = p.removeAllEventListeners;
+		target.hasEventListener = p.hasEventListener;
+		target.dispatchEvent = p.dispatchEvent;
+		target._dispatchEvent = p._dispatchEvent;
+		target.willTrigger = p.willTrigger;
+	};
+	
+
+// public methods:
+	/**
+	 * Adds the specified event listener. Note that adding multiple listeners to the same function will result in
+	 * multiple callbacks getting fired.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      displayObject.addEventListener("click", handleClick);
+	 *      function handleClick(event) {
+	 *         // Click happened.
+	 *      }
+	 *
+	 * @method addEventListener
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
+	 * the event is dispatched.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 * @return {Function | Object} Returns the listener for chaining or assignment.
+	 **/
+	p.addEventListener = function(type, listener, useCapture) {
+		var listeners;
+		if (useCapture) {
+			listeners = this._captureListeners = this._captureListeners||{};
+		} else {
+			listeners = this._listeners = this._listeners||{};
+		}
+		var arr = listeners[type];
+		if (arr) { this.removeEventListener(type, listener, useCapture); }
+		arr = listeners[type]; // remove may have deleted the array
+		if (!arr) { listeners[type] = [listener];  }
+		else { arr.push(listener); }
+		return listener;
+	};
+	
+	/**
+	 * A shortcut method for using addEventListener that makes it easier to specify an execution scope, have a listener
+	 * only run once, associate arbitrary data with the listener, and remove the listener.
+	 * 
+	 * This method works by creating an anonymous wrapper function and subscribing it with addEventListener.
+	 * The wrapper function is returned for use with `removeEventListener` (or `off`).
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener, or use
+	 * {{#crossLink "Event/remove"}}{{/crossLink}}. Likewise, each time you call `on` a NEW wrapper function is subscribed, so multiple calls
+	 * to `on` with the same params will create multiple listeners.
+	 * 
+	 * <h4>Example</h4>
+	 * 
+	 * 		var listener = myBtn.on("click", handleClick, null, false, {count:3});
+	 * 		function handleClick(evt, data) {
+	 * 			data.count -= 1;
+	 * 			console.log(this == myBtn); // true - scope defaults to the dispatcher
+	 * 			if (data.count == 0) {
+	 * 				alert("clicked 3 times!");
+	 * 				myBtn.off("click", listener);
+	 * 				// alternately: evt.remove();
+	 * 			}
+	 * 		}
+	 * 
+	 * @method on
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener An object with a handleEvent method, or a function that will be called when
+	 * the event is dispatched.
+	 * @param {Object} [scope] The scope to execute the listener in. Defaults to the dispatcher/currentTarget for function listeners, and to the listener itself for object listeners (ie. using handleEvent).
+	 * @param {Boolean} [once=false] If true, the listener will remove itself after the first time it is triggered.
+	 * @param {*} [data] Arbitrary data that will be included as the second parameter when the listener is called.
+	 * @param {Boolean} [useCapture=false] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 * @return {Function} Returns the anonymous function that was created and assigned as the listener. This is needed to remove the listener later using .removeEventListener.
+	 **/
+	p.on = function(type, listener, scope, once, data, useCapture) {
+		if (listener.handleEvent) {
+			scope = scope||listener;
+			listener = listener.handleEvent;
+		}
+		scope = scope||this;
+		return this.addEventListener(type, function(evt) {
+				listener.call(scope, evt, data);
+				once&&evt.remove();
+			}, useCapture);
+	};
+
+	/**
+	 * Removes the specified event listener.
+	 *
+	 * <b>Important Note:</b> that you must pass the exact function reference used when the event was added. If a proxy
+	 * function, or function closure is used as the callback, the proxy/closure reference must be used - a new proxy or
+	 * closure will not work.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      displayObject.removeEventListener("click", handleClick);
+	 *
+	 * @method removeEventListener
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener The listener function or object.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 **/
+	p.removeEventListener = function(type, listener, useCapture) {
+		var listeners = useCapture ? this._captureListeners : this._listeners;
+		if (!listeners) { return; }
+		var arr = listeners[type];
+		if (!arr) { return; }
+		for (var i=0,l=arr.length; i<l; i++) {
+			if (arr[i] == listener) {
+				if (l==1) { delete(listeners[type]); } // allows for faster checks.
+				else { arr.splice(i,1); }
+				break;
+			}
+		}
+	};
+	
+	/**
+	 * A shortcut to the removeEventListener method, with the same parameters and return value. This is a companion to the
+	 * .on method.
+	 * 
+	 * <b>IMPORTANT:</b> To remove a listener added with `on`, you must pass in the returned wrapper function as the listener. See 
+	 * {{#crossLink "EventDispatcher/on"}}{{/crossLink}} for an example.
+	 *
+	 * @method off
+	 * @param {String} type The string type of the event.
+	 * @param {Function | Object} listener The listener function or object.
+	 * @param {Boolean} [useCapture] For events that bubble, indicates whether to listen for the event in the capture or bubbling/target phase.
+	 **/
+	p.off = p.removeEventListener;
+
+	/**
+	 * Removes all listeners for the specified type, or all listeners of all types.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      // Remove all listeners
+	 *      displayObject.removeAllEventListeners();
+	 *
+	 *      // Remove all click listeners
+	 *      displayObject.removeAllEventListeners("click");
+	 *
+	 * @method removeAllEventListeners
+	 * @param {String} [type] The string type of the event. If omitted, all listeners for all types will be removed.
+	 **/
+	p.removeAllEventListeners = function(type) {
+		if (!type) { this._listeners = this._captureListeners = null; }
+		else {
+			if (this._listeners) { delete(this._listeners[type]); }
+			if (this._captureListeners) { delete(this._captureListeners[type]); }
+		}
+	};
+
+	/**
+	 * Dispatches the specified event to all listeners.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      // Use a string event
+	 *      this.dispatchEvent("complete");
+	 *
+	 *      // Use an Event instance
+	 *      var event = new createjs.Event("progress");
+	 *      this.dispatchEvent(event);
+	 *
+	 * @method dispatchEvent
+	 * @param {Object | String | Event} eventObj An object with a "type" property, or a string type.
+	 * While a generic object will work, it is recommended to use a CreateJS Event instance. If a string is used,
+	 * dispatchEvent will construct an Event instance if necessary with the specified type. This latter approach can
+	 * be used to avoid event object instantiation for non-bubbling events that may not have any listeners.
+	 * @param {Boolean} [bubbles] Specifies the `bubbles` value when a string was passed to eventObj.
+	 * @param {Boolean} [cancelable] Specifies the `cancelable` value when a string was passed to eventObj.
+	 * @return {Boolean} Returns false if `preventDefault()` was called on a cancelable event, true otherwise.
+	 **/
+	p.dispatchEvent = function(eventObj, bubbles, cancelable) {
+		if (typeof eventObj == "string") {
+			// skip everything if there's no listeners and it doesn't bubble:
+			var listeners = this._listeners;
+			if (!bubbles && (!listeners || !listeners[eventObj])) { return true; }
+			eventObj = new createjs.Event(eventObj, bubbles, cancelable);
+		} else if (eventObj.target && eventObj.clone) {
+			// redispatching an active event object, so clone it:
+			eventObj = eventObj.clone();
+		}
+		
+		// TODO: it would be nice to eliminate this. Maybe in favour of evtObj instanceof Event? Or !!evtObj.createEvent
+		try { eventObj.target = this; } catch (e) {} // try/catch allows redispatching of native events
+
+		if (!eventObj.bubbles || !this.parent) {
+			this._dispatchEvent(eventObj, 2);
+		} else {
+			var top=this, list=[top];
+			while (top.parent) { list.push(top = top.parent); }
+			var i, l=list.length;
+
+			// capture & atTarget
+			for (i=l-1; i>=0 && !eventObj.propagationStopped; i--) {
+				list[i]._dispatchEvent(eventObj, 1+(i==0));
+			}
+			// bubbling
+			for (i=1; i<l && !eventObj.propagationStopped; i++) {
+				list[i]._dispatchEvent(eventObj, 3);
+			}
+		}
+		return !eventObj.defaultPrevented;
+	};
+
+	/**
+	 * Indicates whether there is at least one listener for the specified event type.
+	 * @method hasEventListener
+	 * @param {String} type The string type of the event.
+	 * @return {Boolean} Returns true if there is at least one listener for the specified event.
+	 **/
+	p.hasEventListener = function(type) {
+		var listeners = this._listeners, captureListeners = this._captureListeners;
+		return !!((listeners && listeners[type]) || (captureListeners && captureListeners[type]));
+	};
+	
+	/**
+	 * Indicates whether there is at least one listener for the specified event type on this object or any of its
+	 * ancestors (parent, parent's parent, etc). A return value of true indicates that if a bubbling event of the
+	 * specified type is dispatched from this object, it will trigger at least one listener.
+	 * 
+	 * This is similar to {{#crossLink "EventDispatcher/hasEventListener"}}{{/crossLink}}, but it searches the entire
+	 * event flow for a listener, not just this object.
+	 * @method willTrigger
+	 * @param {String} type The string type of the event.
+	 * @return {Boolean} Returns `true` if there is at least one listener for the specified event.
+	 **/
+	p.willTrigger = function(type) {
+		var o = this;
+		while (o) {
+			if (o.hasEventListener(type)) { return true; }
+			o = o.parent;
+		}
+		return false;
+	};
+
+	/**
+	 * @method toString
+	 * @return {String} a string representation of the instance.
+	 **/
+	p.toString = function() {
+		return "[EventDispatcher]";
+	};
+
+
+// private methods:
+	/**
+	 * @method _dispatchEvent
+	 * @param {Object | Event} eventObj
+	 * @param {Object} eventPhase
+	 * @protected
+	 **/
+	p._dispatchEvent = function(eventObj, eventPhase) {
+		var l, arr, listeners = (eventPhase <= 2) ? this._captureListeners : this._listeners;
+		if (eventObj && listeners && (arr = listeners[eventObj.type]) && (l=arr.length)) {
+			try { eventObj.currentTarget = this; } catch (e) {}
+			try { eventObj.eventPhase = eventPhase|0; } catch (e) {}
+			eventObj.removed = false;
+			
+			arr = arr.slice(); // to avoid issues with items being removed or added during the dispatch
+			for (var i=0; i<l && !eventObj.immediatePropagationStopped; i++) {
+				var o = arr[i];
+				if (o.handleEvent) { o.handleEvent(eventObj); }
+				else { o(eventObj); }
+				if (eventObj.removed) {
+					this.off(eventObj.type, o, eventPhase==1);
+					eventObj.removed = false;
+				}
+			}
+		}
+		if (eventPhase === 2) { this._dispatchEvent(eventObj, 2.1); }
+	};
+
+
+	createjs.EventDispatcher = EventDispatcher;
+}());
+
+//##############################################################################
+// Ticker.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+
+// constructor:
+	/**
+	 * The Ticker provides a centralized tick or heartbeat broadcast at a set interval. Listeners can subscribe to the tick
+	 * event to be notified when a set time interval has elapsed.
+	 *
+	 * Note that the interval that the tick event is called is a target interval, and may be broadcast at a slower interval
+	 * when under high CPU load. The Ticker class uses a static interface (ex. `Ticker.framerate = 30;`) and
+	 * can not be instantiated.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      createjs.Ticker.addEventListener("tick", handleTick);
+	 *      function handleTick(event) {
+	 *          // Actions carried out each tick (aka frame)
+	 *          if (!event.paused) {
+	 *              // Actions carried out when the Ticker is not paused.
+	 *          }
+	 *      }
+	 *
+	 * @class Ticker
+	 * @uses EventDispatcher
+	 * @static
+	 **/
+	function Ticker() {
+		throw "Ticker cannot be instantiated.";
+	}
+
+
+// constants:
+	/**
+	 * In this mode, Ticker uses the requestAnimationFrame API, but attempts to synch the ticks to target framerate. It
+	 * uses a simple heuristic that compares the time of the RAF return to the target time for the current frame and
+	 * dispatches the tick when the time is within a certain threshold.
+	 *
+	 * This mode has a higher variance for time between frames than {{#crossLink "Ticker/TIMEOUT:property"}}{{/crossLink}},
+	 * but does not require that content be time based as with {{#crossLink "Ticker/RAF:property"}}{{/crossLink}} while
+	 * gaining the benefits of that API (screen synch, background throttling).
+	 *
+	 * Variance is usually lowest for framerates that are a divisor of the RAF frequency. This is usually 60, so
+	 * framerates of 10, 12, 15, 20, and 30 work well.
+	 *
+	 * Falls back to {{#crossLink "Ticker/TIMEOUT:property"}}{{/crossLink}} if the requestAnimationFrame API is not
+	 * supported.
+	 * @property RAF_SYNCHED
+	 * @static
+	 * @type {String}
+	 * @default "synched"
+	 * @readonly
+	 **/
+	Ticker.RAF_SYNCHED = "synched";
+
+	/**
+	 * In this mode, Ticker passes through the requestAnimationFrame heartbeat, ignoring the target framerate completely.
+	 * Because requestAnimationFrame frequency is not deterministic, any content using this mode should be time based.
+	 * You can leverage {{#crossLink "Ticker/getTime"}}{{/crossLink}} and the {{#crossLink "Ticker/tick:event"}}{{/crossLink}}
+	 * event object's "delta" properties to make this easier.
+	 *
+	 * Falls back on {{#crossLink "Ticker/TIMEOUT:property"}}{{/crossLink}} if the requestAnimationFrame API is not
+	 * supported.
+	 * @property RAF
+	 * @static
+	 * @type {String}
+	 * @default "raf"
+	 * @readonly
+	 **/
+	Ticker.RAF = "raf";
+
+	/**
+	 * In this mode, Ticker uses the setTimeout API. This provides predictable, adaptive frame timing, but does not
+	 * provide the benefits of requestAnimationFrame (screen synch, background throttling).
+	 * @property TIMEOUT
+	 * @static
+	 * @type {String}
+	 * @default "timeout"
+	 * @readonly
+	 **/
+	Ticker.TIMEOUT = "timeout";
+
+
+// static events:
+	/**
+	 * Dispatched each tick. The event will be dispatched to each listener even when the Ticker has been paused using
+	 * {{#crossLink "Ticker/paused:property"}}{{/crossLink}}.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      createjs.Ticker.addEventListener("tick", handleTick);
+	 *      function handleTick(event) {
+	 *          console.log("Paused:", event.paused, event.delta);
+	 *      }
+	 *
+	 * @event tick
+	 * @param {Object} target The object that dispatched the event.
+	 * @param {String} type The event type.
+	 * @param {Boolean} paused Indicates whether the ticker is currently paused.
+	 * @param {Number} delta The time elapsed in ms since the last tick.
+	 * @param {Number} time The total time in ms since Ticker was initialized.
+	 * @param {Number} runTime The total time in ms that Ticker was not paused since it was initialized. For example,
+	 * 	you could determine the amount of time that the Ticker has been paused since initialization with `time-runTime`.
+	 * @since 0.6.0
+	 */
+
+
+// public static properties:
+	/**
+	 * Specifies the timing api (setTimeout or requestAnimationFrame) and mode to use. See
+	 * {{#crossLink "Ticker/TIMEOUT:property"}}{{/crossLink}}, {{#crossLink "Ticker/RAF:property"}}{{/crossLink}}, and
+	 * {{#crossLink "Ticker/RAF_SYNCHED:property"}}{{/crossLink}} for mode details.
+	 * @property timingMode
+	 * @static
+	 * @type {String}
+	 * @default Ticker.TIMEOUT
+	 **/
+	Ticker.timingMode = null;
+
+	/**
+	 * Specifies a maximum value for the delta property in the tick event object. This is useful when building time
+	 * based animations and systems to prevent issues caused by large time gaps caused by background tabs, system sleep,
+	 * alert dialogs, or other blocking routines. Double the expected frame duration is often an effective value
+	 * (ex. maxDelta=50 when running at 40fps).
+	 * 
+	 * This does not impact any other values (ex. time, runTime, etc), so you may experience issues if you enable maxDelta
+	 * when using both delta and other values.
+	 * 
+	 * If 0, there is no maximum.
+	 * @property maxDelta
+	 * @static
+	 * @type {number}
+	 * @default 0
+	 */
+	Ticker.maxDelta = 0;
+	
+	/**
+	 * When the ticker is paused, all listeners will still receive a tick event, but the <code>paused</code> property
+	 * of the event will be `true`. Also, while paused the `runTime` will not increase. See {{#crossLink "Ticker/tick:event"}}{{/crossLink}},
+	 * {{#crossLink "Ticker/getTime"}}{{/crossLink}}, and {{#crossLink "Ticker/getEventTime"}}{{/crossLink}} for more
+	 * info.
+	 *
+	 * <h4>Example</h4>
+	 *
+	 *      createjs.Ticker.addEventListener("tick", handleTick);
+	 *      createjs.Ticker.paused = true;
+	 *      function handleTick(event) {
+	 *          console.log(event.paused,
+	 *          	createjs.Ticker.getTime(false),
+	 *          	createjs.Ticker.getTime(true));
+	 *      }
+	 *
+	 * @property paused
+	 * @static
+	 * @type {Boolean}
+	 * @default false
+	 **/
+	Ticker.paused = false;
+
+
+// mix-ins:
+	// EventDispatcher methods:
+	Ticker.removeEventListener = null;
+	Ticker.removeAllEventListeners = null;
+	Ticker.dispatchEvent = null;
+	Ticker.hasEventListener = null;
+	Ticker._listeners = null;
+	createjs.EventDispatcher.initialize(Ticker); // inject EventDispatcher methods.
+	Ticker._addEventListener = Ticker.addEventListener;
+	Ticker.addEventListener = function() {
+		!Ticker._inited&&Ticker.init();
+		return Ticker._addEventListener.apply(Ticker, arguments);
+	};
+
+
+// private static properties:
+	/**
+	 * @property _inited
+	 * @static
+	 * @type {Boolean}
+	 * @private
+	 **/
+	Ticker._inited = false;
+
+	/**
+	 * @property _startTime
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._startTime = 0;
+
+	/**
+	 * @property _pausedTime
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._pausedTime=0;
+
+	/**
+	 * The number of ticks that have passed
+	 * @property _ticks
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._ticks = 0;
+
+	/**
+	 * The number of ticks that have passed while Ticker has been paused
+	 * @property _pausedTicks
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._pausedTicks = 0;
+
+	/**
+	 * @property _interval
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._interval = 50;
+
+	/**
+	 * @property _lastTime
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._lastTime = 0;
+
+	/**
+	 * @property _times
+	 * @static
+	 * @type {Array}
+	 * @private
+	 **/
+	Ticker._times = null;
+
+	/**
+	 * @property _tickTimes
+	 * @static
+	 * @type {Array}
+	 * @private
+	 **/
+	Ticker._tickTimes = null;
+
+	/**
+	 * Stores the timeout or requestAnimationFrame id.
+	 * @property _timerId
+	 * @static
+	 * @type {Number}
+	 * @private
+	 **/
+	Ticker._timerId = null;
+	
+	/**
+	 * True if currently using requestAnimationFrame, false if using setTimeout. This may be different than timingMode
+	 * if that property changed and a tick hasn't fired.
+	 * @property _raf
+	 * @static
+	 * @type {Boolean}
+	 * @private
+	 **/
+	Ticker._raf = true;
+	
+
+// static getter / setters:
+	/**
+	 * Use the {{#crossLink "Ticker/interval:property"}}{{/crossLink}} property instead.
+	 * @method _setInterval
+	 * @private
+	 * @static
+	 * @param {Number} interval
+	 **/
+	Ticker._setInterval = function(interval) {
+		Ticker._interval = interval;
+		if (!Ticker._inited) { return; }
+		Ticker._setupTick();
+	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/interval:property"}}{{/crossLink}} property instead.
+	 * @method setInterval
+	 * @deprecated
+	 */
+	// Ticker.setInterval is @deprecated. Remove for 1.1+
+	Ticker.setInterval = createjs.deprecate(Ticker._setInterval, "Ticker.setInterval");
+
+	/**
+	 * Use the {{#crossLink "Ticker/interval:property"}}{{/crossLink}} property instead.
+	 * @method _getInterval
+	 * @private
+	 * @static
+	 * @return {Number}
+	 **/
+	Ticker._getInterval = function() {
+		return Ticker._interval;
+	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/interval:property"}}{{/crossLink}} property instead.
+	 * @method getInterval
+	 * @deprecated
+	 */
+	// Ticker.getInterval is @deprecated. Remove for 1.1+
+	Ticker.getInterval = createjs.deprecate(Ticker._getInterval, "Ticker.getInterval");
+
+	/**
+	 * Use the {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} property instead.
+	 * @method _setFPS
+	 * @private
+	 * @static
+	 * @param {Number} value
+	 **/
+	Ticker._setFPS = function(value) {
+		Ticker._setInterval(1000/value);
+	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} property instead.
+	 * @method setFPS
+	 * @deprecated
+	 */
+	// Ticker.setFPS is @deprecated. Remove for 1.1+
+	Ticker.setFPS = createjs.deprecate(Ticker._setFPS, "Ticker.setFPS");
+
+	/**
+	 * Use the {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} property instead.
+	 * @method _getFPS
+	 * @static
+	 * @private
+	 * @return {Number}
+	 **/
+	Ticker._getFPS = function() {
+		return 1000/Ticker._interval;
+	};
+
+	/**
+	 * Use the {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} property instead.
+	 * @method getFPS
+	 * @deprecated
+	 */
+	// Ticker.getFPS is @deprecated. Remove for 1.1+
+	Ticker.getFPS = createjs.deprecate(Ticker._getFPS, "Ticker.getFPS");
+
+	/**
+	 * Indicates the target time (in milliseconds) between ticks. Default is 50 (20 FPS).
+	 * Note that actual time between ticks may be more than specified depending on CPU load.
+	 * This property is ignored if the ticker is using the `RAF` timing mode.
+	 * @property interval
+	 * @static
+	 * @type {Number}
+	 **/
+	 
+	/**
+	 * Indicates the target frame rate in frames per second (FPS). Effectively just a shortcut to `interval`, where
+	 * `framerate == 1000/interval`.
+	 * @property framerate
+	 * @static
+	 * @type {Number}
+	 **/
+	try {
+		Object.defineProperties(Ticker, {
+			interval: { get: Ticker._getInterval, set: Ticker._setInterval },
+			framerate: { get: Ticker._getFPS, set: Ticker._setFPS }
+		});
+	} catch (e) { console.log(e); }
+
+
+// public static methods:
+	/**
+	 * Starts the tick. This is called automatically when the first listener is added.
+	 * @method init
+	 * @static
+	 **/
+	Ticker.init = function() {
+		if (Ticker._inited) { return; }
+		Ticker._inited = true;
+		Ticker._times = [];
+		Ticker._tickTimes = [];
+		Ticker._startTime = Ticker._getTime();
+		Ticker._times.push(Ticker._lastTime = 0);
+		Ticker.interval = Ticker._interval;
+	};
+	
+	/**
+	 * Stops the Ticker and removes all listeners. Use init() to restart the Ticker.
+	 * @method reset
+	 * @static
+	 **/
+	Ticker.reset = function() {
+		if (Ticker._raf) {
+			var f = window.cancelAnimationFrame || window.webkitCancelAnimationFrame || window.mozCancelAnimationFrame || window.oCancelAnimationFrame || window.msCancelAnimationFrame;
+			f&&f(Ticker._timerId);
+		} else {
+			clearTimeout(Ticker._timerId);
+		}
+		Ticker.removeAllEventListeners("tick");
+		Ticker._timerId = Ticker._times = Ticker._tickTimes = null;
+		Ticker._startTime = Ticker._lastTime = Ticker._ticks = Ticker._pausedTime = 0;
+		Ticker._inited = false;
+	};
+
+	/**
+	 * Returns the average time spent within a tick. This can vary significantly from the value provided by getMeasuredFPS
+	 * because it only measures the time spent within the tick execution stack. 
+	 * 
+	 * Example 1: With a target FPS of 20, getMeasuredFPS() returns 20fps, which indicates an average of 50ms between 
+	 * the end of one tick and the end of the next. However, getMeasuredTickTime() returns 15ms. This indicates that 
+	 * there may be up to 35ms of "idle" time between the end of one tick and the start of the next.
+	 *
+	 * Example 2: With a target FPS of 30, {{#crossLink "Ticker/framerate:property"}}{{/crossLink}} returns 10fps, which
+	 * indicates an average of 100ms between the end of one tick and the end of the next. However, {{#crossLink "Ticker/getMeasuredTickTime"}}{{/crossLink}}
+	 * returns 20ms. This would indicate that something other than the tick is using ~80ms (another script, DOM
+	 * rendering, etc).
+	 * @method getMeasuredTickTime
+	 * @static
+	 * @param {Number} [ticks] The number of previous ticks over which to measure the average time spent in a tick.
+	 * Defaults to the number of ticks per second. To get only the last tick's time, pass in 1.
+	 * @return {Number} The average time spent in a tick in milliseconds.
+	 **/
+	Ticker.getMeasuredTickTime = function(ticks) {
+		var ttl=0, times=Ticker._tickTimes;
+		if (!times || times.length < 1) { return -1; }
+
+		// by default, calculate average for the past ~1 second:
+		ticks = Math.min(times.length, ticks||(Ticker._getFPS()|0));
+		for (var i=0; i<ticks; i++) { ttl += times[i]; }
+		return ttl/ticks;
+	};
+
+	/**
+	 * Returns the actual frames / ticks per second.
+	 * @method getMeasuredFPS
+	 * @static
+	 * @param {Number} [ticks] The number of previous ticks over which to measure the actual frames / ticks per second.
+	 * Defaults to the number of ticks per second.
+	 * @return {Number} The actual frames / ticks per second. Depending on performance, this may differ
+	 * from the target frames per second.
+	 **/
+	Ticker.getMeasuredFPS = function(ticks) {
+		var times = Ticker._times;
+		if (!times || times.length < 2) { return -1; }
+
+		// by default, calculate fps for the past ~1 second:
+		ticks = Math.min(times.length-1, ticks||(Ticker._getFPS()|0));
+		return 1000/((times[0]-times[ticks])/ticks);
+	};
+
+	/**
+	 * Returns the number of milliseconds that have elapsed since Ticker was initialized via {{#crossLink "Ticker/init"}}.
+	 * Returns -1 if Ticker has not been initialized. For example, you could use
+	 * this in a time synchronized animation to determine the exact amount of time that has elapsed.
+	 * @method getTime
+	 * @static
+	 * @param {Boolean} [runTime=false] If true only time elapsed while Ticker was not paused will be returned.
+	 * If false, the value returned will be total time elapsed since the first tick event listener was added.
+	 * @return {Number} Number of milliseconds that have elapsed since Ticker was initialized or -1.
+	 **/
+	Ticker.getTime = function(runTime) {
+		return Ticker._startTime ? Ticker._getTime() - (runTime ? Ticker._pausedTime : 0) : -1;
+	};
+
+	/**
+	 * Similar to the {{#crossLink "Ticker/getTime"}}{{/crossLink}} method, but returns the time on the most recent {{#crossLink "Ticker/tick:event"}}{{/crossLink}}
+	 * event object.
+	 * @method getEventTime
+	 * @static
+	 * @param runTime {Boolean} [runTime=false] If true, the runTime property will be returned instead of time.
+	 * @return {number} The time or runTime property from the most recent tick event or -1.
+	 */
+	Ticker.getEventTime = function(runTime) {
+		return Ticker._startTime ? (Ticker._lastTime || Ticker._startTime) - (runTime ? Ticker._pausedTime : 0) : -1;
+	};
+	
+	/**
+	 * Returns the number of ticks that have been broadcast by Ticker.
+	 * @method getTicks
+	 * @static
+	 * @param {Boolean} pauseable Indicates whether to include ticks that would have been broadcast
+	 * while Ticker was paused. If true only tick events broadcast while Ticker is not paused will be returned.
+	 * If false, tick events that would have been broadcast while Ticker was paused will be included in the return
+	 * value. The default value is false.
+	 * @return {Number} of ticks that have been broadcast.
+	 **/
+	Ticker.getTicks = function(pauseable) {
+		return  Ticker._ticks - (pauseable ? Ticker._pausedTicks : 0);
+	};
+
+
+// private static methods:
+	/**
+	 * @method _handleSynch
+	 * @static
+	 * @private
+	 **/
+	Ticker._handleSynch = function() {
+		Ticker._timerId = null;
+		Ticker._setupTick();
+
+		// run if enough time has elapsed, with a little bit of flexibility to be early:
+		if (Ticker._getTime() - Ticker._lastTime >= (Ticker._interval-1)*0.97) {
+			Ticker._tick();
+		}
+	};
+
+	/**
+	 * @method _handleRAF
+	 * @static
+	 * @private
+	 **/
+	Ticker._handleRAF = function() {
+		Ticker._timerId = null;
+		Ticker._setupTick();
+		Ticker._tick();
+	};
+
+	/**
+	 * @method _handleTimeout
+	 * @static
+	 * @private
+	 **/
+	Ticker._handleTimeout = function() {
+		Ticker._timerId = null;
+		Ticker._setupTick();
+		Ticker._tick();
+	};
+
+	/**
+	 * @method _setupTick
+	 * @static
+	 * @private
+	 **/
+	Ticker._setupTick = function() {
+		if (Ticker._timerId != null) { return; } // avoid duplicates
+
+		var mode = Ticker.timingMode;
+		if (mode == Ticker.RAF_SYNCHED || mode == Ticker.RAF) {
+			var f = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.oRequestAnimationFrame || window.msRequestAnimationFrame;
+			if (f) {
+				Ticker._timerId = f(mode == Ticker.RAF ? Ticker._handleRAF : Ticker._handleSynch);
+				Ticker._raf = true;
+				return;
+			}
+		}
+		Ticker._raf = false;
+		Ticker._timerId = setTimeout(Ticker._handleTimeout, Ticker._interval);
+	};
+
+	/**
+	 * @method _tick
+	 * @static
+	 * @private
+	 **/
+	Ticker._tick = function() {
+		var paused = Ticker.paused;
+		var time = Ticker._getTime();
+		var elapsedTime = time-Ticker._lastTime;
+		Ticker._lastTime = time;
+		Ticker._ticks++;
+		
+		if (paused) {
+			Ticker._pausedTicks++;
+			Ticker._pausedTime += elapsedTime;
+		}
+		
+		if (Ticker.hasEventListener("tick")) {
+			var event = new createjs.Event("tick");
+			var maxDelta = Ticker.maxDelta;
+			event.delta = (maxDelta && elapsedTime > maxDelta) ? maxDelta : elapsedTime;
+			event.paused = paused;
+			event.time = time;
+			event.runTime = time-Ticker._pausedTime;
+			Ticker.dispatchEvent(event);
+		}
+		
+		Ticker._tickTimes.unshift(Ticker._getTime()-time);
+		while (Ticker._tickTimes.length > 100) { Ticker._tickTimes.pop(); }
+
+		Ticker._times.unshift(time);
+		while (Ticker._times.length > 100) { Ticker._times.pop(); }
+	};
+
+	/**
+	 * @method _getTime
+	 * @static
+	 * @private
+	 **/
+	var w=window, now=w.performance.now || w.performance.mozNow || w.performance.msNow || w.performance.oNow || w.performance.webkitNow;
+	Ticker._getTime = function() {
+		return ((now&&now.call(w.performance))||(new Date().getTime())) - Ticker._startTime;
+	};
+
+
+	createjs.Ticker = Ticker;
+}());
+
 //##############################################################################
 // AbstractTween.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor
@@ -28261,7 +35221,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	function AbstractTween(props) {
 		this.EventDispatcher_constructor();
-
+		
 	// public properties:
 		/**
 		 * Causes this tween to continue playing when a global pause is active. For example, if TweenJS is using {{#crossLink "Ticker"}}{{/crossLink}},
@@ -28273,7 +35233,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default false
 		 */
 		this.ignoreGlobalPause = false;
-
+	
 		/**
 		 * Indicates the number of times to loop. If set to -1, the tween will loop continuously.
 		 *
@@ -28284,7 +35244,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 0
 		 */
 		this.loop = 0;
-
+	
 		/**
 		 * Uses ticks for all durations instead of milliseconds. This also changes the behaviour of some actions (such as `call`).
 		 * Changing this value on a running tween could have unexpected results.
@@ -28294,7 +35254,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 */
 		this.useTicks = false;
-
+		
 		/**
 		 * Causes the tween to play in reverse.
 		 * @property reversed
@@ -28302,7 +35262,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default false
 		 */
 		this.reversed = false;
-
+		
 		/**
 		 * Causes the tween to reverse direction at the end of each loop. Each single-direction play-through of the
 		 * tween counts as a single bounce. For example, to play a tween once forward, and once back, set the
@@ -28312,7 +35272,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default false
 		 */
 		this.bounce = false;
-
+		
 		/**
 		 * Changes the rate at which the tween advances. For example, a `timeScale` value of `2` will double the
 		 * playback speed, a value of `0.5` would halve it.
@@ -28321,7 +35281,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @default 1
 		 */
 		this.timeScale = 1;
-
+	
 		/**
 		 * Indicates the duration of this tween in milliseconds (or ticks if `useTicks` is true), irrespective of `loops`.
 		 * This value is automatically updated as you modify the tween. Changing it directly could result in unexpected
@@ -28332,7 +35292,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 */
 		this.duration = 0;
-
+	
 		/**
 		 * The current normalized position of the tween. This will always be a value between 0 and `duration`.
 		 * Changing this property directly will have unexpected results, use {{#crossLink "Tween/setPosition"}}{{/crossLink}}.
@@ -28342,7 +35302,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 */
 		this.position = 0;
-
+		
 		/**
 		 * The raw tween position. This value will be between `0` and `loops * duration` while the tween is active, or -1 before it activates.
 		 * @property rawPosition
@@ -28351,8 +35311,8 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 */
 		this.rawPosition = -1;
-
-
+		
+		
 	// private properties:
 		/**
 		 * @property _paused
@@ -28361,7 +35321,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._paused = true;
-
+		
 		/**
 		 * @property _next
 		 * @type {Tween}
@@ -28369,7 +35329,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._next = null;
-
+		
 		/**
 		 * @property _prev
 		 * @type {Tween}
@@ -28377,7 +35337,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._prev = null;
-
+		
 		/**
 		 * @property _parent
 		 * @type {Object}
@@ -28399,6 +35359,27 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 **/
 		this._labelList = null;
+		
+		/**
+		 * Status in tick list:
+		 * 0 = in list
+		 * 1 = added to list in the current tick stack
+		 * -1 = remvoed from list (or to be removed in this tick stack)
+		 * @property _status
+		 * @type Number
+		 * @default -1
+		 * @protected
+		 */
+		this._status = -1;
+		
+		/**
+		 * Tick id compared to Tween._inTick when removing tweens from the tick list in a tick stack.
+		 * @property _lastTick
+		 * @type Number
+		 * @default 0
+		 * @protected
+		 */
+		this._lastTick = 0;
 
 		if (props) {
 			this.useTicks = !!props.useTicks;
@@ -28410,10 +35391,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 			props.onChange && this.addEventListener("change", props.onChange);
 			props.onComplete && this.addEventListener("complete", props.onComplete);
 		}
-
+		
 		// while `position` is shared, it needs to happen after ALL props are set, so it's handled in _init()
-	};
-
+	}
 	var p = createjs.extend(AbstractTween, createjs.EventDispatcher);
 
 // events:
@@ -28422,15 +35402,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * are executed.
 	 * @event change
 	 **/
-
+	 
 	/**
 	 * Dispatched when the tween reaches its end and has paused itself. This does not fire until all loops are complete;
 	 * tweens that loop continuously will never fire a complete event.
 	 * @event complete
 	 **/
-
+	
 // getter / setters:
-
+	
 	/**
 	 * Use the {{#crossLink "AbstractTween/paused:property"}}{{/crossLink}} property instead.
 	 * @method _setPaused
@@ -28444,7 +35424,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return this;
 	};
 	p.setPaused = createjs.deprecate(p._setPaused, "AbstractTween.setPaused");
-
+	
 	/**
 	 * Use the {{#crossLink "AbstractTween/paused:property"}}{{/crossLink}} property instead.
 	 * @method _getPaused
@@ -28454,7 +35434,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return this._paused;
 	};
 	p.getPaused = createjs.deprecate(p._getPaused, "AbstactTween.getPaused");
-
+	
 	/**
 	 * Use the {{#crossLink "AbstractTween/currentLabel:property"}}{{/crossLink}} property instead.
 	 * @method _getCurrentLabel
@@ -28468,15 +35448,14 @@ createjs.deprecate = function(fallbackMethod, name) {
 		return (i===0) ? null : labels[i-1].label;
 	};
 	p.getCurrentLabel = createjs.deprecate(p._getCurrentLabel, "AbstractTween.getCurrentLabel");
-
+	
 	/**
 	 * Pauses or unpauses the tween. A paused tween is removed from the global registry and is eligible for garbage
 	 * collection if no other references to it exist.
 	 * @property paused
 	 * @type Boolean
-	 * @readonly
 	 **/
-
+	 
 	/**
 	 * Returns the name of the label on or immediately before the current position. For example, given a tween with
 	 * two labels, "first" on frame index 4, and "second" on frame 8, `currentLabel` would return:
@@ -28490,7 +35469,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @readonly
 	 **/
-
+	 
 	try {
 		Object.defineProperties(p, {
 			paused: { set: p._setPaused, get: p._getPaused },
@@ -28508,7 +35487,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.advance = function(delta, ignoreActions) {
 		this.setPosition(this.rawPosition+delta*this.timeScale, ignoreActions);
 	};
-
+	
 	/**
 	 * Advances the tween to a specified position.
 	 * @method setPosition
@@ -28520,10 +35499,10 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.setPosition = function(rawPosition, ignoreActions, jump, callback) {
 		var d=this.duration, loopCount=this.loop, prevRawPos = this.rawPosition;
 		var loop=0, t=0, end=false;
-
+		
 		// normalize position:
 		if (rawPosition < 0) { rawPosition = 0; }
-
+		
 		if (d === 0) {
 			// deal with 0 length tweens.
 			end = true;
@@ -28531,30 +35510,30 @@ createjs.deprecate = function(fallbackMethod, name) {
 		} else {
 			loop = rawPosition/d|0;
 			t = rawPosition-loop*d;
-
+			
 			end = (loopCount !== -1 && rawPosition >= loopCount*d+d);
 			if (end) { rawPosition = (t=d)*(loop=loopCount)+d; }
 			if (rawPosition === prevRawPos) { return end; } // no need to update
-
+			
 			var rev = !this.reversed !== !(this.bounce && loop%2); // current loop is reversed
 			if (rev) { t = d-t; }
 		}
-
+		
 		// set this in advance in case an action modifies position:
 		this.position = t;
 		this.rawPosition = rawPosition;
-
+		
 		this._updatePosition(jump, end);
 		if (end) { this.paused = true; }
-
+		
 		callback&&callback(this);
-
+		
 		if (!ignoreActions) { this._runActions(prevRawPos, rawPosition, jump, !jump && prevRawPos === -1); }
-
+		
 		this.dispatchEvent("change");
 		if (end) { this.dispatchEvent("complete"); }
 	};
-
+	
 	/**
 	 * Calculates a normalized position based on a raw position. For example, given a tween with a duration of 3000ms set to loop:
 	 * 	console.log(myTween.calculatePosition(3700); // 700
@@ -28564,16 +35543,16 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p.calculatePosition = function(rawPosition) {
 		// largely duplicated from setPosition, but necessary to avoid having to instantiate generic objects to pass values (end, loop, position) back.
 		var d=this.duration, loopCount=this.loop, loop=0, t=0;
-
+		
 		if (d===0) { return 0; }
-		if (loopCount !== -1 && rawPosition >= loopCount*d+d) { t = d; loop = loopCount } // end
+		if (loopCount !== -1 && rawPosition >= loopCount*d+d) { t = d; loop = loopCount; } // end
 		else if (rawPosition < 0) { t = 0; }
 		else { loop = rawPosition/d|0; t = rawPosition-loop*d;  }
-
+		
 		var rev = !this.reversed !== !(this.bounce && loop%2); // current loop is reversed
 		return rev ? d-t : t;
 	};
-
+	
 	/**
 	 * Returns a list of the labels defined on this tween sorted by position.
 	 * @method getLabels
@@ -28591,7 +35570,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		return list;
 	};
-
+	
 
 	/**
 	 * Defines labels for use with gotoAndPlay/Stop. Overwrites any previously set labels.
@@ -28619,7 +35598,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			list.splice(i, 0, {label:label, position:position});
 		}
 	};
-
+	
 	/**
 	 * Unpauses this timeline and jumps to the specified position or label.
 	 * @method gotoAndPlay
@@ -28641,7 +35620,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.paused = true;
 		this._goto(positionOrLabel);
 	};
-
+	
 	/**
 	 * If a numeric position is passed, it is returned unchanged. If a string is passed, the position of the
 	 * corresponding frame label will be returned, or `null` if a matching label is not defined.
@@ -28653,7 +35632,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if (isNaN(pos)) { pos = this._labels && this._labels[positionOrLabel]; }
 		return pos;
 	};
-
+	
 
 	/**
 	 * Returns a string representation of this object.
@@ -28691,7 +35670,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._updatePosition = function(jump, end) {
 		// abstract.
 	};
-
+	
 	/**
 	 * @method _goto
 	 * @protected
@@ -28700,23 +35679,23 @@ createjs.deprecate = function(fallbackMethod, name) {
 		var pos = this.resolve(positionOrLabel);
 		if (pos != null) { this.setPosition(pos, false, true); }
 	};
-
+	
 	/**
 	 * @method _runActions
 	 * @protected
 	 */
 	p._runActions = function(startRawPos, endRawPos, jump, includeStart) {
 		// runs actions between startPos & endPos. Separated to support action deferral.
-
+		
 		//console.log(this.passive === false ? " > Tween" : "Timeline", "run", startRawPos, endRawPos, jump, includeStart);
-
+		
 		// if we don't have any actions, and we're not a Timeline, then return:
 		// TODO: a cleaner way to handle this would be to override this method in Tween, but I'm not sure it's worth the overhead.
-		if (!this._actionHead && !this.tweens) { return; }
-
+		if (!this._actionHead && !this.tweens) { return; } 
+		
 		var d=this.duration, reversed=this.reversed, bounce=this.bounce, loopCount=this.loop;
 		var loop0, loop1, t0, t1;
-
+		
 		if (d === 0) {
 			// deal with 0 length tweens:
 			loop0 = loop1 = t0 = t1 = 0;
@@ -28727,37 +35706,37 @@ createjs.deprecate = function(fallbackMethod, name) {
 			t0=startRawPos-loop0*d;
 			t1=endRawPos-loop1*d;
 		}
-
+		
 		// catch positions that are past the end:
 		if (loopCount !== -1) {
 			if (loop1 > loopCount) { t1=d; loop1=loopCount; }
 			if (loop0 > loopCount) { t0=d; loop0=loopCount; }
 		}
-
+		
 		// special cases:
 		if (jump) { return this._runActionsRange(t1, t1, jump, includeStart); } // jump.
 		else if (loop0 === loop1 && t0 === t1 && !jump && !includeStart) { return; } // no actions if the position is identical and we aren't including the start
 		else if (loop0 === -1) { loop0 = t0 = 0; } // correct the -1 value for first advance, important with useTicks.
-
+		
 		var dir = (startRawPos <= endRawPos), loop = loop0;
 		do {
 			var rev = !reversed !== !(bounce && loop % 2);
 
 			var start = (loop === loop0) ? t0 : dir ? 0 : d;
 			var end = (loop === loop1) ? t1 : dir ? d : 0;
-
+			
 			if (rev) {
 				start = d - start;
 				end = d - end;
 			}
-
-			if (bounce && loop !== loop0 && start === end) { /* bounced onto the same time/frame, don't re-execute end actions */ }
+			
+			if (bounce && loop !== loop0 && start === end) ;
 			else if (this._runActionsRange(start, end, jump, includeStart || (loop !== loop0 && !bounce))) { return true; }
-
+				
 			includeStart = false;
 		} while ((dir && ++loop <= loop1) || (!dir && --loop >= loop1));
 	};
-
+	
 	p._runActionsRange = function(startPos, endPos, jump, includeStart) {
 		// abstract
 	};
@@ -28769,8 +35748,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Tween.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 
 // constructor
@@ -28821,9 +35801,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	function Tween(target, props) {
 		this.AbstractTween_constructor(props);
-
+		
 	// public properties:
-
+	
 		/**
 		 * Allows you to specify data that will be used by installed plugins. Each plugin uses this differently, but in general
 		 * you specify data by assigning it to a property of `pluginData` with the same name as the plugin.
@@ -28831,18 +35811,18 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * As such, this data should be set before the first `to` call in most cases.
 		 * @example
 		 *	myTween.pluginData.SmartRotation = data;
-		 *
+		 * 
 		 * Most plugins also support a property to disable them for a specific tween. This is typically the plugin name followed by "_disabled".
 		 * @example
 		 *	myTween.pluginData.SmartRotation_disabled = true;
-		 *
+		 * 
 		 * Some plugins also store working data in this object, usually in a property named `_PluginClassName`.
 		 * See the documentation for individual plugins for more details.
 		 * @property pluginData
 		 * @type {Object}
 		 */
 		this.pluginData = null;
-
+	
 		/**
 		 * The target of this tween. This is the object on which the tweened properties will be changed.
 		 * @property target
@@ -28850,7 +35830,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 */
 		this.target = target;
-
+	
 		/**
 		 * Indicates the tween's current position is within a passive wait.
 		 * @property passive
@@ -28859,24 +35839,24 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @readonly
 		 **/
 		this.passive = false;
-
-
+		
+		
 	// private properties:
-
+	
 		/**
 		 * @property _stepHead
 		 * @type {TweenStep}
 		 * @protected
 		 */
 		this._stepHead = new TweenStep(null, 0, 0, {}, null, true);
-
+		
 		/**
 		 * @property _stepTail
 		 * @type {TweenStep}
 		 * @protected
 		 */
 		this._stepTail = this._stepHead;
-
+		
 		/**
 		 * The position within the current step. Used by MovieClip.
 		 * @property _stepPosition
@@ -28885,21 +35865,21 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._stepPosition = 0;
-
+		
 		/**
 		 * @property _actionHead
 		 * @type {TweenAction}
 		 * @protected
 		 */
 		this._actionHead = null;
-
+		
 		/**
 		 * @property _actionTail
 		 * @type {TweenAction}
 		 * @protected
 		 */
 		this._actionTail = null;
-
+		
 		/**
 		 * Plugins added to this tween instance.
 		 * @property _plugins
@@ -28908,7 +35888,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._plugins = null;
-
+		
 		/**
 		 * Hash for quickly looking up added plugins. Null until a plugin is added.
 		 * @property _plugins
@@ -28917,7 +35897,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @protected
 		 */
 		this._pluginIds = null;
-
+		
 		/**
 		 * Used by plugins to inject new properties.
 		 * @property _injected
@@ -28932,10 +35912,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 			if (props.override) { Tween.removeTweens(target); }
 		}
 		if (!this.pluginData) { this.pluginData = {}; }
-
+		
 		this._init(props);
-	};
-
+	}
 	var p = createjs.extend(Tween, createjs.AbstractTween);
 
 // static properties
@@ -28949,7 +35928,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	Tween.IGNORE = {};
 
 	/**
-	 * @property _listeners
+	 * @property _tweens
 	 * @type Array[Tween]
 	 * @static
 	 * @protected
@@ -28963,7 +35942,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	Tween._plugins = null;
-
+	
 	/**
 	 * @property _tweenHead
 	 * @type Tween
@@ -28971,7 +35950,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @protected
 	 */
 	Tween._tweenHead = null;
-
+	
 	/**
 	 * @property _tweenTail
 	 * @type Tween
@@ -28980,8 +35959,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	Tween._tweenTail = null;
 
+	/**
+	 * 0 if not in tick, otherwise a tick ID (currently just a timestamp).
+	 * @property _inTick
+	 * @type Number
+	 * @static
+	 * @protected
+	 */
+	Tween._inTick = 0;
 
-// static methods
+
+// static methods	
 	/**
 	 * Returns a new tween instance. This is functionally identical to using `new Tween(...)`, but may look cleaner
 	 * with the chained syntax of TweenJS.
@@ -29027,12 +36015,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	Tween.tick = function(delta, paused) {
 		var tween = Tween._tweenHead;
+		var t = Tween._inTick = Date.now();
 		while (tween) {
-			var next = tween._next; // in case it completes and wipes its _next property
-			if ((paused && !tween.ignoreGlobalPause) || tween._paused) { /* paused */ }
+			var next = tween._next, status=tween._status;
+			tween._lastTick = t;
+			if (status === 1) { tween._status = 0; } // new, ignore
+			else if (status === -1) { Tween._delist(tween); } // removed, delist
+			else if ((paused && !tween.ignoreGlobalPause) || tween._paused) ;
 			else { tween.advance(tween.useTicks?1:delta); }
 			tween = next;
 		}
+		Tween._inTick = 0;
 	};
 
 	/**
@@ -29137,19 +36130,24 @@ createjs.deprecate = function(fallbackMethod, name) {
 				Tween._tweenTail = tail._next = tween;
 				tween._prev = tail;
 			}
+			tween._status = Tween._inTick ? 1 : 0;
 			if (!Tween._inited && createjs.Ticker) { createjs.Ticker.addEventListener("tick", Tween); Tween._inited = true; }
 		} else if (paused && !tween._paused) {
 			if (target) { target.tweenjs_count--; }
-			var next = tween._next, prev = tween._prev;
-
-			if (next) { next._prev = prev; }
-			else { Tween._tweenTail = prev; } // was tail
-			if (prev) { prev._next = next; }
-			else { Tween._tweenHead = next; } // was head.
-
-			tween._next = tween._prev = null;
+			// tick handles delist if we're in a tick stack and the tween hasn't advanced yet:
+			if (!Tween._inTick || tween._lastTick === Tween._inTick) { Tween._delist(tween); }
+			tween._status = -1;
 		}
 		tween._paused = paused;
+	};
+
+	Tween._delist = function(tween) {
+		var next = tween._next, prev = tween._prev;
+		if (next) { next._prev = prev; }
+		else { Tween._tweenTail = prev; } // was tail
+		if (prev) { prev._next = next; }
+		else { Tween._tweenHead = next; } // was head.
+		tween._next = tween._prev = null;
 	};
 
 
@@ -29199,19 +36197,19 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this._appendProps(props, step);
 		return this;
 	};
-
+	
 	/**
 	 * Adds a label that can be used with {{#crossLink "Tween/gotoAndPlay"}}{{/crossLink}}/{{#crossLink "Tween/gotoAndStop"}}{{/crossLink}}
 	 * at the current point in the tween. For example:
-	 *
+	 * 
 	 * 	var tween = createjs.Tween.get(foo)
 	 * 					.to({x:100}, 1000)
 	 * 					.label("myLabel")
 	 * 					.to({x:200}, 1000);
 	 * // ...
 	 * tween.gotoAndPlay("myLabel"); // would play from 1000ms in.
-	 *
-	 * @method addLabel
+	 * 
+	 * @method label
 	 * @param {String} label The label name.
 	 * @return {Tween} This tween instance (for chaining calls).
 	 * @chainable
@@ -29275,17 +36273,17 @@ createjs.deprecate = function(fallbackMethod, name) {
 
 	/**
 	 * Adds an action to pause the specified tween.
-	 *
+	 * 
 	 * 	myTween.pause(otherTween).to({alpha:1}, 1000).play(otherTween);
-	 *
+	 * 
 	 * Note that this executes at the end of a tween update, so the tween may advance beyond the time the pause
 	 * action was inserted at. For example:
-	 *
+	 * 
 	 * myTween.to({foo:0}, 1000).pause().to({foo:1}, 1000);
-	 *
+	 * 
 	 * At 60fps the tween will advance by ~16ms per tick, if the tween above was at 999ms prior to the current tick, it
 	 * will advance to 1015ms (15ms into the second "step") and then pause.
-	 *
+	 * 
 	 * @method pause
 	 * @param {Tween} [tween] The tween to pause. Defaults to this tween.
 	 * @return {Tween} This tween instance (for chaining calls)
@@ -29329,7 +36327,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	p._addPlugin = function(plugin) {
 		var ids = this._pluginIds || (this._pluginIds = {}), id = plugin.ID;
 		if (!id || ids[id]) { return; } // already added
-
+		
 		ids[id] = true;
 		var plugins = this._plugins || (this._plugins = []), priority = plugin.priority || 0;
 		for (var i=0,l=plugins.length; i<l; i++) {
@@ -29340,7 +36338,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		plugins.push(plugin);
 	};
-
+	
 	// Docced in AbstractTween
 	p._updatePosition = function(jump, end) {
 		var step = this._stepHead.next, t=this.position, d=this.duration;
@@ -29353,7 +36351,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 		this._stepPosition = step ? t-step.t : 0;
 	};
-
+	
 	/**
 	 * @method _updateTargetProps
 	 * @param {Object} step
@@ -29363,24 +36361,24 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 */
 	p._updateTargetProps = function(step, ratio, end) {
 		if (this.passive = !!step.passive) { return; } // don't update props.
-
+		
 		var v, v0, v1, ease;
 		var p0 = step.prev.props;
 		var p1 = step.props;
 		if (ease = step.ease) { ratio = ease(ratio,0,1,1); }
-
+		
 		var plugins = this._plugins;
 		proploop : for (var n in p0) {
 			v0 = p0[n];
 			v1 = p1[n];
-
+			
 			// values are different & it is numeric then interpolate:
 			if (v0 !== v1 && (typeof(v0) === "number")) {
 				v = v0+(v1-v0)*ratio;
 			} else {
 				v = ratio >= 1 ? v1 : v0;
 			}
-
+			
 			if (plugins) {
 				for (var i=0,l=plugins.length;i<l;i++) {
 					var value = plugins[i].change(this, step, n, v, ratio, end);
@@ -29392,7 +36390,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		}
 
 	};
-
+	
 	/**
 	 * @method _runActionsRange
 	 * @param {Number} startPos
@@ -29452,7 +36450,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 				oldProps[n] = (initValue === undefined) ? null : initValue;
 			}
 		}
-
+		
 		for (n in cleanProps) {
 			value = props[n];
 
@@ -29464,19 +36462,22 @@ createjs.deprecate = function(fallbackMethod, name) {
 				prev.props[n] = oldProps[n];
 			}
 		}
-
+		
 		if (stepPlugins !== false && (plugins = this._plugins)) {
 			for (i = plugins.length-1; i >= 0; i--) {
 				plugins[i].step(this, step, cleanProps);
 			}
 		}
-
+		
 		if (inject = this._injected) {
 			this._injected = null;
 			this._appendProps(inject, step, false);
 		}
+		
+		// added by Dan Zen 03/27/21 to provide for dynamically adjusted tweens
+		this.step = step; 
 	};
-
+	
 	/**
 	 * Used by plugins to inject properties onto the current step. Called from within `Plugin.step` calls.
 	 * For example, a plugin dealing with color, could read a hex color, and inject red, green, and blue props into the tween.
@@ -29543,7 +36544,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 	createjs.Tween = createjs.promote(Tween, "AbstractTween");
-
+	
 	function TweenStep(prev, t, d, props, ease, passive) {
 		this.next = null;
 		this.prev = prev;
@@ -29553,8 +36554,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.ease = ease;
 		this.passive = passive;
 		this.index = prev ? prev.index+1 : 0;
-	};
-
+	}	
 	function TweenAction(prev, t, scope, funct, params) {
 		this.next = null;
 		this.prev = prev;
@@ -29563,22 +36563,23 @@ createjs.deprecate = function(fallbackMethod, name) {
 		this.scope = scope;
 		this.funct = funct;
 		this.params = params;
-	};
-}());
+	}}());
 
 //##############################################################################
 // Timeline.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
+
 (function() {
-	"use strict";
+	
 
-
-// constructor
+// constructor	
 	/**
 	 * The Timeline class synchronizes multiple tweens and allows them to be controlled as a group. Please note that if a
 	 * timeline is looping, the tweens on it may appear to loop even if the "loop" property of the tween is false.
-	 *
+	 * 
 	 * NOTE: Timeline currently also accepts a param list in the form: `tweens, labels, props`. This is for backwards
 	 * compatibility only and will be removed in the future. Include tweens and labels as properties on the props object.
 	 * @class Timeline
@@ -29611,7 +36612,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			tweens = props.tweens;
 			labels = props.labels;
 		}
-
+		
 		this.AbstractTween_constructor(props);
 
 	// private properties:
@@ -29623,16 +36624,15 @@ createjs.deprecate = function(fallbackMethod, name) {
 		 * @type Array
 		 **/
 		this.tweens = [];
-
+		
 		if (tweens) { this.addTween.apply(this, tweens); }
 		this.setLabels(labels);
-
+		
 		this._init(props);
-	};
-
+	}	
 	var p = createjs.extend(Timeline, createjs.AbstractTween);
 
-
+	
 // events:
 	// docced in AbstractTween.
 
@@ -29648,20 +36648,20 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 **/
 	p.addTween = function(tween) {
 		if (tween._parent) { tween._parent.removeTween(tween); }
-
+		
 		var l = arguments.length;
 		if (l > 1) {
 			for (var i=0; i<l; i++) { this.addTween(arguments[i]); }
 			return arguments[l-1];
 		} else if (l === 0) { return null; }
-
+		
 		this.tweens.push(tween);
 		tween._parent = this;
 		tween.paused = true;
 		var d = tween.duration;
 		if (tween.loop > 0) { d *= tween.loop+1; }
 		if (d > this.duration) { this.duration = d; }
-
+		
 		if (this.rawPosition >= 0) { tween.setPosition(this.rawPosition); }
 		return tween;
 	};
@@ -29726,7 +36726,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	};
 
 // private methods:
-
+	
 	// Docced in AbstractTween
 	p._updatePosition = function(jump, end) {
 		var t = this.position;
@@ -29734,7 +36734,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 			this.tweens[i].setPosition(t, true, jump); // actions will run after all the tweens update.
 		}
 	};
-
+	
 	// Docced in AbstractTween
 	p._runActionsRange = function(startPos, endPos, jump, includeStart) {
 		//console.log("	range", startPos, endPos, jump, includeStart);
@@ -29754,8 +36754,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // Ease.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 	/**
 	 * The Ease class provides a collection of easing functions for use with TweenJS. It does not use the standard 4 param
@@ -29763,11 +36764,11 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 *
 	 * Most methods on Ease can be passed directly as easing functions:
 	 *
-	 *      Tween.get(target).to({x:100}, 500, Ease.linear);
+	 *      createjs.Tween.get(target).to({x:100}, 500, createjs.Ease.linear);
 	 *
 	 * However, methods beginning with "get" will return an easing function based on parameter values:
 	 *
-	 *      Tween.get(target).to({y:200}, 500, Ease.getPowIn(2.2));
+	 *      createjs.Tween.get(target).to({y:200}, 500, createjs.Ease.getPowIn(2.2));
 	 *
 	 * Please see the <a href="http://www.createjs.com/Demos/TweenJS/Tween_SparkTable">spark table demo</a> for an
 	 * overview of the different ease types on <a href="http://tweenjs.com">TweenJS.com</a>.
@@ -30186,8 +37187,9 @@ createjs.deprecate = function(fallbackMethod, name) {
 // MotionGuidePlugin.js
 //##############################################################################
 
+this.createjs = this.createjs||{};
+
 (function() {
-	"use strict";
 
 	/**
 	 * A TweenJS plugin for working with motion guides. Defined paths which objects can follow or orient along.
@@ -30464,7 +37466,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 		if(err = s.debug(source)) { return err; }
 
 		var path = storage.path = source.path;
-		var orient = storage.orient = source.orient;
+		storage.orient = source.orient;
 		storage.subLines = [];
 		storage.totalLength = 0;
 		storage.startOffsetRot = 0;
@@ -30678,11 +37680,217 @@ createjs.deprecate = function(fallbackMethod, name) {
 }());
 
 //##############################################################################
+// TweenGroup.js
+//##############################################################################
+
+this.createjs = this.createjs||{};
+
+(function() {
+
+	/**
+	 * TweenGroup allows you to pause and time scale a collection of tweens or timelines. For example, this could be
+	 * used to stop all tweens associated with a view when leaving that view.
+	 * 
+	 * 	myView.tweens = new createjs.TweenGroup();
+	 * 	myView.tweens.get(spinner, {loop: -1}).to({rotation:360}, 500);
+	 * 	myView.tweens.get(image).to({alpha: 1}, 5000);
+	 * 	// ... make all tweens in this view run in slow motion:
+	 * 	myView.tweens.timeScale = 0.1;
+	 * 	// ... pause all this view's active tweens:
+	 * 	myView.tweens.paused = true; // stop all tweens.
+	 * 
+	 * You can add a group to another group to nest it.
+	 * 
+	 * 	viewTweenGroup.add(buttonTweenGroup);
+	 * 
+	 * Tweens are automatically removed from the group when they complete (ie. when the `complete` event fires).
+	 * 
+	 * @class TweenGroup
+	 * @param {Boolean} [paused] The initial paused property value for this group.
+	 * @param {Number} [timeScale] The intiial timeScale property value for this group.
+	 * @constructor
+	 **/
+	function TweenGroup(paused, timeScale) {
+		this._tweens = [];
+		this.paused = paused;
+		this.timeScale = timeScale;
+		this.__onComplete = this._onComplete.bind(this);
+	}	var s = TweenGroup, p = TweenGroup.prototype;
+
+// getter / setters:
+
+	/**
+	 * @method _setPaused
+	 * @param {Boolean} value
+	 * @protected
+	 **/
+	p._setPaused = function(value) {
+		var tweens = this._tweens;
+		this._paused = value = !!value;
+		for (var i=tweens.length-1; i>=0; i--) {
+			tweens[i].paused = value;
+		}
+	};
+	
+	/**
+	 * @method _getPaused
+	 * @return {Boolean}
+	 * @protected
+	 **/
+	p._getPaused = function() {
+		return this._paused;
+	};
+
+	/**
+	 * @method _setTimeScale
+	 * @param {Number} value
+	 * @protected
+	 **/
+	p._setTimeScale = function(value) {
+		var tweens = this._tweens;
+		this._timeScale = value = value||null;
+		for (var i=tweens.length-1; i>=0; i--) {
+			tweens[i].timeScale = value;
+		}
+	};
+	
+	/**
+	 * @method _getTimeScale
+	 * @return {Number}
+	 * @protected
+	 **/
+	p._getTimeScale = function() {
+		return this._timeScale;
+	};
+
+	/**
+	 * Pauses or unpauses the group. The value is propagated to every tween or group that has been added to this group.
+	 * @property paused
+	 * @type Boolean
+	 **/
+
+	/**
+	 * Sets the time scale of the group. The value is propagated to every tween or group that has been added to this group.
+	 * @property timeScale
+	 * @type Number
+	 **/
+	try {
+		Object.defineProperties(p, {
+			paused: { set: p._setPaused, get: p._getPaused },
+			timeScale: { set: p._setTimeScale, get: p._getTimeScale }
+		});
+	} catch (e) {}
+	
+// public methods:
+	/**
+	 * Shortcut method to create a new tween instance via {{#crossLink "Tween/get"}}{{/crossLink}} and immediately add it to this group.
+	 * @method get
+	 * @param {Object} target The target object that will have its properties tweened.
+	 * @param {Object} [props] The configuration properties to apply to this instance. See {{#crossLink "Tween/get"}}{{/crossLink}} for more information.
+	 * @return {Tween} A reference to the created tween.
+	 **/
+	p.get = function(target, props) {
+		return this.add(createjs.Tween.get(target, props));
+	};
+
+	/**
+	 * Adds a Tween, Timeline, or TweenGroup instance to this group. The added object will immediately have its `paused` and `timeScale` properties
+	 * set to the value of this group's corresponding properties.
+	 * 
+	 * 	myGroup.paused = true;
+	 * 	myGroup.add(myTween); // myTween is now paused
+	 * 	// ...
+	 * 	myGroup.paused = false; // myTween is now unpaused
+	 * 
+	 * You can also add multiple objects:
+	 * 
+	 * 	myGroup.add(myTween, myTween2, myTimeline, myOtherGroup);
+	 * 
+	 * @method add
+	 * @param {Tween,Timeline,TweenGroup} tween The tween, timeline, or tween group to add.
+	 * @return {Object} This tween that was added.
+	 **/
+	p.add = function(tween) {
+		var l = arguments.length, tweens = this._tweens;
+		for (var i=0, l=arguments.length; i<l; i++) {
+			tween = arguments[i];
+			tween.paused = this._paused;
+			if (this._timeScale !== null) { tween.timeScale = this._timeScale; }
+			tweens.push(tween);
+			tween.addEventListener&&tween.addEventListener("complete", this.__onComplete);
+		}
+		return arguments[l-1];
+	};
+
+	/**
+	 * Removes a Tween, Timeline, or TweenGroup instance from this group. 
+	 * 
+	 * 	myGroup.remove(myTween);
+	 * 
+	 * You can also remove multiple objects:
+	 * 
+	 * 	myGroup.remove(myTween, myTween2, myTimeline, myOtherGroup);
+	 * 
+	 * Note that tweens and timelines are automatically removed when their `complete` event fires.
+	 * @method remove
+	 * @param {Tween,Timeline,TweenGroup} tween The tween, timeline, or tween group to remove.
+	 **/
+	p.remove = function(tween) {
+		var l = arguments.length, tweens = this._tweens;
+		for (var i=0; i<l; i++) {
+			tween = arguments[i];
+			for (var j=tweens.length-1; j>=0; j--) {
+				if (tweens[j] === tween) {
+					tweens.splice(j, 1);
+					tween.removeEventListener&&tween.removeEventListener("complete", this.__onComplete);
+				}
+			}
+		}
+	};
+
+	/**
+	 * Pauses all child tweens/timelines/groups and removes them from this group. Child groups will also be reset.
+	 * @method reset
+	 * @param {Boolean} keepGroups If true, groups will not be removed, only reset.
+	 * @return {TweenGroup} This instance (for chaining calls).
+	 * @chainable
+	 **/
+	p.reset = function(keepGroups) {
+		var tweens = this._tweens;
+		for (var i=tweens.length-1; i>=0; i--) {
+			var tween = tweens[i];
+			if (tween instanceof TweenGroup) {
+				tween.reset();
+				if (keepGroups) { continue; }
+			}
+			tweens.splice(i,1);
+			tween.paused = true;
+			tween.removeEventListener&&tween.removeEventListener("complete", this.__onComplete);
+		}
+		return this;
+	};
+
+// private methods:
+
+	/**
+	 * @method _onComplete
+	 * @param {Object} evt
+	 * @protected
+	 **/
+	p._onComplete = function(evt) {
+		this.remove(evt.target);
+	};
+
+	createjs.TweenGroup = s;
+}());
+
+//##############################################################################
 // version.js
 //##############################################################################
 
+this.createjs = this.createjs || {};
+
 (function() {
-	"use strict";
 
 	/**
 	 * Static class holding library specific information such as the version and buildDate of
@@ -30697,7 +37905,7 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @static
 	 **/
-	s.version = /*=version*/"NEXT"; // injected by build process
+	s.version = /*=version*/"1.0.4"; // injected by build process
 
 	/**
 	 * The build date for this release in UTC format.
@@ -30705,6 +37913,6 @@ createjs.deprecate = function(fallbackMethod, name) {
 	 * @type String
 	 * @static
 	 **/
-	s.buildDate = /*=date*/"Thu, 14 Sep 2017 22:19:45 GMT"; // injected by build process
+	s.buildDate = /*=date*/"Wed, 24 Dec 2025 21:29:36 GMT"; // injected by build process
 
 })();

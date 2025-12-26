@@ -1,28 +1,33 @@
-### 2.0 BETA
+# CreateJS version 1.0.4
 
-**This repo is in beta. Reporting issues is appreciated.**
+This project compiles the combined bundles EaselJS, SoundJS, TweenJS, and PreloadJS for CDN distribution.
+It creates two library files:
 
-<p align="center">
-  <a href="https://createjs.com">
-    <img alt="createjs" src="https://raw.githubusercontent.com/createjs/createjs/master/assets/github-header.png" width="546">
-  </a>
-</p>
-
-This package compiles the combined bundles for CDN distribution. It is mostly for internal use.
+- `dist/createjs.js`: combined libraries unmangled for debugging.
+- `dist/createjs.min.js`: combined libraries mangled and compressed for production.
 
 ## Usage
 
-Install dependencies prior to compiling builds.
-```
+Review the `package.json` file for dependencies. The 4 libraries are expected to be in the parent
+directory of this project (e.g. `../EaselJS/`). It is expected the libraries are built and tested at the new version.
+Also review the configuration in `rollup.config.mjs`.
+
+Install dependencies prior to compiling builds:
+
+```bash
 npm install
 ```
 
-It's recommended that you use `npm link` to compile from local packages.
+Run the build:
 
-###### `npm run build -- [--production] [--format=global,module,common]`
+```bash
+npm run build
+```
 
-- combined builds with flag control for custom output
+The built files are in the `./dist` folder.
 
-###### `npm run build-prod`
+## Notes
 
-- combined build restricted to minified global format for the CDN
+The final distribution is built with [Rollup](https://rollupjs.org/). Install rollup as a global CLI tool `npm install --global rollup`
+
+Via the rollup configuration, [Terser](https://terser.org/docs/options/) is used to mangle and compress the final package. Check the `rolloup.config.mjs` configuration for Terser options.
